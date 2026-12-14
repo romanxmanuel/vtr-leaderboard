@@ -3513,17 +3513,19 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
       <button type="button" id="vtrQueueAdd">Add</button>
     </div>
     <ul id="vtrQueueList"></ul>
-    <div class="vm-note">Queue saves in this browser. Click a queued song to play it now. Sale sounds duck the music. The QR song requests still work too.</div>
+    <div class="vm-note">Queue saves in this browser. Click a queued song to play it now. Sale sounds duck the music. QR scans land in this queue automatically.</div>
   </div>
 </div>
 <script>
 (function(){
 "use strict";
 var PLAYLIST_ID="PLC6nhzGk74KY"; /* VTR Office Queue, unlisted collaborative */
+var MUSIC_API="https://romans-mac-mini.tail78e8af.ts.net/public-music";
 var STORE="vtr-board-audio-v1";
 var $=function(id){return document.getElementById(id);};
-var state={queue:[],current:null,volume:70};
+var state={queue:[],current:null,volume:70,qrDone:[]};
 try{var saved=JSON.parse(localStorage.getItem(STORE)||"null");if(saved&&Array.isArray(saved.queue))state=saved;}catch(e){}
+if(!Array.isArray(state.qrDone))state.qrDone=[];
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
 
 /* ---------- sale sound, synthesized, no audio files ---------- */
@@ -3595,7 +3597,7 @@ function paintSound(){
   else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
 }
 soundBtn.addEventListener("click",function(){
-  if(!ctx){ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();muted=false;paintSound();playSaleSound();duckMusic();}
+  if(!ctx){ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();muted=false;paintSound();playSaleSound();duckMusic();if(mode==="none"&&state.queue.length){panel.classList.add("open");setTimeout(function(){if(mode==="none")nextInQueue();},600);}}
   else{muted=!muted;paintSound();}
 });
 testBtn.addEventListener("click",function(){if(playSaleSound())duckMusic();});
@@ -3612,7 +3614,7 @@ function paintQueue(){
     return '<li><span>'+(i+1)+'.</span><span class="vm-qtitle" data-play="'+i+'" title="Play now">'+escA(it.title)+'</span><button type="button" data-remove="'+i+'" title="Remove">✕</button></li>';
   }).join("");
   ul.querySelectorAll("[data-remove]").forEach(function(b){b.addEventListener("click",function(){
-    state.queue.splice(Number(b.dataset.remove),1);save();paintQueue();});});
+    var gone=state.queue.splice(Number(b.dataset.remove),1)[0];if(gone)markQRDone(gone,false);save();paintQueue();});});
   ul.querySelectorAll("[data-play]").forEach(function(b){b.addEventListener("click",function(){
     var it=state.queue.splice(Number(b.dataset.play),1)[0];save();paintQueue();if(it)playItem(it);});});
 }
@@ -3644,14 +3646,14 @@ function onYTState(e){
     setStatus("♪ "+(d.title||(state.current&&state.current.title)||"Playing"));
     if(mode==="queue"&&state.current&&d.title){state.current.title=d.title;save();}
   }
-  if(e.data===0&&mode==="queue")nextInQueue("Queue done. Paste another link, or play the VTR playlist.");
+  if(e.data===0&&(mode==="queue"||state.queue.length))nextInQueue("Queue done. Scan the QR, paste a link, or play the VTR playlist.");
 }
 function onYTError(e){
   errorStreak++;
   setStatus("That video blocks playing here (YouTube error "+e.data+"). Skipping.");
   if(errorStreak>5){setStatus("Several videos blocked in a row. Paste a different link.");return;}
   setTimeout(function(){
-    if(mode==="queue")nextInQueue("Queue done. Paste another link, or play the VTR playlist.");
+    if(mode==="queue")nextInQueue("Queue done. Scan the QR, paste a link, or play the VTR playlist.",true);
     else if(mode==="playlist"&&playerReady)player.nextVideo();
   },600);
 }
@@ -3660,7 +3662,14 @@ function playItem(it){
   setStatus("♪ "+it.title);
   loadAPI(function(){player.loadVideoById(it.id);player.setVolume(state.volume);});
 }
-function nextInQueue(emptyMsg){
+function markQRDone(it,failed){
+  if(!it||!it.requestId)return;
+  if(state.qrDone.indexOf(it.requestId)<0){state.qrDone.push(it.requestId);state.qrDone=state.qrDone.slice(-100);}
+  fetch(MUSIC_API+"/board/done",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id:it.requestId,failed:!!failed})}).catch(function(){});
+}
+function nextInQueue(emptyMsg,failed){
+  if(state.current)markQRDone(state.current,failed);
   var it=state.queue.shift();save();paintQueue();
   if(it)playItem(it);
   else{mode="none";state.current=null;save();if(emptyMsg)setStatus(emptyMsg);}
@@ -3746,6 +3755,38 @@ vol.addEventListener("input",function(){
 });
 paintQueue();paintSound();
 
+/* QR requests. The mini is the source of truth until a song finishes,
+   is skipped, or is removed, so a TV refresh reloads the pending line.
+   Local dedupe by requestId stops the 5 second poll re-adding anything. */
+var qrPolling=false;
+function pollQR(){
+  if(qrPolling)return Promise.resolve(false);
+  qrPolling=true;
+  return fetch(MUSIC_API+"/board",{cache:"no-store"})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      if(!d||!d.ok||!Array.isArray(d.queue))return false;
+      var added=[];
+      d.queue.forEach(function(r){
+        if(!r.youtubeId||state.qrDone.indexOf(r.id)>=0)return;
+        if(state.current&&state.current.requestId===r.id)return;
+        if(state.queue.some(function(x){return x.requestId===r.id;}))return;
+        var it={id:r.youtubeId,requestId:r.id,source:"qr",
+                title:r.title+" - "+r.artist};
+        state.queue.push(it);added.push(it);
+      });
+      if(!added.length)return false;
+      save();paintQueue();panel.classList.add("open");
+      if(mode==="none"&&ctx&&!muted){nextInQueue();}
+      else if(mode==="none"){setStatus("📱 "+added[0].title+" queued. Tap Turn sound on to play it.");}
+      else{setStatus("📱 QR song queued: "+added[0].title+" ("+state.queue.length+" in line)");}
+      return true;
+    })
+    .catch(function(){return false;})
+    .then(function(v){qrPolling=false;return v;});
+}
+pollQR();setInterval(pollQR,5000);
+
 /* Board hook. kind: "sale" real new sale, "replay" clicked picture.
    Anything else, including the first-load test view, stays silent. */
 window.VTR_AUDIO={
@@ -3754,7 +3795,7 @@ window.VTR_AUDIO={
     if(playSaleSound())duckMusic();
   },
   test:function(){ensureCtx();return playSaleSound();},
-  addLink:addLink,playPlaylist:playPlaylist,parseLink:parseLink,
+  addLink:addLink,playPlaylist:playPlaylist,parseLink:parseLink,pollQR:pollQR,
   state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
     ctxState:ctx?ctx.state:null,mode:mode,ytState:ytState,playerReady:playerReady,
     queue:state.queue.slice(),current:state.current,volume:state.volume};}

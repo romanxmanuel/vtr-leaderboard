@@ -94,7 +94,7 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
 
   <section class="panel" aria-live="polite">
     <div class="now-label" id="nowLabel">Office speaker</div>
-    <div class="now-title" id="nowTitle">Checking the speaker...</div>
+    <div class="now-title" id="nowTitle">Checking the board...</div>
     <div class="now-artist" id="nowArtist"></div>
     <p class="now-note" id="nowNote"></p>
     <div class="line" id="line" hidden>
@@ -147,12 +147,17 @@ function showMsg(html, kind) {
 }
 function statusText(req) {
   var song = "<b>" + esc(req.title) + "</b> by " + esc(req.artist);
-  if (req.status === "queued") return song + " is in the queue. It plays in order.";
-  if (req.status === "held_no_device") return song + " is saved in line. The office speaker is not playing yet, so it queues as soon as the music starts.";
-  if (req.status === "not_found") return "Spotify does not have that exact version of " + song + ". Try another one from the list.";
+  if (req.status === "board_queued" || req.status === "queued") {
+    var pos = req.position ? " Number " + req.position + " in the QR line." : "";
+    return song + " is queued on the board." + pos +
+      (req.boardOnline ? " It plays after the current song."
+                       : " The board tab has not checked in yet, so it loads as soon as the board is open with sound on.");
+  }
+  if (req.status === "played") return song + " played on the board.";
+  if (req.status === "not_found") return "YouTube does not have a playable match for " + song + ". Try another version.";
   if (req.status === "expired") return song + " waited too long and dropped off. Add it again if you still want it.";
-  if (req.status === "failed" || req.status === "cancelled") return song + " did not go through. Try again.";
-  return song + " is in line. Checking the speaker...";
+  if (req.status === "failed" || req.status === "cancelled") return song + " did not play on the board. Try another version.";
+  return song + " is in line. Checking the board...";
 }
 function pollStatus(id, tries) {
   clearTimeout(pollTimer);
@@ -165,7 +170,7 @@ function pollStatus(id, tries) {
         showMsg(statusText(d.request),
                 d.request.status === "not_found" ? "warn" : "good");
         loadNow();
-        if (d.request.status === "pending" || d.request.status === "held_no_device") {
+        if (d.request.status === "pending" || d.request.status === "held_no_device" || d.request.status === "board_queued") {
           pollStatus(id, tries - 1);
         }
       })
@@ -180,23 +185,15 @@ function loadNow() {
       var artist = document.getElementById("nowArtist");
       var note = document.getElementById("nowNote");
       var label = document.getElementById("nowLabel");
-      if (d.deviceActive && d.track) {
-        label.textContent = d.playing ? "Now playing" : "Paused";
-        title.textContent = d.track.title || "";
-        artist.textContent = d.track.artist || "";
-        note.textContent = "";
-      } else if (d.deviceActive) {
-        label.textContent = "Office speaker";
-        title.textContent = "Speaker is on";
+      label.textContent = "Office board";
+      if (d.boardOnline) {
+        title.textContent = "Board is live";
         artist.textContent = "";
-        note.textContent = "Add a song and it goes in the queue.";
+        note.textContent = "Add a song and it goes straight into the TV queue.";
       } else {
-        label.textContent = "Office speaker";
-        title.textContent = "Music is not playing yet";
+        title.textContent = "Board has not checked in";
         artist.textContent = "";
-        note.textContent = d.stale
-          ? "No fresh word from the speaker. You can still add songs. They wait in line until the music starts."
-          : "You can still add songs. They wait in line and queue as soon as the music starts.";
+        note.textContent = "You can still add songs. They load as soon as the board tab is open with sound on.";
       }
       var rows = [];
       (d.queue || []).forEach(function (t) {
@@ -204,7 +201,7 @@ function loadNow() {
       });
       (d.line || []).forEach(function (r) {
         rows.push({title: r.title, artist: r.artist,
-                   tag: r.status === "held_no_device" ? "waiting" : "in line"});
+                   tag: "on board"});
       });
       var line = document.getElementById("line");
       if (!rows.length) { line.hidden = true; return; }
@@ -215,7 +212,7 @@ function loadNow() {
       }).join("");
     })
     .catch(function () {
-      document.getElementById("nowTitle").textContent = "Speaker check failed";
+      document.getElementById("nowTitle").textContent = "Board check failed";
       document.getElementById("nowNote").textContent =
         "The music service did not answer. Try again in a minute.";
     });
@@ -243,6 +240,7 @@ function addSong(song, btn) {
         btn.textContent = "Add";
         if (d.error === "rate_limited") showMsg("Slow down a little. Three songs per phone every ten minutes.", "warn");
         else if (d.error === "queue_full") showMsg("The line is full right now. Try again after a few songs play.", "warn");
+        else if (d.error === "youtube_not_found") showMsg("YouTube does not have a playable match for that one. Try another version.", "warn");
         else showMsg("That one did not go through. Try another version.", "warn");
       }
     })
