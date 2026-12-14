@@ -3270,7 +3270,8 @@ function burstDots(cls,n,dist,grav){
   setTimeout(show,12500);
 })();
 /* celebrations */
-function celebrate(name,alp,sub,team,isTeam){
+function celebrate(name,alp,sub,team,isTeam,soundKind){
+  if(window.VTR_AUDIO)VTR_AUDIO.onCelebration(soundKind);
   var el=document.getElementById("celebrate");
   var photo;
   if(isTeam) photo='<img class="medal" src="assets/'+CRESTS[name]+'" alt="'+esc(name)+' emblem">';
@@ -3305,13 +3306,13 @@ function bindCelebrations(){
   document.querySelectorAll("[data-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
       var d=b.dataset;
-      celebrate(d.celebrate,Number(d.alp),(d.team?d.team+" · ":"")+d.period+" · "+pol(Number(d.deals)),d.team,false);
+      celebrate(d.celebrate,Number(d.alp),(d.team?d.team+" · ":"")+d.period+" · "+pol(Number(d.deals)),d.team,false,"replay");
     });
   });
   document.querySelectorAll("[data-team-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=TEAMS.filter(function(x){return x.name===b.dataset.teamCelebrate;})[0];
-      celebrate(t.name,t.alp,"today · "+dl(t.deals)+" · "+t.agents+" on the board"+(t.mvp?" · led by "+t.mvp:""),t.name,true);
+      celebrate(t.name,t.alp,"today · "+dl(t.deals)+" · "+t.agents+" on the board"+(t.mvp?" · led by "+t.mvp:""),t.name,true,"replay");
     });
   });
 }
@@ -3419,7 +3420,7 @@ function pollBoard(){
     var key=saleKey(d.latestSale);
     if(!firstLoad&&key&&lastSaleKey&&key!==lastSaleKey&&d.latestSale){
       var x=d.latestSale;
-      celebrate(x.name,num(x.alp),[x.team,x.carrier,etTime(x.ts)?etTime(x.ts)+" ET":""].filter(Boolean).join(" · "),x.team||"",false);
+      celebrate(x.name,num(x.alp),[x.team,x.carrier,etTime(x.ts)?etTime(x.ts)+" ET":""].filter(Boolean).join(" · "),x.team||"",false,"sale");
     }
     if(firstLoad&&BOARD_PARAMS.get("celebrate")==="1"&&d.latestSale){
       var y=d.latestSale;
@@ -3448,6 +3449,317 @@ function refit(){
 }
 window.addEventListener("resize",refit);
 window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
+</script>
+<!-- ===== In-tab audio: sale sounds + manual YouTube queue (Dec 14, 2026) =====
+     Built for Chrome tab casting: everything plays in THIS tab, so the TV
+     gets it. This block lives outside the board render tree on purpose.
+     Board polls, rerenders and rotation never touch it, so the YouTube
+     iframe is never reloaded. No tokens, no keys, no client data. -->
+<style>
+#vtrAudioDock{position:fixed;left:56%;transform:translateX(-50%);bottom:92px;z-index:72;display:flex;gap:8px;align-items:center;font-family:inherit}
+#vtrAudioDock button,#vtrMusicPanel button{cursor:pointer;border:1.5px solid rgba(255,215,94,.85);background:linear-gradient(180deg,#14532d,#052e16);color:#ffe9a8;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;letter-spacing:.02em;box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 18px rgba(61,255,143,.25)}
+#vtrAudioDock button:hover,#vtrMusicPanel button:hover{filter:brightness(1.25)}
+#vtrSoundBtn.needs-click{background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fff;animation:vtrsoundpulse 1.6s ease-in-out infinite}
+@keyframes vtrsoundpulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 12px rgba(255,59,48,.5)}50%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 34px rgba(255,59,48,.95)}}
+#vtrTestBtn{display:none}
+#vtrMusicPanel{position:fixed;right:16px;bottom:64px;z-index:71;width:368px;max-width:calc(100vw - 24px);display:none;flex-direction:column;gap:9px;padding:12px;border-radius:18px;border:2px solid rgba(255,215,94,.8);background:linear-gradient(165deg,rgba(20,83,45,.97),rgba(4,23,13,.98) 55%,rgba(69,10,10,.97));color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 34px rgba(61,255,143,.3);font-family:inherit}
+#vtrMusicPanel.open{display:flex}
+#vtrMusicPanel .vm-head{display:flex;align-items:center;gap:8px}
+#vtrMusicPanel .vm-title{flex:1;font-weight:900;letter-spacing:.08em;font-size:13px;color:#ffe9a8}
+#vtrMusicPanel .vm-head button{padding:2px 11px;font-size:13px}
+#vtrPlayerWrap{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#vtrPlayerWrap iframe{width:100%;height:100%;display:block;border:0}
+#vtrMusicStatus{font-size:13px;font-weight:800;color:#fef9c3;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vtrMusicPanel .vm-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#vtrMusicPanel .vm-row button{padding:6px 13px;font-size:13px}
+#vtrMusicPanel input[type=text]{flex:1;min-width:0;border-radius:999px;border:1.5px solid rgba(255,215,94,.7);background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;font-size:13px;font-weight:700;outline:none}
+#vtrMusicPanel input[type=text]::placeholder{color:rgba(255,255,255,.55)}
+#vtrMusicPanel input[type=range]{flex:1;accent-color:#3dff8f}
+#vtrQueueList{list-style:none;margin:0;padding:0;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+#vtrQueueList li{display:flex;gap:7px;align-items:center;background:rgba(0,0,0,.42);border:1px solid rgba(255,215,94,.35);border-radius:10px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
+#vtrQueueList .vm-qtitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#vtrQueueList button{padding:1px 9px;font-size:12px}
+#vtrQueueEmpty{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}
+#vtrMusicPanel .vm-note{font-size:11.5px;font-weight:700;color:rgba(254,249,195,.75)}
+#vtrMusicPanel.mini{width:228px;padding:8px;gap:6px}
+#vtrMusicPanel .vm-body{display:flex;flex-direction:column;gap:9px}
+#vtrMusicPanel.mini .vm-body{display:none}
+@media (max-width:900px){#vtrAudioDock{left:50%;bottom:70px}}
+</style>
+<div id="vtrAudioDock">
+  <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
+  <button type="button" id="vtrTestBtn" title="Play the sale sound once">Test</button>
+  <button type="button" id="vtrMusicBtn">🎵 Music</button>
+</div>
+<div id="vtrMusicPanel" aria-label="Office music">
+  <div class="vm-head">
+    <span class="vm-title">🎄 VTR OFFICE MUSIC</span>
+    <button type="button" id="vtrMusicMin" title="Shrink the player">–</button>
+  </div>
+  <div id="vtrPlayerWrap"><div id="vtrPlayer"></div></div>
+  <div class="vm-body">
+    <div id="vtrMusicStatus">Pick the playlist, or paste a YouTube link below.</div>
+    <div class="vm-row">
+      <button type="button" id="vtrPlayPlaylist">▶ VTR playlist</button>
+      <button type="button" id="vtrPlayPause">Play / pause</button>
+      <button type="button" id="vtrSkip">Skip ⏭</button>
+    </div>
+    <div class="vm-row">
+      <span aria-hidden="true">🔊</span>
+      <input type="range" id="vtrMusicVol" min="0" max="100" value="70" aria-label="Music volume">
+    </div>
+    <div class="vm-row">
+      <input type="text" id="vtrQueueInput" placeholder="Paste a YouTube or YouTube Music link">
+      <button type="button" id="vtrQueueAdd">Add</button>
+    </div>
+    <ul id="vtrQueueList"></ul>
+    <div class="vm-note">Queue saves in this browser. Click a queued song to play it now. Sale sounds duck the music. The QR song requests still work too.</div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var PLAYLIST_ID="PLC6nhzGk74KY"; /* VTR Office Queue, unlisted collaborative */
+var STORE="vtr-board-audio-v1";
+var $=function(id){return document.getElementById(id);};
+var state={queue:[],current:null,volume:70};
+try{var saved=JSON.parse(localStorage.getItem(STORE)||"null");if(saved&&Array.isArray(saved.queue))state=saved;}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+
+/* ---------- sale sound, synthesized, no audio files ---------- */
+var ctx=null,master=null,muted=false,soundsPlayed=0;
+function ensureCtx(){
+  if(ctx)return ctx;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  ctx=new AC();
+  var comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=6;comp.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=0.9;master.connect(comp);
+  return ctx;
+}
+function tone(freq,t0,dur,type,vol,slideTo){
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+  o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05);
+}
+function bell(freq,t0,vol){
+  tone(freq,t0,1.1,"sine",vol);
+  tone(freq*2.76,t0,0.5,"sine",vol*0.35);
+  tone(freq*5.4,t0,0.18,"sine",vol*0.12);
+}
+function noiseBurst(t0,dur,freq,vol){
+  var n=Math.max(1,Math.floor(ctx.sampleRate*dur)),buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=freq;
+  var g=ctx.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(master);src.start(t0);
+}
+function airHorn(t0,dur){
+  [370,466.16,554.37].forEach(function(fr){
+    var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+    o.type="sawtooth";o.frequency.setValueAtTime(fr*0.97,t0);
+    o.frequency.linearRampToValueAtTime(fr,t0+0.05);
+    f.type="lowpass";f.frequency.value=2400;
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(0.075,t0+0.03);
+    g.gain.setValueAtTime(0.075,t0+dur-0.05);
+    g.gain.linearRampToValueAtTime(0,t0+dur);
+    o.connect(f);f.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05);
+  });
+}
+function playSaleSound(){
+  if(!ctx||muted)return false;
+  if(ctx.state==="suspended")ctx.resume();
+  var t=ctx.currentTime+0.02;
+  airHorn(t,0.32);                 /* two horn blasts */
+  airHorn(t+0.42,0.55);
+  for(var i=0;i<16;i++)noiseBurst(t+i*0.085,0.05,6500,0.10); /* sleigh bells */
+  [523.25,659.25,783.99,1046.5].forEach(function(fr,i){bell(fr,t+0.42+i*0.11,0.20);});
+  bell(1318.5,t+0.92,0.24);        /* cha-ching top bell */
+  bell(1975.5,t+1.02,0.14);
+  noiseBurst(t+0.90,0.07,4000,0.16); /* register drawer */
+  [1046.5,1318.5,1568,2093].forEach(function(fr,i){tone(fr,t+1.15+i*0.07,0.7,"triangle",0.10);});
+  soundsPlayed++;
+  return true;
+}
+var soundBtn=$("vtrSoundBtn"),testBtn=$("vtrTestBtn");
+function paintSound(){
+  if(!ctx){soundBtn.textContent="🔔 Turn sound on";soundBtn.classList.add("needs-click");testBtn.style.display="none";}
+  else if(muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
+  else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
+}
+soundBtn.addEventListener("click",function(){
+  if(!ctx){ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();muted=false;paintSound();playSaleSound();duckMusic();}
+  else{muted=!muted;paintSound();}
+});
+testBtn.addEventListener("click",function(){if(playSaleSound())duckMusic();});
+
+/* ---------- YouTube player + manual queue ---------- */
+var player=null,playerReady=false,apiLoading=false,pending=null,mode="none",ytState=-1,errorStreak=0,duckTimer=null;
+var panel=$("vtrMusicPanel"),statusEl=$("vtrMusicStatus");
+function setStatus(s){statusEl.textContent=s;statusEl.title=s;}
+function escA(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function paintQueue(){
+  var ul=$("vtrQueueList");
+  if(!state.queue.length){ul.innerHTML='<li id="vtrQueueEmpty" style="background:none;border:0;padding-left:2px">Queue is empty.</li>';return;}
+  ul.innerHTML=state.queue.map(function(it,i){
+    return '<li><span>'+(i+1)+'.</span><span class="vm-qtitle" data-play="'+i+'" title="Play now">'+escA(it.title)+'</span><button type="button" data-remove="'+i+'" title="Remove">✕</button></li>';
+  }).join("");
+  ul.querySelectorAll("[data-remove]").forEach(function(b){b.addEventListener("click",function(){
+    state.queue.splice(Number(b.dataset.remove),1);save();paintQueue();});});
+  ul.querySelectorAll("[data-play]").forEach(function(b){b.addEventListener("click",function(){
+    var it=state.queue.splice(Number(b.dataset.play),1)[0];save();paintQueue();if(it)playItem(it);});});
+}
+function loadAPI(cb){
+  if(playerReady){cb&&cb();return;}
+  if(cb)pending=cb;
+  if(apiLoading)return;
+  apiLoading=true;
+  var prev=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){
+    if(prev)try{prev();}catch(e){}
+    player=new YT.Player("vtrPlayer",{width:"100%",height:"100%",
+      playerVars:{playsinline:1,rel:0,modestbranding:1},
+      events:{onReady:function(e){
+          playerReady=true;e.target.setVolume(state.volume);
+          var p=pending;pending=null;if(p)p();
+        },
+        onStateChange:onYTState,onError:onYTError}});
+  };
+  var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";
+  s.onerror=function(){apiLoading=false;setStatus("YouTube did not load. Check the office internet, then reopen Music.");};
+  document.head.appendChild(s);
+}
+function onYTState(e){
+  ytState=e.data;
+  if(e.data===1){ /* playing */
+    errorStreak=0;
+    var d={};try{d=player.getVideoData()||{};}catch(x){}
+    setStatus("♪ "+(d.title||(state.current&&state.current.title)||"Playing"));
+    if(mode==="queue"&&state.current&&d.title){state.current.title=d.title;save();}
+  }
+  if(e.data===0&&mode==="queue")nextInQueue("Queue done. Paste another link, or play the VTR playlist.");
+}
+function onYTError(e){
+  errorStreak++;
+  setStatus("That video blocks playing here (YouTube error "+e.data+"). Skipping.");
+  if(errorStreak>5){setStatus("Several videos blocked in a row. Paste a different link.");return;}
+  setTimeout(function(){
+    if(mode==="queue")nextInQueue("Queue done. Paste another link, or play the VTR playlist.");
+    else if(mode==="playlist"&&playerReady)player.nextVideo();
+  },600);
+}
+function playItem(it){
+  mode="queue";state.current=it;save();
+  setStatus("♪ "+it.title);
+  loadAPI(function(){player.loadVideoById(it.id);player.setVolume(state.volume);});
+}
+function nextInQueue(emptyMsg){
+  var it=state.queue.shift();save();paintQueue();
+  if(it)playItem(it);
+  else{mode="none";state.current=null;save();if(emptyMsg)setStatus(emptyMsg);}
+}
+function playPlaylist(listId){
+  mode="playlist";state.current=null;save();
+  setStatus("Loading the VTR playlist…");
+  loadAPI(function(){player.loadPlaylist({list:listId||PLAYLIST_ID,listType:"playlist"});player.setVolume(state.volume);});
+}
+function parseLink(raw){
+  var s=String(raw||"").trim();
+  if(!s)return null;
+  if(/^[A-Za-z0-9_-]{11}$/.test(s))return{id:s};
+  var u;try{u=new URL(s.indexOf("://")<0?"https://"+s:s);}catch(e){return null;}
+  if(!/(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)youtube-nocookie\.com$/.test(u.hostname))return null;
+  var v=u.searchParams.get("v"),list=u.searchParams.get("list");
+  if(!v){var m=u.pathname.match(/\/(?:shorts|live|embed|v)\/([A-Za-z0-9_-]{11})/)||u.pathname.match(/^\/([A-Za-z0-9_-]{11})$/);if(m)v=m[1];}
+  if(v&&/^[A-Za-z0-9_-]{11}$/.test(v))return{id:v};
+  if(list)return{list:list};
+  return null;
+}
+function addLink(raw){
+  var p=parseLink(raw);
+  if(!p){setStatus("That does not look like a YouTube link.");return Promise.resolve(false);}
+  if(p.list){playPlaylist(p.list);return Promise.resolve(true);}
+  var it={id:p.id,title:"YouTube video "+p.id};
+  state.queue.push(it);save();paintQueue();
+  setStatus("Queued. "+state.queue.length+" in line.");
+  /* Real title, no API key. Failure just keeps the plain label. */
+  var done=fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+p.id))
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(j){if(j&&j.title){it.title=j.title;save();paintQueue();
+      if(state.current===it)setStatus("♪ "+it.title);}})
+    .catch(function(){});
+  if(mode==="none")nextInQueue();
+  return done.then(function(){return true;});
+}
+function duckMusic(){
+  if(!playerReady||!player||ytState!==1)return;
+  try{
+    player.setVolume(Math.min(12,state.volume));
+    clearTimeout(duckTimer);
+    duckTimer=setTimeout(function(){try{player.setVolume(state.volume);}catch(e){}},3400);
+  }catch(e){}
+}
+$("vtrMusicBtn").addEventListener("click",function(){
+  if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();return;}
+  panel.classList.add("open");panel.classList.remove("mini");loadAPI();
+});
+function shrinkPanel(){
+  if(ytState===1||ytState===3)panel.classList.add("mini"); /* player stays visible while it plays */
+  else panel.classList.remove("open");
+}
+$("vtrMusicMin").addEventListener("click",function(){
+  if(panel.classList.contains("mini"))panel.classList.remove("mini");else shrinkPanel();
+});
+$("vtrPlayPlaylist").addEventListener("click",function(){playPlaylist();});
+$("vtrPlayPause").addEventListener("click",function(){
+  loadAPI(function(){
+    if(ytState===1)player.pauseVideo();
+    else if(mode==="none"&&state.queue.length)nextInQueue();
+    else if(mode==="none")playPlaylist();
+    else player.playVideo();
+  });
+});
+$("vtrSkip").addEventListener("click",function(){
+  if(mode==="queue")nextInQueue("Queue done. Paste another link, or play the VTR playlist.");
+  else if(mode==="playlist"&&playerReady)player.nextVideo();
+  else if(state.queue.length)nextInQueue();
+});
+$("vtrQueueAdd").addEventListener("click",function(){
+  var i=$("vtrQueueInput");addLink(i.value);i.value="";
+});
+$("vtrQueueInput").addEventListener("keydown",function(e){
+  e.stopPropagation();
+  if(e.key==="Enter"){$("vtrQueueAdd").click();}
+});
+panel.addEventListener("keydown",function(e){e.stopPropagation();});
+var vol=$("vtrMusicVol");vol.value=state.volume;
+vol.addEventListener("input",function(){
+  state.volume=Number(vol.value);save();
+  if(playerReady)try{player.setVolume(state.volume);}catch(e){}
+});
+paintQueue();paintSound();
+
+/* Board hook. kind: "sale" real new sale, "replay" clicked picture.
+   Anything else, including the first-load test view, stays silent. */
+window.VTR_AUDIO={
+  onCelebration:function(kind){
+    if(kind!=="sale"&&kind!=="replay")return;
+    if(playSaleSound())duckMusic();
+  },
+  test:function(){ensureCtx();return playSaleSound();},
+  addLink:addLink,playPlaylist:playPlaylist,parseLink:parseLink,
+  state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
+    ctxState:ctx?ctx.state:null,mode:mode,ytState:ytState,playerReady:playerReady,
+    queue:state.queue.slice(),current:state.current,volume:state.volume};}
+};
+})();
 </script>
 </body>
 </html>
