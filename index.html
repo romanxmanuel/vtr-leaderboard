@@ -3484,6 +3484,13 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel.mini{width:228px;padding:8px;gap:6px}
 #vtrMusicPanel .vm-body{display:flex;flex-direction:column;gap:9px}
 #vtrMusicPanel.mini .vm-body{display:none}
+#musicPanel{position:relative;z-index:73}
+#vtrMusicPanel{max-height:calc(100dvh - 190px);overflow:auto}
+#vtrPanelQR{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.42);border:1.5px solid rgba(255,215,94,.7);border-radius:14px;padding:8px}
+#vtrPanelQRCode{flex:none;width:132px;height:132px;background:#fff;border-radius:10px;overflow:hidden}
+#vtrPanelQRCode svg{display:block;width:100%;height:100%}
+#vtrPanelQR b{font-size:16px;color:#ffe9a8;line-height:1.15}
+#vtrPanelQR span{display:block;font-size:12px;font-weight:800;color:#fef9c3;margin-top:4px}
 @media (max-width:900px){#vtrAudioDock{left:50%;bottom:70px}}
 </style>
 <div id="vtrAudioDock">
@@ -3498,6 +3505,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
   </div>
   <div id="vtrPlayerWrap"><div id="vtrPlayer"></div></div>
   <div class="vm-body">
+    <div id="vtrPanelQR"><div id="vtrPanelQRCode" aria-label="QR code to pick the next song"></div><div><b>SCAN TO PICK THE NEXT SONG</b><span>No login. QR songs land in this queue.</span></div></div>
     <div id="vtrMusicStatus">Pick the playlist, or paste a YouTube link below.</div>
     <div class="vm-row">
       <button type="button" id="vtrPlayPlaylist">▶ VTR playlist</button>
@@ -3789,6 +3797,7 @@ vol.addEventListener("input",function(){
   if(playerReady)try{player.setVolume(state.volume);}catch(e){}
 });
 paintQueue();paintSound();
+(function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
 
 /* QR requests. The mini is the source of truth until a song finishes,
    is skipped, or is removed, so a TV refresh reloads the pending line.
