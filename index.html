@@ -3459,7 +3459,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrAudioDock{position:fixed;left:56%;transform:translateX(-50%);bottom:92px;z-index:72;display:flex;gap:8px;align-items:center;font-family:inherit}
 #vtrAudioDock button,#vtrMusicPanel button{cursor:pointer;border:1.5px solid rgba(255,215,94,.85);background:linear-gradient(180deg,#14532d,#052e16);color:#ffe9a8;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;letter-spacing:.02em;box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 18px rgba(61,255,143,.25)}
 #vtrAudioDock button:hover,#vtrMusicPanel button:hover{filter:brightness(1.25)}
-#vtrSoundBtn.needs-click{background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fff;animation:vtrsoundpulse 1.6s ease-in-out infinite}
+#vtrSoundBtn.needs-click,#vtrPlayPause.needs-click{background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fff;animation:vtrsoundpulse 1.6s ease-in-out infinite}
 @keyframes vtrsoundpulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 12px rgba(255,59,48,.5)}50%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 34px rgba(255,59,48,.95)}}
 #vtrTestBtn{display:none}
 #vtrMusicPanel{position:fixed;right:16px;bottom:64px;z-index:71;width:368px;max-width:calc(100vw - 24px);display:none;flex-direction:column;gap:9px;padding:12px;border-radius:18px;border:2px solid rgba(255,215,94,.8);background:linear-gradient(165deg,rgba(20,83,45,.97),rgba(4,23,13,.98) 55%,rgba(69,10,10,.97));color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 34px rgba(61,255,143,.3);font-family:inherit}
@@ -3606,14 +3606,32 @@ function paintSound(){
   else if(muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
   else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
 }
+function enableSound(){
+  ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();
+  muted=false;paintSound();
+}
 soundBtn.addEventListener("click",function(){
-  if(!ctx){ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();muted=false;paintSound();playSaleSound();duckMusic();if(mode==="none"&&state.queue.length){panel.classList.add("open");setTimeout(function(){if(mode==="none")nextInQueue();},600);}}
-  else{muted=!muted;paintSound();}
+  if(!ctx){
+    /* Start the music inside this same click, no delay. The YouTube API was
+       preloaded at page load, so the player can be created right now while
+       the browser still counts this as the user's gesture. The sale sound
+       overlaps and ducks the music instead of pushing it 600ms later. */
+    enableSound();
+    resumeIntended();
+    playSaleSound();duckMusic();
+  }
+  else if(muted){enableSound();resumeIntended();}
+  else{muted=true;clearTimeout(watchdogTimer);paintSound();}
 });
 testBtn.addEventListener("click",function(){if(playSaleSound())duckMusic();});
 
 /* ---------- YouTube player + manual queue ---------- */
-var player=null,playerReady=false,apiLoading=false,pendingSpec=null,mode="none",ytState=-1,errorStreak=0,duckTimer=null,retryKey="";
+var player=null,playerReady=false,apiLoading=false,apiReady=false,pendingSpec=null,initialSpec=null,currentSpec=null,mode="none",ytState=-1,errorStreak=0,duckTimer=null,retryKey="";
+/* Playback intent. intendedPlaying: we want sound coming out right now.
+   userPaused: a person paused on purpose, nothing may restart it except
+   a person pressing Play, Skip, a song, or a playlist. blocked: the
+   browser refused autoplay, the song is kept and Play is highlighted. */
+var intendedPlaying=false,userPaused=false,blocked=false,playerErrored=false,hasPlayedCurrent=false,pausedRetryDone=false,watchdogTimer=null,watchdogRetried=false;
 function validVideoId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{11}$/.test(id);}
 function validListId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{10,64}$/.test(id);}
 /* A refresh must not strand the song that was current. Put it back in line. */
@@ -3630,79 +3648,196 @@ function paintQueue(){
   ul.querySelectorAll("[data-remove]").forEach(function(b){b.addEventListener("click",function(){
     var gone=state.queue.splice(Number(b.dataset.remove),1)[0];if(gone)markQRDone(gone,false);save();paintQueue();});});
   ul.querySelectorAll("[data-play]").forEach(function(b){b.addEventListener("click",function(){
-    var it=state.queue.splice(Number(b.dataset.play),1)[0];save();paintQueue();if(it)playItem(it);});});
+    var it=state.queue.splice(Number(b.dataset.play),1)[0];save();paintQueue();if(it){enableSound();playItem(it);}});});
+}
+function specKey(spec){return spec?spec.type+":"+spec.id:"";}
+function paintPlayBtn(){
+  var b=$("vtrPlayPause");if(!b)return;
+  if(blocked){b.textContent="▶ Play";b.classList.add("needs-click");}
+  else if(userPaused){b.textContent="▶ Play";b.classList.remove("needs-click");}
+  else{b.textContent="Play / pause";b.classList.remove("needs-click");}
+}
+function tryPlay(){
+  if(!playerReady||!player||!intendedPlaying||userPaused||muted||blocked)return false;
+  try{player.playVideo();return true;}catch(e){return false;}
+}
+function showBlocked(){
+  /* Autoplay refused. Keep the song exactly where it is, never mark a QR
+     request done or failed, and give one obvious tap that will work. */
+  blocked=true;clearTimeout(watchdogTimer);
+  panel.classList.add("open");panel.classList.remove("mini");
+  setStatus("⏸ Browser blocked autoplay. Song kept. Tap ▶ Play.");
+  paintPlayBtn();
+}
+function watchdogCheck(){
+  watchdogTimer=null;
+  if(!intendedPlaying||userPaused||muted||blocked||!playerReady||!player)return;
+  try{if(player.getPlayerState)ytState=player.getPlayerState();}catch(e){}
+  if(ytState===1||ytState===3||ytState===0)return; /* playing, buffering, ended */
+  if(!watchdogRetried){
+    watchdogRetried=true;
+    try{player.playVideo();}catch(e){}
+    watchdogTimer=setTimeout(watchdogCheck,3500);
+    return;
+  }
+  showBlocked();
+}
+function armWatchdog(){
+  clearTimeout(watchdogTimer);watchdogTimer=null;
+  if(!intendedPlaying||userPaused||muted||blocked||!playerReady)return;
+  watchdogTimer=setTimeout(watchdogCheck,4500);
+}
+function beginAttempt(){
+  intendedPlaying=true;userPaused=false;blocked=false;playerErrored=false;
+  hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
+  paintPlayBtn();
+}
+function ensureIframeAllow(){
+  var f=null;
+  try{if(player&&player.getIframe)f=player.getIframe();}catch(e){}
+  if(!f){var w=$("vtrPlayerWrap");f=w?w.querySelector("iframe"):null;}
+  if(!f)return;
+  var allow=f.getAttribute("allow")||"";
+  ["autoplay","encrypted-media","picture-in-picture"].forEach(function(a){
+    if(allow.indexOf(a)<0)allow+=(allow?"; ":"")+a;
+  });
+  f.setAttribute("allow",allow);
 }
 function applySpec(spec){
   if(!playerReady||!player||!spec)return;
   if(spec.type==="video"&&validVideoId(spec.id))player.loadVideoById({videoId:spec.id});
   else if(spec.type==="playlist"&&validListId(spec.id))player.loadPlaylist({list:spec.id,listType:"playlist"});
   else return;
+  currentSpec=spec;playerErrored=false;hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
   player.setVolume(state.volume);
+  /* loadVideoById should autoplay, but do not trust it alone. */
+  tryPlay();
+  armWatchdog();
 }
-function loadAPI(spec){
-  /* Never create a YouTube player with no video or playlist. An empty
-     player is an invalid parameter, YouTube error 2, not a blocked video. */
-  if(spec)pendingSpec=spec;
-  if(playerReady){var a=pendingSpec;pendingSpec=null;applySpec(a);return;}
-  if(!pendingSpec||apiLoading)return;
+function createPlayer(){
+  if(player||!apiReady||!pendingSpec)return;
+  var first=pendingSpec;
+  var vars={autoplay:1,playsinline:1,rel:0,enablejsapi:1};
+  if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
+  var opts={width:344,height:200,playerVars:vars,
+    events:{onReady:function(e){
+        playerReady=true;ensureIframeAllow();e.target.setVolume(state.volume);
+        var a=pendingSpec;pendingSpec=null;
+        if(a&&specKey(a)!==specKey(initialSpec))applySpec(a);
+        else{currentSpec=initialSpec;tryPlay();armWatchdog();}
+      },
+      onStateChange:onYTState,onError:onYTError}};
+  if(first.type==="video"&&validVideoId(first.id))opts.videoId=first.id;
+  else if(first.type==="playlist"&&validListId(first.id)){vars.listType="playlist";vars.list=first.id;}
+  else return;
+  initialSpec=first;
+  player=new YT.Player("vtrPlayer",opts);
+  ensureIframeAllow();
+}
+function preloadYouTubeAPI(){
+  /* Script only, no player and no video until something is picked. Loading
+     it now means Turn sound on can create the player in the same click
+     instead of waiting on a network fetch after the gesture is gone. */
+  if(window.YT&&window.YT.Player){apiReady=true;return;}
+  if(apiLoading)return;
   apiLoading=true;
   var prev=window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady=function(){
     if(prev)try{prev();}catch(e){}
-    var first=pendingSpec||{};
-    var vars={playsinline:1,rel:0,enablejsapi:1};
-    if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
-    var opts={width:344,height:200,playerVars:vars,
-      events:{onReady:function(e){
-          playerReady=true;e.target.setVolume(state.volume);
-          var a=pendingSpec;pendingSpec=null;applySpec(a);
-        },
-        onStateChange:onYTState,onError:onYTError}};
-    if(first.type==="video"&&validVideoId(first.id))opts.videoId=first.id;
-    else if(first.type==="playlist"&&validListId(first.id)){vars.listType="playlist";vars.list=first.id;}
-    else{apiLoading=false;return;}
-    player=new YT.Player("vtrPlayer",opts);
+    apiReady=true;apiLoading=false;
+    createPlayer();
   };
   var sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";
   sc.onerror=function(){apiLoading=false;setStatus("YouTube did not load. Check the office internet, then reopen Music.");};
   document.head.appendChild(sc);
 }
+function loadAPI(spec){
+  /* Never create a YouTube player with no video or playlist. An empty
+     player is an invalid parameter, YouTube error 2, not a blocked video. */
+  if(spec){pendingSpec=spec;currentSpec=spec;}
+  if(playerReady){var a=pendingSpec;pendingSpec=null;applySpec(a);return;}
+  if(!pendingSpec)return;
+  if(player)return; /* still being created, onReady applies the newest spec */
+  if(apiReady)createPlayer();
+  else preloadYouTubeAPI();
+}
+function resumeIntended(){
+  /* Sound just came on inside a click. Resume what is loaded, or start the
+     line. A deliberate pause stays paused. */
+  if(!ctx||muted||userPaused)return;
+  if(mode==="queue"&&state.current){
+    intendedPlaying=true;blocked=false;watchdogRetried=false;paintPlayBtn();
+    panel.classList.add("open");
+    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
+    else loadAPI({type:"video",id:state.current.id});
+  }
+  else if(mode==="playlist"&&currentSpec){
+    intendedPlaying=true;blocked=false;watchdogRetried=false;paintPlayBtn();
+    panel.classList.add("open");
+    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
+    else loadAPI(currentSpec);
+  }
+  else if(mode==="none"&&state.queue.length){panel.classList.add("open");nextInQueue();}
+}
 function onYTState(e){
   ytState=e.data;
   if(e.data===1){ /* playing */
-    errorStreak=0;
+    errorStreak=0;hasPlayedCurrent=true;blocked=false;userPaused=false;intendedPlaying=true;
+    clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();
     var d={};try{d=player.getVideoData()||{};}catch(x){}
     setStatus("♪ "+(d.title||(state.current&&state.current.title)||"Playing"));
     if(mode==="queue"&&state.current&&d.title){state.current.title=d.title;save();}
   }
+  else if(e.data===5||e.data===-1){ /* cued or unstarted */
+    if(intendedPlaying&&!userPaused&&!muted&&!blocked){tryPlay();armWatchdog();}
+  }
+  else if(e.data===2){ /* paused */
+    if(userPaused){clearTimeout(watchdogTimer);watchdogTimer=null;}
+    else if(hasPlayedCurrent){
+      /* It was playing and now it is paused, so a person paused it in the
+         YouTube controls. Do not fight them. */
+      userPaused=true;intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;
+      setStatus("⏸ Paused. Tap ▶ Play to resume.");paintPlayBtn();
+    }
+    else if(intendedPlaying&&!muted&&!blocked&&!pausedRetryDone){
+      /* Paused before ever playing is the browser refusing autoplay. */
+      pausedRetryDone=true;tryPlay();armWatchdog();
+    }
+  }
   if(e.data===0&&(mode==="queue"||state.queue.length))nextInQueue("Queue done. Scan the QR, paste a link, or play the VTR playlist.");
+  else if(e.data===0){intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;}
 }
 function onYTError(e){
   var code=Number(e.data);
+  playerErrored=true;clearTimeout(watchdogTimer);watchdogTimer=null;
   if(code===2||code===5){
     /* 2 invalid parameter, 5 HTML5 player error. Never consume a QR song. */
     if(mode==="queue"&&state.current&&validVideoId(state.current.id)){
       var key=state.current.id+":"+code;
       if(retryKey!==key){retryKey=key;setStatus("YouTube hiccup, error "+code+". Retrying "+state.current.title+" once.");
         setTimeout(function(){if(mode==="queue"&&state.current)applySpec({type:"video",id:state.current.id});},800);}
-      else setStatus("YouTube error "+code+" again. Song kept in line. Tap Play / pause to retry.");
+      else{blocked=true;setStatus("YouTube error "+code+" again. Song kept in line. Tap ▶ Play to retry.");paintPlayBtn();}
       return;
     }
-    if(mode==="playlist"){mode="none";setStatus("That playlist would not load, YouTube error "+code+". Scan the QR or paste a song link.");return;}
+    if(mode==="playlist"){mode="none";intendedPlaying=false;setStatus("That playlist would not load, YouTube error "+code+". Scan the QR or paste a song link.");return;}
     setStatus("YouTube error "+code+". Pick a song to play.");return;
   }
+  if(code!==100&&code!==101&&code!==150){
+    /* Unknown error is not proof the song is bad. Keep it, never fail a QR. */
+    blocked=true;setStatus("YouTube error "+code+". Song kept. Tap ▶ Play to retry.");paintPlayBtn();return;
+  }
   errorStreak++;
-  var why=code===100?"That video was not found or is private":(code===101||code===150?"That video blocks playing here":"YouTube could not play that video");
+  var why=code===100?"That video was not found or is private":"That video blocks playing here";
   setStatus(why+" (YouTube error "+code+"). Skipping.");
-  if(errorStreak>5){setStatus("Several videos could not play in a row. Paste a different link.");return;}
+  if(errorStreak>5){blocked=true;setStatus("Several videos could not play in a row. Paste a different link.");paintPlayBtn();return;}
   setTimeout(function(){
     if(mode==="queue")nextInQueue("Queue done. Scan the QR, paste a link, or play the VTR playlist.",true);
-    else if(mode==="playlist"&&playerReady)player.nextVideo();
+    else if(mode==="playlist"&&playerReady){beginAttempt();try{player.nextVideo();}catch(x){}tryPlay();armWatchdog();}
   },600);
 }
 function playItem(it){
   if(!it||!validVideoId(it.id)){setStatus("Bad YouTube video ID. Song not played.");return;}
-  mode="queue";state.current=it;retryKey="";save();
+  mode="queue";state.current=it;retryKey="";beginAttempt();save();
   setStatus("♪ "+it.title);
   loadAPI({type:"video",id:it.id});
 }
@@ -3716,19 +3851,20 @@ function nextInQueue(emptyMsg,failed){
   if(state.current)markQRDone(state.current,failed);
   var it=state.queue.shift();save();paintQueue();
   if(it)playItem(it);
-  else{mode="none";state.current=null;save();if(emptyMsg)setStatus(emptyMsg);}
+  else{mode="none";state.current=null;currentSpec=null;intendedPlaying=false;userPaused=false;blocked=false;clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();save();if(emptyMsg)setStatus(emptyMsg);}
 }
 function playPlaylist(listId,label){
   var id=listId||PLAYLIST_ID;
   if(!validListId(id)){setStatus("Bad YouTube playlist ID.");return;}
-  mode="playlist";state.current=null;retryKey="";save();
+  enableSound();
+  mode="playlist";state.current=null;retryKey="";beginAttempt();save();
   setStatus("Loading "+(label||"the VTR playlist")+"…");
   loadAPI({type:"playlist",id:id});
 }
 function playChristmas(){
-  /* Never autoplay: Roman's Turn sound on click must happen first. */
-  if(!ctx){panel.classList.add("open");panel.classList.remove("mini");setStatus("Tap Turn sound on first, then Christmas music.");soundBtn.focus();return;}
-  if(muted){setStatus("Sound is off. Turn sound on, then Christmas music.");return;}
+  /* The click itself is the gesture, so it turns sound on and starts in
+     the same click. Nothing plays before a person clicks something. */
+  enableSound();
   panel.classList.add("open");panel.classList.remove("mini");
   playPlaylist(CHRISTMAS_PLAYLIST_ID,"Christmas music");
 }
@@ -3761,7 +3897,7 @@ function addLink(raw){
   return done.then(function(){return true;});
 }
 function duckMusic(){
-  if(!playerReady||!player||ytState!==1)return;
+  if(!playerReady||!player||(ytState!==1&&!intendedPlaying))return;
   try{
     player.setVolume(Math.min(12,state.volume));
     clearTimeout(duckTimer);
@@ -3770,7 +3906,7 @@ function duckMusic(){
 }
 $("vtrMusicBtn").addEventListener("click",function(){
   if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();return;}
-  panel.classList.add("open");panel.classList.remove("mini");loadAPI();
+  panel.classList.add("open");panel.classList.remove("mini");preloadYouTubeAPI();
 });
 function shrinkPanel(){
   if(ytState===1||ytState===3)panel.classList.add("mini"); /* player stays visible while it plays */
@@ -3782,19 +3918,39 @@ $("vtrMusicMin").addEventListener("click",function(){
 $("vtrPlayChristmas").addEventListener("click",function(){playChristmas();});
 $("vtrPlayPlaylist").addEventListener("click",function(){playPlaylist();});
 $("vtrPlayPause").addEventListener("click",function(){
-  if(playerReady&&ytState===1)player.pauseVideo();
-  else if(mode==="queue"&&state.current){retryKey="";loadAPI({type:"video",id:state.current.id});}
-  else if(mode==="none"&&state.queue.length)nextInQueue();
-  else if(mode==="none")playPlaylist();
-  else if(playerReady)player.playVideo();
+  if(playerReady&&(ytState===1||ytState===3)&&!blocked){
+    /* Deliberate pause. Watchdog, polls and state changes must leave it. */
+    userPaused=true;intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;
+    try{player.pauseVideo();}catch(e){}
+    setStatus("⏸ Paused. Tap ▶ Play to resume.");paintPlayBtn();return;
+  }
+  enableSound();
+  userPaused=false;blocked=false;watchdogRetried=false;paintPlayBtn();
+  if(mode==="queue"&&state.current){
+    intendedPlaying=true;
+    if(playerReady&&!playerErrored){tryPlay();armWatchdog();} /* in this click, so the browser allows it */
+    else{retryKey="";playerErrored=false;loadAPI({type:"video",id:state.current.id});}
+  }
+  else if(mode==="playlist"&&currentSpec){
+    intendedPlaying=true;
+    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
+    else{playerErrored=false;loadAPI(currentSpec);}
+  }
+  else if(state.queue.length)nextInQueue();
+  else playPlaylist();
 });
 $("vtrSkip").addEventListener("click",function(){
+  enableSound();userPaused=false;blocked=false;
   if(mode==="queue")nextInQueue("Queue done. Paste another link, or play the VTR playlist.");
-  else if(mode==="playlist"&&playerReady)player.nextVideo();
+  else if(mode==="playlist"&&playerReady){
+    beginAttempt();
+    try{player.nextVideo();}catch(e){}
+    tryPlay();armWatchdog();
+  }
   else if(state.queue.length)nextInQueue();
 });
 $("vtrQueueAdd").addEventListener("click",function(){
-  var i=$("vtrQueueInput");addLink(i.value);i.value="";
+  var i=$("vtrQueueInput");enableSound();addLink(i.value);i.value="";
 });
 $("vtrQueueInput").addEventListener("keydown",function(e){
   e.stopPropagation();
@@ -3806,7 +3962,7 @@ vol.addEventListener("input",function(){
   state.volume=Number(vol.value);save();
   if(playerReady)try{player.setVolume(state.volume);}catch(e){}
 });
-paintQueue();paintSound();
+paintQueue();paintSound();preloadYouTubeAPI();
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
 
 /* QR requests. The mini is the source of truth until a song finishes,
@@ -3831,12 +3987,17 @@ function pollQR(){
                 title:r.title+" - "+r.artist};
         state.queue.push(it);added.push(it);
       });
-      if(!added.length)return false;
-      save();paintQueue();panel.classList.add("open");
-      if(mode==="none"&&ctx&&!muted){nextInQueue();}
-      else if(mode==="none"){setStatus("📱 "+added[0].title+" queued. Tap Turn sound on to play it.");}
-      else{setStatus("📱 QR song queued: "+added[0].title+" ("+state.queue.length+" in line)");}
-      return true;
+      if(added.length){save();paintQueue();panel.classList.add("open");}
+      /* Idle with anything in line starts, not only a song that just
+         arrived. This covers a queue that landed while sound was off,
+         a refresh, or a song that ended between polls. A deliberate
+         pause is never idle, so it is never restarted here. */
+      if(mode==="none"&&state.queue.length&&ctx&&!muted&&!userPaused){
+        panel.classList.add("open");nextInQueue();
+      }
+      else if(added.length&&mode==="none"){setStatus("📱 "+added[0].title+" queued. Tap Turn sound on to play it.");}
+      else if(added.length){setStatus("📱 QR song queued: "+added[0].title+" ("+state.queue.length+" in line)");}
+      return added.length>0;
     })
     .catch(function(){return false;})
     .then(function(v){qrPolling=false;return v;});
@@ -3854,7 +4015,8 @@ window.VTR_AUDIO={
   addLink:addLink,playPlaylist:playPlaylist,playChristmas:playChristmas,christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,parseLink:parseLink,pollQR:pollQR,
   state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
     ctxState:ctx?ctx.state:null,mode:mode,ytState:ytState,playerReady:playerReady,
-    queue:state.queue.slice(),current:state.current,volume:state.volume};}
+    queue:state.queue.slice(),current:state.current,volume:state.volume,
+    intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,apiReady:apiReady};}
 };
 })();
 </script>
