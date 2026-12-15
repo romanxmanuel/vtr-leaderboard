@@ -3506,8 +3506,9 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
   <div id="vtrPlayerWrap"><div id="vtrPlayer"></div></div>
   <div class="vm-body">
     <div id="vtrPanelQR"><div id="vtrPanelQRCode" aria-label="QR code to pick the next song"></div><div><b>SCAN TO PICK THE NEXT SONG</b><span>No login. QR songs land in this queue.</span></div></div>
-    <div id="vtrMusicStatus">Pick the playlist, or paste a YouTube link below.</div>
+    <div id="vtrMusicStatus">Pick Christmas music, the VTR playlist, or paste a YouTube link below.</div>
     <div class="vm-row">
+      <button type="button" id="vtrPlayChristmas">🎄 Christmas music</button>
       <button type="button" id="vtrPlayPlaylist">▶ VTR playlist</button>
       <button type="button" id="vtrPlayPause">Play / pause</button>
       <button type="button" id="vtrSkip">Skip ⏭</button>
@@ -3528,6 +3529,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 (function(){
 "use strict";
 var PLAYLIST_ID="PLC6nhzGk74KY"; /* VTR Office Queue, unlisted collaborative */
+var CHRISTMAS_PLAYLIST_ID="PLTrMHueTF_026J7_zLNCF4EkZ4r73o176"; /* Public YouTube "Christmas Music" playlist, 71 songs when checked Dec 15, 2026. Streamed in the visible player, nothing downloaded. Blocked videos skip through onYTError. */
 var MUSIC_API="https://romans-mac-mini.tail78e8af.ts.net/public-music";
 var STORE="vtr-board-audio-v1";
 var $=function(id){return document.getElementById(id);};
@@ -3716,12 +3718,19 @@ function nextInQueue(emptyMsg,failed){
   if(it)playItem(it);
   else{mode="none";state.current=null;save();if(emptyMsg)setStatus(emptyMsg);}
 }
-function playPlaylist(listId){
+function playPlaylist(listId,label){
   var id=listId||PLAYLIST_ID;
   if(!validListId(id)){setStatus("Bad YouTube playlist ID.");return;}
   mode="playlist";state.current=null;retryKey="";save();
-  setStatus("Loading the VTR playlist…");
+  setStatus("Loading "+(label||"the VTR playlist")+"…");
   loadAPI({type:"playlist",id:id});
+}
+function playChristmas(){
+  /* Never autoplay: Roman's Turn sound on click must happen first. */
+  if(!ctx){panel.classList.add("open");panel.classList.remove("mini");setStatus("Tap Turn sound on first, then Christmas music.");soundBtn.focus();return;}
+  if(muted){setStatus("Sound is off. Turn sound on, then Christmas music.");return;}
+  panel.classList.add("open");panel.classList.remove("mini");
+  playPlaylist(CHRISTMAS_PLAYLIST_ID,"Christmas music");
 }
 function parseLink(raw){
   var s=String(raw||"").trim();
@@ -3770,6 +3779,7 @@ function shrinkPanel(){
 $("vtrMusicMin").addEventListener("click",function(){
   if(panel.classList.contains("mini"))panel.classList.remove("mini");else shrinkPanel();
 });
+$("vtrPlayChristmas").addEventListener("click",function(){playChristmas();});
 $("vtrPlayPlaylist").addEventListener("click",function(){playPlaylist();});
 $("vtrPlayPause").addEventListener("click",function(){
   if(playerReady&&ytState===1)player.pauseVideo();
@@ -3841,7 +3851,7 @@ window.VTR_AUDIO={
     if(playSaleSound())duckMusic();
   },
   test:function(){ensureCtx();return playSaleSound();},
-  addLink:addLink,playPlaylist:playPlaylist,parseLink:parseLink,pollQR:pollQR,
+  addLink:addLink,playPlaylist:playPlaylist,playChristmas:playChristmas,christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,parseLink:parseLink,pollQR:pollQR,
   state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
     ctxState:ctx?ctx.state:null,mode:mode,ytState:ytState,playerReady:playerReady,
     queue:state.queue.slice(),current:state.current,volume:state.volume};}
