@@ -2497,8 +2497,8 @@ if(BOARD_PARAMS.get("data"))DATA_URL=BOARD_PARAMS.get("data");
 /* Test overrides: ?data=<url> ?music=<url> ?screen=board|race|closers
    ?rotate=0 ?celebrate=1 */
 var PHOTO_URLS={};
-var CRESTS={"Roman Empire":"roman-empire.jpg","Breakwater":"breakwater.jpg","Exodus":"exodus.jpg","Virtual Reality":"virtual-reality.jpg","Fire & Ash":"fire-and-ash.jpg","The Money Team":"money-team.svg","VTR":"vtr-logo.jpg"};
-var REF_TEAMCOLOR={"Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Exodus":"#c084fc","The Money Team":"#3dff8f","Fire & Ash":"#ff6a3c","VTR":"#dbe7f4"};
+var CRESTS={"Roman Empire":"roman-empire.jpg","Breakwater":"breakwater.jpg","Exodus":"exodus.jpg","Virtual Reality":"virtual-reality.jpg","Supreme Financial":"https://romans-mac-mini.tail78e8af.ts.net/public-board/logos/supreme-financial.jpg","The Money Team":"money-team.svg","VTR":"vtr-logo.jpg"};
+var REF_TEAMCOLOR={"Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Exodus":"#c084fc","The Money Team":"#3dff8f","Supreme Financial":"#e10600","VTR":"#dbe7f4"};
 function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:team||null};}
 var TODAY=[],WEEKTOP=[],MONTHTOP=[],TEAMS=[],RECENT=[],LATEST=null,UNASSIGNED={alp:0,deals:0,agents:0};
 var TOT={today:0,deals:0,avg:0,agents:0,week:0,weekDeals:0,month:0,monthDeals:0};
@@ -2643,7 +2643,7 @@ function face(name,gear){
 }
 function crest(team,size){
   if(!team||!CRESTS[team]) return "";
-  return '<img class="crest" src="assets/'+CRESTS[team]+'" alt="'+esc(team)+' emblem"'+(size?' style="width:calc(var(--u)*'+size+');height:calc(var(--u)*'+size+')"':"")+'>';
+  return '<img class="crest" src="'+(/^https:\/\//.test(CRESTS[team])?CRESTS[team]:'assets/'+CRESTS[team])+'" alt="'+esc(team)+' emblem"'+(size?' style="width:calc(var(--u)*'+size+');height:calc(var(--u)*'+size+')"':"")+'>';
 }
 function sparkles(n,seed){
   var h="";for(var i=0;i<n;i++){var l=(seed*13+i*29.7)%96+2,t=(seed*7+i*17.3)%82+6;
