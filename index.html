@@ -36,7 +36,8 @@
    ?theme=<name> is a testing override for that load only. It does not
    persist unless the theme is then picked in the switcher.
    Roman, Dec 15, 2026: the second table is always exactly
-   "The Kid's Table" in every theme and every period. No rename. */
+   "The Kid's Table" in every theme and every period. No rename.
+   Roman, Dec 16, 2026: the left table is always Santa's Table too. */
 (function(){
 "use strict";
 var THEMES={
@@ -54,7 +55,7 @@ christmas:{label:"Christmas",swatch:"linear-gradient(135deg,#177245 55%,#dc2626)
  emblem:"",emblemText:"",tickerText:"#fff7e0",tickerAccent:"#fde68a"},
 newyear:{label:"New Year's",swatch:"linear-gradient(135deg,#141a3d 55%,#e8c46a)",title:"New Year's VTR Leaderboard",
  mast:"🥂 THE MIDNIGHT GAZETTE",gazette:"The Midnight Gazette",musicSub:"You sell, you DJ! 🥂",panelTitle:"🥂 VTR OFFICE MUSIC",
- left:"🥂 The Toast Table",right:"The Kid's Table",race:"🎆 Team Race · Today",raceScreen:"🏁 The Countdown Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"🎆 Team Race · Today",raceScreen:"🏁 The Countdown Race · Today",
  gate:"AT THE GATE 🎆",mvp:"No MVP yet, first sale names one 🥂",marker:"🎆",seatIcon:"✦",
  seats:["Room for you","Glass saved for you","Countdown seat open","Your name here next","Reserved for a closer","One call from this chair","Midnight is coming","Future headline spot"],
  celebrateKick:"🥂 VTR Winter Park · Celebration",
@@ -66,7 +67,7 @@ newyear:{label:"New Year's",swatch:"linear-gradient(135deg,#141a3d 55%,#e8c46a)"
  emblem:"✦",emblemText:"12:00",tickerText:"#f5f0ff",tickerAccent:"#e8c46a"},
 thanksgiving:{label:"Thanksgiving",swatch:"linear-gradient(135deg,#5a2d12 55%,#d98a2b)",title:"Thanksgiving VTR Leaderboard",
  mast:"🍂 THE HARVEST GAZETTE",gazette:"The Harvest Gazette",musicSub:"You sell, you DJ! 🍂",panelTitle:"🍂 VTR OFFICE MUSIC",
- left:"🦃 The Big Table",right:"The Kid's Table",race:"🍂 Team Race · Today",raceScreen:"🏁 The Harvest Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"🍂 Team Race · Today",raceScreen:"🏁 The Harvest Race · Today",
  gate:"AT THE GATE 🍂",mvp:"No MVP yet, first sale names one 🍂",marker:"🍂",seatIcon:"🍂",
  seats:["Room for you","Chair saved for you","Seat at the table open","Your name here next","Reserved for a closer","One call from this chair","Plenty to go around","Future headline spot"],
  celebrateKick:"🍂 VTR Winter Park · Celebration",
@@ -78,7 +79,7 @@ thanksgiving:{label:"Thanksgiving",swatch:"linear-gradient(135deg,#5a2d12 55%,#d
  emblem:"🍂",emblemText:"HARVEST",tickerText:"#fff3e2",tickerAccent:"#f0b35e"},
 vtr:{label:"VTR",swatch:"linear-gradient(135deg,#162033 55%,#c9a86a)",title:"VTR Live Leaderboard",
  mast:"THE VTR BOARD",gazette:"The VTR Board",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"Leaders",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -90,7 +91,7 @@ vtr:{label:"VTR",swatch:"linear-gradient(135deg,#162033 55%,#c9a86a)",title:"VTR
  emblem:"VTR",emblemText:"WINTER PARK",tickerText:"#e7ecf3",tickerAccent:"#c9a86a"},
 tron:{label:"Tron",swatch:"linear-gradient(135deg,#020812 55%,#19d7f2)",title:"Tron VTR Leaderboard",
  mast:"◈ THE GRID WIRE",gazette:"The Grid Wire",musicSub:"You sell, you DJ! ◈",panelTitle:"◈ VTR OFFICE MUSIC",
- left:"◈ The Grid Elite",right:"The Kid's Table",race:"◈ Team Race · Today",raceScreen:"◈ The Light Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"◈ Team Race · Today",raceScreen:"◈ The Light Race · Today",
  gate:"AT THE GATE ◈",mvp:"No MVP yet, first sale names one ◈",marker:"◈",seatIcon:"◈",
  seats:["Room for you","Lane open on the grid","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"◈ VTR Winter Park · Celebration",
@@ -102,7 +103,7 @@ tron:{label:"Tron",swatch:"linear-gradient(135deg,#020812 55%,#19d7f2)",title:"T
  emblem:"◈",emblemText:"THE GRID",tickerText:"#d9fbff",tickerAccent:"#19d7f2"},
 street:{label:"Street",swatch:"linear-gradient(135deg,#191919 45%,#ff2e88 75%,#ffd21f)",title:"Street VTR Leaderboard",
  mast:"🎨 THE BLOCK REPORT",gazette:"The Block Report",musicSub:"You sell, you DJ! 🎨",panelTitle:"🎨 VTR OFFICE MUSIC",
- left:"🔥 The Top Block",right:"The Kid's Table",race:"🔥 Team Race · Today",raceScreen:"🏁 The Block Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"🔥 Team Race · Today",raceScreen:"🏁 The Block Race · Today",
  gate:"AT THE GATE 🔥",mvp:"No MVP yet, first sale names one 🎨",marker:"★",seatIcon:"★",
  seats:["Room for you","Wall space saved for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"🎨 VTR Winter Park · Celebration",
@@ -114,7 +115,7 @@ street:{label:"Street",swatch:"linear-gradient(135deg,#191919 45%,#ff2e88 75%,#f
  emblem:"★",emblemText:"WINTER PARK",tickerText:"#fff6e8",tickerAccent:"#ffd21f"},
 luxe:{label:"Luxe",swatch:"linear-gradient(135deg,#100f0d 55%,#e6c98a)",title:"Luxe VTR Leaderboard",
  mast:"THE GILDED LEDGER",gazette:"The Gilded Ledger",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"The Private Room",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"◆",seatIcon:"◆",
  seats:["Room for you","A seat is held for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -126,7 +127,7 @@ luxe:{label:"Luxe",swatch:"linear-gradient(135deg,#100f0d 55%,#e6c98a)",title:"L
  emblem:"◆",emblemText:"VTR · LUXE",tickerText:"#efe4cd",tickerAccent:"#e6c98a"},
 minimal:{label:"Minimal",swatch:"linear-gradient(135deg,#ffffff 55%,#2451c6)",title:"VTR Live Leaderboard",
  mast:"THE BOARD",gazette:"The Board",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"The Leaders",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -138,7 +139,7 @@ minimal:{label:"Minimal",swatch:"linear-gradient(135deg,#ffffff 55%,#2451c6)",ti
  emblem:"VTR",emblemText:"WINTER PARK",tickerText:"#232833",tickerAccent:"#2451c6"},
 sleek:{label:"Sleek",swatch:"linear-gradient(135deg,#14181f 50%,#38bdf8 80%,#818cf8)",title:"Sleek VTR Leaderboard",
  mast:"VTR / LIVE",gazette:"VTR Live",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"The Front Line",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"▸",seatIcon:"▸",
  seats:["Room for you","Lane open","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -150,7 +151,7 @@ sleek:{label:"Sleek",swatch:"linear-gradient(135deg,#14181f 50%,#38bdf8 80%,#818
  emblem:"VTR",emblemText:"LIVE",tickerText:"#dbe7f4",tickerAccent:"#56c8f5"},
 empire:{label:"Empire",swatch:"linear-gradient(135deg,#3d1020 55%,#e8c476)",title:"Empire VTR Leaderboard",
  mast:"♛ THE EMPIRE GAZETTE",gazette:"The Empire Gazette",musicSub:"You sell, you DJ! ♛",panelTitle:"♛ VTR OFFICE MUSIC",
- left:"♛ The High Table",right:"The Kid's Table",race:"♛ Team Race · Today",raceScreen:"♛ The Imperial Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"♛ Team Race · Today",raceScreen:"♛ The Imperial Race · Today",
  gate:"AT THE GATE ♛",mvp:"No MVP yet, first sale names one ♛",marker:"♛",seatIcon:"♛",
  seats:["Room for you","A chair at court is open","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"♛ VTR Winter Park · Celebration",
@@ -162,7 +163,7 @@ empire:{label:"Empire",swatch:"linear-gradient(135deg,#3d1020 55%,#e8c476)",titl
  emblem:"♛",emblemText:"EMPIRE",tickerText:"#f7e8d5",tickerAccent:"#e8c476"},
 marble:{label:"Marble",swatch:"linear-gradient(135deg,#f3ecdf 55%,#8a5a1d)",title:"Marble VTR Leaderboard",
  mast:"THE MARBLE HALL",gazette:"The Marble Hall",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"The Grand Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"◆",seatIcon:"◆",
  seats:["Room for you","A place is set for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -174,7 +175,7 @@ marble:{label:"Marble",swatch:"linear-gradient(135deg,#f3ecdf 55%,#8a5a1d)",titl
  emblem:"VTR",emblemText:"WINTER PARK",tickerText:"#3a2c1a",tickerAccent:"#8a5a1d"},
 carbon:{label:"Carbon",swatch:"linear-gradient(135deg,#101114 55%,#ff6a2a)",title:"Carbon VTR Leaderboard",
  mast:"▸ THE APEX WIRE",gazette:"The Apex Wire",musicSub:"You sell, you DJ! ▸",panelTitle:"▸ VTR OFFICE MUSIC",
- left:"The Apex",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"🏁 The Apex Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"🏁 The Apex Race · Today",
  gate:"AT THE GATE ▸",mvp:"No MVP yet, first sale names one ▸",marker:"▸",seatIcon:"▸",
  seats:["Room for you","Grid slot open","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"▸ VTR Winter Park · Celebration",
@@ -187,7 +188,7 @@ carbon:{label:"Carbon",swatch:"linear-gradient(135deg,#101114 55%,#ff6a2a)",titl
 };
 THEMES.aptv={label:"AP TV",swatch:"linear-gradient(135deg,#060609 55%,#cfd1d8)",title:"AP TV · VTR Financial Group",
  mast:"LIVE",gazette:"AP TV Live",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"Agent Leaderboard",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Financial Group · AP TV",
@@ -1245,7 +1246,7 @@ html[data-layout=phone] .flip i{font-size:calc(var(--u)*46)}
    board from it: background, header, panels, podium, cards, lanes, ticker,
    celebration, music and the switcher. Team colors (--tc) and photos are
    meaning, so they stay. The QR stays black on white in every theme. ===== */
-html{--th-accent:#fde68a;--th-accent2:#e3b94e;--th-muted:#bbf7d0;--th-panel-bg:linear-gradient(165deg,#14532d,#04170d);--th-line:rgba(255,215,94,.7);--th-radius:16px;--th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif}
+html{--th-accent:#fde68a;--th-accent2:#e3b94e;--th-muted:#bbf7d0;--th-panel-bg:linear-gradient(165deg,#14532d,#04170d);--th-line:rgba(255,215,94,.7);--th-radius:16px;--th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;--th-panel:radial-gradient(760px 360px at 50% -6%,rgba(255,215,94,.30),transparent 62%),radial-gradient(640px 420px at 96% 30%,rgba(255,59,48,.18),transparent 62%),radial-gradient(640px 420px at 2% 78%,rgba(61,255,143,.22),transparent 62%),linear-gradient(170deg,#177245,#0c4526 46%,#072e19);--th-card:linear-gradient(165deg,#166534,#0b3d22 62%,#072e19);--th-glow:rgba(255,215,94,.34)}
 html[data-theme=newyear]{--gold:#c9a24a;--goldb:#f0d48a;--cream:#f5f0ff;--sage:#b9bce0;--border:rgba(232,196,106,.5);--marble:#232650;--marble2:#191c3f;--ink:#eceaff;--inksoft:#a9add6;
  --th-accent:#f0d48a;--th-accent2:#9b8cf2;--th-muted:#b9bce0;--th-line:rgba(232,196,106,.62);--th-radius:16px;
  --th-bg:radial-gradient(700px 380px at 14% 0%,rgba(155,140,242,.34),transparent 62%),radial-gradient(760px 400px at 88% 4%,rgba(232,196,106,.26),transparent 62%),radial-gradient(1000px 560px at 50% 118%,rgba(64,52,140,.5),transparent 64%),linear-gradient(180deg,#1c2150,#12163a 46%,#090c24);
@@ -2360,15 +2361,38 @@ html[data-layout=stage][data-theme=aptv][data-screen=board] .music-qr{width:calc
 .ap-rrow .pol{font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-size:calc(var(--u)*16);letter-spacing:.08em;text-transform:uppercase;color:#9a9ca6;white-space:nowrap}
 .ap-rrow .amt{font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*27);min-width:calc(var(--u)*96);text-align:right;color:#fff}
 .ap-empty{flex:1;display:flex;align-items:center;justify-content:center;color:#9a9ca6;font-size:calc(var(--u)*20)}
-.month-rail{padding:0!important;overflow:hidden;background:#0b0b10!important}
-.month-rail .ap-panel{flex:1;min-height:0;border:0;border-radius:inherit;background:linear-gradient(170deg,rgba(34,34,44,.96),rgba(10,10,14,.98));color:#f2f2f6;font-family:"DM Sans",system-ui,sans-serif}
+.month-rail{padding:0!important;overflow:hidden}
+.month-rail .ap-panel{flex:1;min-height:0;border:0;border-radius:inherit}
+/* Roman Dec 16, 2026: month panel keeps AP TV layout mechanics only.
+   Its look comes from the current theme, never AP TV near-black/silver.
+   AP TV itself has no rail and stays untouched. */
+html:not([data-theme=aptv]) .month-rail{background:var(--th-panel)!important;color:var(--cream)}
+html:not([data-theme=aptv]) .month-rail .ap-panel{background:transparent;backdrop-filter:none;box-shadow:none;color:var(--cream);font-family:inherit}
+html:not([data-theme=aptv]) .month-rail .ap-phead,html:not([data-theme=aptv]) .month-rail .ap-podium{border-bottom:1px solid var(--th-line)}
+html:not([data-theme=aptv]) .month-rail .ap-phead h2{font-family:var(--th-font);color:var(--th-accent)}
+html:not([data-theme=aptv]) .month-rail :is(.ap-month,.ap-meta,.ap-rhead .d,.ap-rhead .tot small,.ap-rrow .n,.ap-rrow .pol,.ap-empty){color:var(--th-muted);font-family:inherit}
+html:not([data-theme=aptv]) .month-rail .ap-period{background:var(--th-accent);color:#161616;font-family:var(--th-font);box-shadow:0 0 16px var(--th-glow)}
+html:not([data-theme=aptv]) .month-rail .ap-pcard{background:var(--th-card);border:1px solid var(--th-line);border-radius:var(--th-radius);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+html:not([data-theme=aptv]) .month-rail .ap-pcard.r1{border-color:var(--th-accent);box-shadow:0 0 24px var(--th-glow)}
+html:not([data-theme=aptv]) .month-rail .ap-pcard .ap-cap{background:transparent}
+html:not([data-theme=aptv]) .month-rail .ap-cap{text-shadow:none}
+html:not([data-theme=aptv]) .month-rail :is(.ap-name,.ap-rrow .who,.ap-rhead .tot){color:var(--cream)}
+html:not([data-theme=aptv]) .month-rail :is(.ap-amt,.ap-rrow .amt,.ap-rhead .t,.ap-initials){color:var(--th-accent);font-family:var(--th-font);text-shadow:0 0 14px var(--th-glow)}
+html:not([data-theme=aptv]) .month-rail .ap-photo:before{background:radial-gradient(closest-side,var(--th-glow),transparent 72%)}
+html:not([data-theme=aptv]) .month-rail .ap-rrow{background:var(--th-card);border:1px solid var(--th-line)}
+html:not([data-theme=aptv]) .month-rail .ap-rrow:before{background:linear-gradient(90deg,color-mix(in srgb,var(--th-accent) 22%,transparent),transparent)}
+html:not([data-theme=aptv]) .month-rail .ap-face{background:var(--th-card);box-shadow:inset 0 0 0 1.5px var(--th-line);color:var(--th-accent)}
+html:not([data-theme=aptv]) .month-rail .ap-medal{font-family:var(--th-font)}
+html:is([data-theme=minimal],[data-theme=marble]) .month-rail .ap-period{color:#fff;box-shadow:none}
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=vtr],[data-theme=luxe]) .month-rail :is(.ap-amt,.ap-rrow .amt,.ap-rhead .t,.ap-phead h2){text-shadow:none}
 .month-rail .ap-podium{flex:0 0 40%}
 .month-rail .ap-track{animation-duration:20s}
 .month-rail .ap-phead{gap:calc(var(--u)*10)}
 .month-rail .ap-phead h2{font-size:calc(var(--u)*28)}
-.railtabs{margin-left:auto;display:flex;gap:4px;flex:none;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px}
+.railtabs{margin-left:auto;display:flex;gap:4px;flex:none;background:rgba(0,0,0,.18);border:1px solid var(--th-line);border-radius:999px;padding:3px}
 .railtabs button{border:0;cursor:pointer;border-radius:999px;padding:calc(var(--u)*4) calc(var(--u)*12);background:transparent;color:inherit;opacity:.65;font:inherit;font-weight:800;font-size:calc(var(--u)*13);letter-spacing:.04em;white-space:nowrap}
-.railtabs button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#15151a;opacity:1}
+.railtabs button[aria-pressed=true]{background:var(--th-accent);color:#161616;opacity:1}
+html:is([data-theme=minimal],[data-theme=marble]) .railtabs button[aria-pressed=true]{color:#fff}
 html[data-layout=phone] .railtabs{display:none}
 html[data-layout=phone] .month-rail{order:4}
 html[data-layout=phone] .month-rail .ap-phead{flex-wrap:wrap}
@@ -4409,7 +4433,7 @@ function monthRailHTML(withId){
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
   }
-  return '<section '+(withId?'id="boardRail" ':'')+'class="panel race month-rail" aria-label="Top producers for the month">'+
+  return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race month-rail" aria-label="Top producers for the month">'+
    '<section class="ap-panel" aria-label="Top producers">'+
    '<div class="ap-phead"><h2>Top Producers</h2><span class="ap-month">'+esc(monthName)+'</span>'+
    '<span class="ap-period">'+money(TOT.month)+' AP</span>'+railTabsHTML("month")+'</div>'+
@@ -5961,7 +5985,7 @@ var player=null,playerReady=false,apiLoading=false,apiReady=false,pendingSpec=nu
 var intendedPlaying=false,userPaused=false,blocked=false,playerErrored=false,hasPlayedCurrent=false,pausedRetryDone=false,watchdogTimer=null,watchdogRetried=false;
 var fresh=[],library=[],playlists=null,currentSong=null,lastSongId="",musicDown=false;
 var playlistResume=null,playlistTrackId="",playlistLabel="",doneIds={},activeTab="office",playlistsAt=0;
-var seenFreshIds={},musicPollSeen=false;
+var seenFreshIds={},musicPollSeen=false,reloadStartDone=false;
 function validVideoId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{11}$/.test(id);}
 function validListId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{10,64}$/.test(id);}
 var panel=$("vtrMusicPanel"),statusEl=$("vtrMusicStatus");
@@ -5982,8 +6006,13 @@ function tasteOf(s){
   return 3*numA(s.requestCount)+2*numA(s.completionCount)+numA(s.playCount)-2*numA(s.skipCount);
 }
 function cycleWeight(s){return Math.max(.3,Math.min(5,1+.35*tasteOf(s)));}
+function songTime(v){
+  /* Mini service stores epoch seconds. Tests and older rows may be ISO. */
+  if(typeof v==="number"&&Number.isFinite(v))return v<1e12?v*1000:v;
+  var t=v?Date.parse(v):NaN;return Number.isFinite(t)?t:0;
+}
 function waitHours(s,now){
-  var t=s.lastPlayedAt?Date.parse(s.lastPlayedAt):NaN;
+  var t=songTime(s.lastPlayedAt)||NaN;
   if(!Number.isFinite(t))return 24*30; /* never played: 30 days waiting */
   return Math.max(0,(now-t)/3600000);
 }
@@ -5998,6 +6027,21 @@ function pickCycleSong(excludeId,now){
     return (cyclePriority(b,now)-cyclePriority(a,now))||(tasteOf(b)-tasteOf(a))||
       (waitHours(b,now)-waitHours(a,now))||String(a.youtubeId).localeCompare(String(b.youtubeId));
   })[0];
+}
+function lastAddedSong(){
+  /* Roman Dec 16, 2026: a reload starts with the last song someone
+     added, never the same deterministic cycle opener. Server truth:
+     newest waiting fresh request by createdAt, else newest playable
+     library song by lastRequestedAt (QR, manual and listed adds all
+     stamp it). Unplayable songs never open the board. */
+  var waiting=freshWaiting().filter(function(r){var s=librarySong(r.id);return !s||!s.unplayable;});
+  if(waiting.length)return waiting.slice().sort(function(a,b){
+    return (songTime(b.createdAt)-songTime(a.createdAt))||waiting.indexOf(b)-waiting.indexOf(a);})[0];
+  var pool=playableLibrary();if(!pool.length)return null;
+  var s=pool.slice().sort(function(a,b){
+    return (songTime(b.lastRequestedAt||b.firstAddedAt)-songTime(a.lastRequestedAt||a.firstAddedAt))||
+      String(a.youtubeId).localeCompare(String(b.youtubeId));})[0];
+  return {id:s.youtubeId,youtubeId:s.youtubeId,title:songTitle(s),artist:s.artist||""};
 }
 function touchLibrary(id,fn){
   var s=librarySong(id);
@@ -6206,6 +6250,7 @@ function loadAPI(spec){
 /* ---------- playback order ---------- */
 function playSong(song,kind){
   if(!song||!validVideoId(song.id)){setStatus("Bad YouTube video ID. Song not played.");return false;}
+  reloadStartDone=true;
   mode="queue";currentSong=song;currentSong.kind=kind;currentSong.startedSent=false;retryKey="";
   beginAttempt();
   panel.classList.add("open");
@@ -6216,6 +6261,11 @@ function playSong(song,kind){
 }
 function advance(){
   if(!ctx||muted||userPaused)return false; /* sound off never advances */
+  if(!reloadStartDone){
+    reloadStartDone=true;
+    var first=lastAddedSong();
+    if(first)return playSong(first,first.requestId?"fresh":"cycle");
+  }
   var waiting=freshWaiting();
   if(waiting.length)return playSong(waiting[0],"fresh");
   if(playlistResume){
@@ -6383,7 +6433,7 @@ function onYTError(e){
 function playPlaylist(listId,label){
   var id=listId||PLAYLIST_ID;
   if(!validListId(id)){setStatus("Bad YouTube playlist ID.");return;}
-  enableSound();
+  reloadStartDone=true;enableSound();
   mode="playlist";currentSong=null;playlistResume=null;playlistTrackId="";
   playlistLabel=label||"the VTR playlist";beginAttempt();
   setStatus("Loading "+playlistLabel+"…"+(freshWaiting().length?" Fresh requests play next.":""));
@@ -6547,7 +6597,7 @@ function pollMusic(){
       fresh=(Array.isArray(d.queue)?d.queue:[]).filter(function(r){
         return r&&validVideoId(r.youtubeId)&&!doneIds[r.id];
       }).map(function(r){
-        return{id:r.youtubeId,youtubeId:r.youtubeId,requestId:r.id,source:r.source||"qr",
+        return{id:r.youtubeId,youtubeId:r.youtubeId,requestId:r.id,source:r.source||"qr",createdAt:r.createdAt,
           artist:r.artist||"",title:r.title?(r.artist?r.title+" - "+r.artist:r.title):("YouTube video "+r.youtubeId)};
       });
       if(Array.isArray(d.library))mergeLibrary(d.library);
@@ -6619,7 +6669,7 @@ window.VTR_AUDIO={
   addLink:addLink,addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,
   christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,parseLink:parseLink,
   pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
-  pickCycleSong:pickCycleSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
+  pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
   setTab:function(k){activeTab=k;paintSongList();},
   state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
     ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,mode:mode,ytState:ytState,playerReady:playerReady,
