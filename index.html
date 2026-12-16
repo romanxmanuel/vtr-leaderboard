@@ -2258,13 +2258,20 @@ html[data-theme=aptv] .ticker{border-top:3px solid #cfd1d8}
 html[data-theme=aptv] .ticker .mast{color:#101014;font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-weight:700;letter-spacing:.07em;gap:9px}
 html[data-theme=aptv] .ticker .mast:before{content:"";width:13px;height:13px;border-radius:50%;background:#C0392B;box-shadow:0 0 0 0 rgba(192,57,43,.7);animation:aplive 1.8s infinite}
 @keyframes aplive{70%{box-shadow:0 0 0 9px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+/* Month Race (Roman Dec 16, 2026): the AP TV motivational layout as
+   a rotation tab in every theme. Same code, same WhatsApp data, dark
+   AP TV backdrop so it reads the same whatever theme is on. */
+html[data-screen=month] body{background-color:#060609}
+html[data-screen=month] :is(#sky,#santa,.spark){display:none!important}
+html[data-theme=vtr][data-screen=month] .ap-track:not(.static){animation:aproll 34s linear infinite!important}
+@media(prefers-reduced-motion:reduce){html[data-theme=vtr][data-screen=month] .ap-track{animation:none!important}}
 /* board screen: the source frame, QR kept in the hero */
-html[data-layout=stage][data-theme=aptv][data-screen=board] .wrap{grid-template-rows:0 minmax(0,1fr) auto auto}
-html[data-layout=stage][data-theme=aptv][data-screen=board] :is(.lights,.motto,.belllane,.header-main){display:none!important}
-html[data-layout=stage][data-theme=aptv][data-screen=board] header{height:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
-html[data-layout=stage][data-theme=aptv][data-screen=board] header:after{display:none}
-html[data-layout=stage][data-theme=aptv][data-screen=board] #musicPanel{position:absolute;right:0;top:0;width:calc(var(--u)*336);height:calc(var(--u)*132);z-index:40}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .music-qr{width:calc(var(--u)*104);height:calc(var(--u)*104)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .wrap{grid-template-rows:0 minmax(0,1fr) auto auto}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) :is(.lights,.motto,.belllane,.header-main){display:none!important}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) header{height:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) header:after{display:none}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) #musicPanel{position:absolute;right:0;top:0;width:calc(var(--u)*336);height:calc(var(--u)*132);z-index:40}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .music-qr{width:calc(var(--u)*104);height:calc(var(--u)*104)}
 .ap-board{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*12);color:#f2f2f6;font-family:"DM Sans",system-ui,sans-serif}
 .ap-cond,.ap-board .ap-num{font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .ap-silver{background:linear-gradient(180deg,#fff,#e6e7ec 50%,#9aa3b2);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -2445,21 +2452,21 @@ html[data-layout=stage][data-screen=yesterday] :is(.lights,.motto,.belllane){dis
 
 /* Dec 16 fit pass from viewed TV screenshots: brand and QR never overlap,
    Yesterday poster gets the full stage height with QR in its header. */
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-hero{grid-template-columns:minmax(0,1fr) calc(var(--u)*424) calc(var(--u)*322);gap:calc(var(--u)*14)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-totals{gap:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*18)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-totals>*+*{padding-left:calc(var(--u)*16)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-lead-v{font-size:calc(var(--u)*62)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-bar i{width:calc(var(--u)*40)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand{gap:calc(var(--u)*14)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand img{width:calc(var(--u)*102);height:calc(var(--u)*102)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand .ap-group{font-size:calc(var(--u)*15);letter-spacing:.18em}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-clock{font-size:calc(var(--u)*15);letter-spacing:.08em}
-html[data-layout=stage][data-theme=aptv][data-screen=board] #musicPanel{width:calc(var(--u)*322);padding:calc(var(--u)*8) calc(var(--u)*12);gap:calc(var(--u)*11)}
-html[data-layout=stage][data-theme=aptv][data-screen=board] .music-qr{width:calc(var(--u)*98);height:calc(var(--u)*98)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-title{font-size:calc(var(--u)*19.5)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-kicker{font-size:calc(var(--u)*10)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-sub{font-size:calc(var(--u)*12.5)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-pill{font-size:calc(var(--u)*9.5)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-hero{grid-template-columns:minmax(0,1fr) calc(var(--u)*424) calc(var(--u)*322);gap:calc(var(--u)*14)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-totals{gap:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*18)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-totals>*+*{padding-left:calc(var(--u)*16)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-lead-v{font-size:calc(var(--u)*62)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-bar i{width:calc(var(--u)*40)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-brand{gap:calc(var(--u)*14)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-brand img{width:calc(var(--u)*102);height:calc(var(--u)*102)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-brand .ap-group{font-size:calc(var(--u)*15);letter-spacing:.18em}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-clock{font-size:calc(var(--u)*15);letter-spacing:.08em}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) #musicPanel{width:calc(var(--u)*322);padding:calc(var(--u)*8) calc(var(--u)*12);gap:calc(var(--u)*11)}
+html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .music-qr{width:calc(var(--u)*98);height:calc(var(--u)*98)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-title{font-size:calc(var(--u)*19.5)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-kicker{font-size:calc(var(--u)*10)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-sub{font-size:calc(var(--u)*12.5)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-pill{font-size:calc(var(--u)*9.5)}
 html[data-layout=stage][data-screen=yesterday] .wrap{grid-template-rows:0 minmax(0,1fr) auto auto}
 html[data-layout=stage][data-screen=yesterday] :is(.lights,.motto,.belllane,.header-main,.icicles){display:none!important}
 html[data-layout=stage][data-screen=yesterday] header{height:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
@@ -2576,6 +2583,7 @@ html[data-layout=phone] .j-pol{font-size:13px;letter-spacing:.06em;white-space:n
   <nav class="switcher" aria-label="Board screens" id="switcher">
     <div class="row">
       <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
+      <button type="button" class="pill" data-screen="month" aria-pressed="false">🔥 Month Race</button>
       <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
@@ -4463,7 +4471,7 @@ function fmtDay(iso,long){
 var CLASSIC_PERIOD="week";
 setInterval(function(){
   CLASSIC_PERIOD=CLASSIC_PERIOD==="week"?"month":"week";
-  if(document.documentElement.dataset.theme==="aptv"&&document.querySelector(".ap-board")&&
+  if(document.querySelector(".ap-board")&&
      !document.getElementById("celebrate").classList.contains("on"))render(true);
 },14000);
 function classicHTML(){
@@ -4700,9 +4708,17 @@ function pollMetrics(){
   });
 }
 
-/* rotation funnel: Board 45s, Race 20s, Calls 20s. Closers removed Dec 15, 2026, it showed nothing. */
-var ORDER=["board","race","metrics"],DUR={board:45000,race:20000,metrics:20000};
-var screen=["board","race","metrics"].indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
+/* rotation funnel: Board 45s, Month Race 30s (long enough for the
+   sliding leaderboard and both week/month rolls), Race 20s, Calls 20s.
+   In AP TV the Board already is the Month Race layout, so rotation
+   skips Month Race there and never shows the same screen twice. */
+var ORDER=["board","month","race","metrics"],DUR={board:45000,month:30000,race:20000,metrics:20000};
+function nextScreen(){
+  var n=ORDER[(ORDER.indexOf(screen)+1)%ORDER.length];
+  if(n==="month"&&document.documentElement.dataset.theme==="aptv")n="race";
+  return n;
+}
+var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
     /* Phones start paused: a board that swaps screens mid scroll fights
        the person holding it. Tabs stay tappable, the auto button tells
        the truth, and tapping it (or ?rotate=1) turns rotation on. */
@@ -4714,7 +4730,7 @@ var screen=["board","race","metrics"].indexOf(BOARD_PARAMS.get("screen"))>=0?BOA
    today deal returns an untouched board to Board before its celebration
    overlay fires. Any tab click in this session, or an explicit
    ?screen= choice, is manual and is never overridden. */
-var manualScreenChoice=["board","race","metrics"].indexOf(BOARD_PARAMS.get("screen"))>=0,
+var manualScreenChoice=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0,
     autoYesterday=false,screenDefaultChanged=false;
 function applyEmptyTodayDefault(){
   screenDefaultChanged=false;
@@ -4728,7 +4744,8 @@ function applyEmptyTodayDefault(){
 }
 function render(preserveTimer){
   document.documentElement.dataset.screen=view==="yesterday"?"yesterday":screen;
-  document.getElementById("main").innerHTML = screen==="metrics"&&view==="live" ? metricsHTML()
+  document.getElementById("main").innerHTML = screen==="month"&&view==="live"&&(MONTHRANKED.length||TODAY.length) ? classicHTML()
+    : screen==="metrics"&&view==="live" ? metricsHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
     : !TODAY.length||!TEAMS.length ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
@@ -4746,7 +4763,7 @@ function arm(){
   var w=document.getElementById("drainwrap");
   if(!auto||view!=="live"){w.innerHTML="";return;}
   w.innerHTML='<div class="drain" style="animation-duration:'+DUR[screen]+'ms"></div>';
-  timer=setTimeout(function(){screen=ORDER[(ORDER.indexOf(screen)+1)%ORDER.length];render();},DUR[screen]);
+  timer=setTimeout(function(){screen=nextScreen();render();},DUR[screen]);
 }
 document.querySelectorAll("[data-screen]").forEach(function(b){
   b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;screen=b.dataset.screen;view="live";render();});
