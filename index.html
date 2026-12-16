@@ -4013,7 +4013,7 @@ function fitLayout(){
   var tv=isTV(),aspect=w/Math.max(1,h),root=document.documentElement;
   var mode=(tv||(w>=760&&h>=520&&aspect>=1.12))?"stage":(w<=680?"phone":"portrait");
   var safeX,safeY,u,stretch=1,cols=2,rows=1,raceCols=1,closerCols=4;
-  var producerCount=Math.max(0,TODAY.length-3);
+  var producerCount=TODAY.length;
   if(mode==="stage"){
     /* 5% overscan on the TV target. A normal browser on the office TV
        still gets a real safe margin, with the Christmas background
@@ -4027,7 +4027,11 @@ function fitLayout(){
     /* Santa's Table left, The Kid's Table right. Two halves at every
        stage size, higher ranks first, never interleaved. */
     cols=2;
-    rows=Math.max(1,Math.min(7,producerCount),Math.ceil(Math.max(0,producerCount-7)/2));
+    /* Big Table is ranks 1 to 10 (top 3 also on the podium), Kid's
+       Table is 11 to the end, two columns past 8 kids. Size the stage
+       for whichever side has more rows so all 10 fit readable. */
+    var kidCount=Math.max(0,producerCount-10);
+    rows=Math.max(1,Math.min(10,producerCount),kidCount>8?Math.ceil(kidCount/2):kidCount);
     raceCols=2;
     closerCols=4;
     root.style.setProperty("--podium-fr",(rows<=4?1.12:rows===5?1.06:rows===6?1.0:rows===7?.98:rows===8?.94:rows===9?.88:rows===10?.84:.80)+"fr");
@@ -4322,19 +4326,18 @@ function producerCardHTML(e,rank,i){
   '<span class="mt">'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</span></span></button>';
 }
 function bigTableHTML(){
-  /* Roman Dec 15, 2026: Santa's Table is the top 10 only. Podium is
-     1 to 3, Santa is 4 to 10, Kid's Table is 11 to the end, everyone
-     else, nobody dropped, no duplicate ranks. Same in every theme. */
-  var producers=TODAY.slice(3);
-  var leftCount=Math.min(7,producers.length);
-  var santa=producers.slice(0,leftCount),kids=producers.slice(leftCount);
+  /* Roman Dec 16, 2026: the Big Table is the Top 10, ranks 1 to 10.
+     The top 3 show on the podium AND in the table. Kid's Table is 11
+     to the end, nobody dropped. Same in every theme. */
+  var leftCount=Math.min(10,TODAY.length);
+  var santa=TODAY.slice(0,leftCount),kids=TODAY.slice(leftCount);
   return '<section class="panel snowcap bt" aria-label="Today\'s producers, '+window.__vtrThemeDef().left+" and "+window.__vtrThemeDef().right+'"><div class="bthead"><h2 class="fd">🏆 Today\'s Producers</h2>'+
   '<span class="countpill">'+TOT.agents+' on the board · '+TOT.deals+' policies</span></div>'+
   '<div class="tablesplit">'+
   '<div class="tablecol santa-table"><h3 class="fd">'+window.__vtrThemeDef().left+'</h3><div class="tablegrid" id="btgrid" style="--trows:'+Math.max(1,santa.length)+'">'+
-  santa.map(function(e,i){return producerCardHTML(e,i+4,i);}).join("")+'</div></div>'+
+  santa.map(function(e,i){return producerCardHTML(e,i+1,i);}).join("")+'</div></div>'+
   '<div class="tablecol kids-table'+(kids.length>8?" kids-many":"")+'"><h3 class="fd">'+window.__vtrThemeDef().right+'</h3><div class="tablegrid" style="--trows:'+Math.max(1,Math.ceil(kids.length/(kids.length>8?2:1)))+'">'+
-  kids.map(function(e,i){return producerCardHTML(e,leftCount+i+4,leftCount+i);}).join("")+'</div></div>'+
+  kids.map(function(e,i){return producerCardHTML(e,leftCount+i+1,leftCount+i);}).join("")+'</div></div>'+
   '</div></section>';
 }
 function laneHTML(t,i,big){
@@ -4413,10 +4416,10 @@ function rankedTable(title,entries,offset,dark){
   return '<section class="panel snowcap tablepanel '+(dark?"dark":"marble")+'" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><ol class="trows">'+rows+'</ol></section>';
 }
 function closersHTML(){
-  var producers=TODAY.slice(3),leftCount=Math.ceil(producers.length/2);
+  var leftCount=Math.min(10,TODAY.length); /* dead screen, same Top 10 / 11+ split */
   return '<main class="screen closers-screen" aria-label="Closers screen"><div class="screenhead"><h2 class="fd">🏆 Closers · Week, Month &amp; The Tables</h2></div>'+
   '<div class="twocol">'+closersPanel("Week's Top Closers",WEEKTOP,TOT.week,TOT.weekDeals,"this week","The public feed carries week totals. Ranked week closers show here when the week is today.")+closersPanel("Month",MONTHTOP,TOT.month,TOT.monthDeals,"this month","Month totals from the live feed. Ranked month closers are not in the public feed yet.")+'</div>'+
-  '<div class="twocol tablesrow">'+rankedTable(window.__vtrThemeDef().left+" · Today",producers.slice(0,leftCount),3,true)+rankedTable(window.__vtrThemeDef().right,producers.slice(leftCount),3+leftCount,false)+'</div></main>';
+  '<div class="twocol tablesrow">'+rankedTable(window.__vtrThemeDef().left+" · Today",TODAY.slice(0,leftCount),0,true)+rankedTable(window.__vtrThemeDef().right,TODAY.slice(leftCount),leftCount,false)+'</div></main>';
 }
 
 /* ===== AP TV board and Jeanne Yesterday (Dec 16, 2026) ===== */
