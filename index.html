@@ -2258,20 +2258,18 @@ html[data-theme=aptv] .ticker{border-top:3px solid #cfd1d8}
 html[data-theme=aptv] .ticker .mast{color:#101014;font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-weight:700;letter-spacing:.07em;gap:9px}
 html[data-theme=aptv] .ticker .mast:before{content:"";width:13px;height:13px;border-radius:50%;background:#C0392B;box-shadow:0 0 0 0 rgba(192,57,43,.7);animation:aplive 1.8s infinite}
 @keyframes aplive{70%{box-shadow:0 0 0 9px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
-/* Month Race (Roman Dec 16, 2026): the AP TV motivational layout as
-   a rotation tab in every theme. Same code, same WhatsApp data, dark
-   AP TV backdrop so it reads the same whatever theme is on. */
-html[data-screen=month] body{background-color:#060609}
-html[data-screen=month] :is(#sky,#santa,.spark){display:none!important}
-html[data-theme=vtr][data-screen=month] .ap-track:not(.static){animation:aproll 34s linear infinite!important}
-@media(prefers-reduced-motion:reduce){html[data-theme=vtr][data-screen=month] .ap-track{animation:none!important}}
+/* Board right half (Roman Dec 16, 2026): no Month Race tab. The Board
+   stays put and its right half rotates Team Race Today with the AP TV
+   Top Producers for the Month scrolling panel. WhatsApp data only. */
+html[data-theme=vtr] .month-rail .ap-track:not(.static){animation:aproll 20s linear infinite!important}
+@media(prefers-reduced-motion:reduce){html[data-theme=vtr] .month-rail .ap-track{animation:none!important}}
 /* board screen: the source frame, QR kept in the hero */
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .wrap{grid-template-rows:0 minmax(0,1fr) auto auto}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) :is(.lights,.motto,.belllane,.header-main){display:none!important}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) header{height:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) header:after{display:none}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) #musicPanel{position:absolute;right:0;top:0;width:calc(var(--u)*336);height:calc(var(--u)*132);z-index:40}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .music-qr{width:calc(var(--u)*104);height:calc(var(--u)*104)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .wrap{grid-template-rows:0 minmax(0,1fr) auto auto}
+html[data-layout=stage][data-theme=aptv][data-screen=board] :is(.lights,.motto,.belllane,.header-main){display:none!important}
+html[data-layout=stage][data-theme=aptv][data-screen=board] header{height:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+html[data-layout=stage][data-theme=aptv][data-screen=board] header:after{display:none}
+html[data-layout=stage][data-theme=aptv][data-screen=board] #musicPanel{position:absolute;right:0;top:0;width:calc(var(--u)*336);height:calc(var(--u)*132);z-index:40}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .music-qr{width:calc(var(--u)*104);height:calc(var(--u)*104)}
 .ap-board{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*12);color:#f2f2f6;font-family:"DM Sans",system-ui,sans-serif}
 .ap-cond,.ap-board .ap-num{font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .ap-silver{background:linear-gradient(180deg,#fff,#e6e7ec 50%,#9aa3b2);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -2362,6 +2360,18 @@ html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=mon
 .ap-rrow .pol{font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-size:calc(var(--u)*16);letter-spacing:.08em;text-transform:uppercase;color:#9a9ca6;white-space:nowrap}
 .ap-rrow .amt{font-family:"Barlow Condensed",Impact,system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*27);min-width:calc(var(--u)*96);text-align:right;color:#fff}
 .ap-empty{flex:1;display:flex;align-items:center;justify-content:center;color:#9a9ca6;font-size:calc(var(--u)*20)}
+.month-rail{padding:0!important;overflow:hidden;background:#0b0b10!important}
+.month-rail .ap-panel{flex:1;min-height:0;border:0;border-radius:inherit;background:linear-gradient(170deg,rgba(34,34,44,.96),rgba(10,10,14,.98));color:#f2f2f6;font-family:"DM Sans",system-ui,sans-serif}
+.month-rail .ap-podium{flex:0 0 40%}
+.month-rail .ap-track{animation-duration:20s}
+.month-rail .ap-phead{gap:calc(var(--u)*10)}
+.month-rail .ap-phead h2{font-size:calc(var(--u)*28)}
+.railtabs{margin-left:auto;display:flex;gap:4px;flex:none;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px}
+.railtabs button{border:0;cursor:pointer;border-radius:999px;padding:calc(var(--u)*4) calc(var(--u)*12);background:transparent;color:inherit;opacity:.65;font:inherit;font-weight:800;font-size:calc(var(--u)*13);letter-spacing:.04em;white-space:nowrap}
+.railtabs button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#15151a;opacity:1}
+html[data-layout=phone] .railtabs{display:none}
+html[data-layout=phone] .month-rail{order:4}
+html[data-layout=phone] .month-rail .ap-phead{flex-wrap:wrap}
 /* AP TV celebration: silver card, circular photo, money rain. Our
    longer timing, notes, split screen and cha-ching still win. */
 html[data-theme=aptv] .ccard{padding-top:calc(var(--cu)*52)}
@@ -2452,21 +2462,21 @@ html[data-layout=stage][data-screen=yesterday] :is(.lights,.motto,.belllane){dis
 
 /* Dec 16 fit pass from viewed TV screenshots: brand and QR never overlap,
    Yesterday poster gets the full stage height with QR in its header. */
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-hero{grid-template-columns:minmax(0,1fr) calc(var(--u)*424) calc(var(--u)*322);gap:calc(var(--u)*14)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-totals{gap:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*18)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-totals>*+*{padding-left:calc(var(--u)*16)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-lead-v{font-size:calc(var(--u)*62)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-bar i{width:calc(var(--u)*40)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-brand{gap:calc(var(--u)*14)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-brand img{width:calc(var(--u)*102);height:calc(var(--u)*102)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-brand .ap-group{font-size:calc(var(--u)*15);letter-spacing:.18em}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .ap-clock{font-size:calc(var(--u)*15);letter-spacing:.08em}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) #musicPanel{width:calc(var(--u)*322);padding:calc(var(--u)*8) calc(var(--u)*12);gap:calc(var(--u)*11)}
-html[data-layout=stage]:is([data-theme=aptv][data-screen=board],[data-screen=month]) .music-qr{width:calc(var(--u)*98);height:calc(var(--u)*98)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-title{font-size:calc(var(--u)*19.5)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-kicker{font-size:calc(var(--u)*10)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-sub{font-size:calc(var(--u)*12.5)}
-html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=month],[data-screen=yesterday]) .music-pill{font-size:calc(var(--u)*9.5)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-hero{grid-template-columns:minmax(0,1fr) calc(var(--u)*424) calc(var(--u)*322);gap:calc(var(--u)*14)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-totals{gap:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*18)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-totals>*+*{padding-left:calc(var(--u)*16)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-lead-v{font-size:calc(var(--u)*62)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-bar i{width:calc(var(--u)*40)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand{gap:calc(var(--u)*14)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand img{width:calc(var(--u)*102);height:calc(var(--u)*102)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand .ap-group{font-size:calc(var(--u)*15);letter-spacing:.18em}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-clock{font-size:calc(var(--u)*15);letter-spacing:.08em}
+html[data-layout=stage][data-theme=aptv][data-screen=board] #musicPanel{width:calc(var(--u)*322);padding:calc(var(--u)*8) calc(var(--u)*12);gap:calc(var(--u)*11)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .music-qr{width:calc(var(--u)*98);height:calc(var(--u)*98)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-title{font-size:calc(var(--u)*19.5)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-kicker{font-size:calc(var(--u)*10)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-sub{font-size:calc(var(--u)*12.5)}
+html[data-layout=stage]:is([data-screen=board][data-theme=aptv],[data-screen=yesterday]) .music-pill{font-size:calc(var(--u)*9.5)}
 html[data-layout=stage][data-screen=yesterday] .wrap{grid-template-rows:0 minmax(0,1fr) auto auto}
 html[data-layout=stage][data-screen=yesterday] :is(.lights,.motto,.belllane,.header-main,.icicles){display:none!important}
 html[data-layout=stage][data-screen=yesterday] header{height:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
@@ -2583,7 +2593,6 @@ html[data-layout=phone] .j-pol{font-size:13px;letter-spacing:.06em;white-space:n
   <nav class="switcher" aria-label="Board screens" id="switcher">
     <div class="row">
       <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
-      <button type="button" class="pill" data-screen="month" aria-pressed="false">🔥 Month Race</button>
       <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
@@ -4362,14 +4371,64 @@ function laneHTML(t,i,big){
   '<span class="bar" style="display:block"><i style="width:'+Math.max(2.5,t.alp/max*100)+'%">'+(t.alp>0?'<span class="barspark" aria-hidden="true">✦</span><span class="sleigh" aria-hidden="true">'+window.__vtrThemeDef().marker+'</span>':"")+'</i><span class="checker"></span></span>'+
   '</span></span></button>';
 }
-function raceRailHTML(){
-  return '<section class="panel snowcap race" aria-label="Team race today"><div class="racehead"><h2 class="fd">'+window.__vtrThemeDef().race+'</h2>'+
-  '<p class="callout fd" role="status">🏁 '+esc(TEAMS[0].name)+' leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</p></div><div class="checkerstrip" aria-hidden="true"></div>'+
+/* Board right half rotation (Roman, Dec 16, 2026). No Month Race tab
+   and no full-screen auto rotation: the TV stays on Board, and the
+   right half swaps Team Race Today and Top Producers for the Month
+   every 22 seconds. Phones stack both. AP TV keeps its own layout. */
+var RAIL_STATE=BOARD_PARAMS.get("rail")==="month"?"month":"race",RAIL_MS=22000,railSince=Date.now();
+function railTabsHTML(active){
+  return '<span class="railtabs" role="group" aria-label="Right half">'+
+  '<button type="button" data-rail="race" aria-pressed="'+(active==="race")+'">Team Race</button>'+
+  '<button type="button" data-rail="month" aria-pressed="'+(active==="month")+'">🔥 Month</button></span>';
+}
+function raceRailHTML(withId){
+  return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race today"><div class="racehead"><h2 class="fd">'+window.__vtrThemeDef().race+'</h2>'+
+  '<p class="callout fd" role="status">🏁 '+esc(TEAMS[0].name)+' leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</p>'+railTabsHTML("race")+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
   '<p class="notranked">'+(UNASSIGNED.deals?"Not ranked: "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals)+" · "+UNASSIGNED.agents+" agents with no team yet.":"Every agent has a team today.")+'</p></section>';
 }
+function monthRailHTML(withId){
+  /* AP TV Top Producers panel, month only, sized to the right half.
+     MONTHRANKED and TOT.month are VTR Winter Park WhatsApp posts only. */
+  var mo=BOARD_META.month||{};
+  var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
+  var podium=MONTHRANKED.slice(0,3).map(function(e,i){
+    return apBtn(e,"this month","ap-pcard r"+(i+1),
+      '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+'</span>'+
+      '<span class="ap-cap"><span class="ap-name">'+esc(e.name)+'</span>'+
+      '<span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
+      '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
+  }).join("");
+  var rows=MONTHRANKED.slice(3,20);
+  var maxRow=Math.max(1,rows.length?rows[0].alp:1);
+  function rollHTML(dup){
+    return rows.map(function(e,i){
+      var h=apBtn(e,"this month","ap-rrow"+(dup?" ap-dup":""),
+       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+
+       '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
+      return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
+    }).join("");
+  }
+  return '<section '+(withId?'id="boardRail" ':'')+'class="panel race month-rail" aria-label="Top producers for the month">'+
+   '<section class="ap-panel" aria-label="Top producers">'+
+   '<div class="ap-phead"><h2>Top Producers</h2><span class="ap-month">'+esc(monthName)+'</span>'+
+   '<span class="ap-period">'+money(TOT.month)+' AP</span>'+railTabsHTML("month")+'</div>'+
+   (podium?'<div class="ap-podium">'+podium+'</div>':'<div class="ap-empty">Month totals in the feed. Ranked producers show here when sent.</div>')+
+   '<div class="ap-roll"><div class="ap-rhead">'+
+   '<span class="t">This Month · #4-20</span>'+
+   (mo.startDate?'<span class="d">'+fmtDay(mo.startDate)+' - '+fmtDay(mo.endDate)+'</span>':"")+
+   '<span class="tot">'+shortMoney(TOT.month)+' <small>'+TOT.monthDeals+' policies</small></span></div>'+
+   (rows.length?'<div class="ap-scroll"><div class="ap-track'+(rows.length<=6?" static":"")+'">'+rollHTML(false)+(rows.length>6?rollHTML(true):"")+'</div></div>'
+               :'<div class="ap-empty">No ranked rows in the feed yet.</div>')+
+   '</div></section></section>';
+}
+function boardRailHTML(){
+  if(document.documentElement.dataset.layout==="phone")
+    return raceRailHTML(false)+monthRailHTML(false);
+  return RAIL_STATE==="month"&&MONTHRANKED.length?monthRailHTML(true):raceRailHTML(true);
+}
 function boardHTML(){
-  return '<main class="boardgrid" id="boardgrid">'+podiumHTML()+raceRailHTML()+bigTableHTML()+
+  return '<main class="boardgrid" id="boardgrid">'+podiumHTML()+boardRailHTML()+bigTableHTML()+
   '<div id="ornshadow" aria-hidden="true"></div><div id="ornament" aria-hidden="true"><span class="ohalo"></span>'+artUse(ART_ORNAMENT)+'</div></main>';
 }
 /* Incentives, Dec 15, 2026. Only verified announcements go in this
@@ -4708,16 +4767,10 @@ function pollMetrics(){
   });
 }
 
-/* rotation funnel: Board 45s, Month Race 30s (long enough for the
-   sliding leaderboard and both week/month rolls), Race 20s, Calls 20s.
-   In AP TV the Board already is the Month Race layout, so rotation
-   skips Month Race there and never shows the same screen twice. */
-var ORDER=["board","month","race","metrics"],DUR={board:45000,month:30000,race:20000,metrics:20000};
-function nextScreen(){
-  var n=ORDER[(ORDER.indexOf(screen)+1)%ORDER.length];
-  if(n==="month"&&document.documentElement.dataset.theme==="aptv")n="race";
-  return n;
-}
+/* No full-screen auto rotation (Roman, Dec 16, 2026): we just use the
+   Board tab. Team Race, Calls and Yesterday stay tappable by hand.
+   Auto-rotate now only swaps the Board right half, see rail timer. */
+var ORDER=["board","race","metrics"];
 var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
     /* Phones start paused: a board that swaps screens mid scroll fights
        the person holding it. Tabs stay tappable, the auto button tells
@@ -4744,8 +4797,7 @@ function applyEmptyTodayDefault(){
 }
 function render(preserveTimer){
   document.documentElement.dataset.screen=view==="yesterday"?"yesterday":screen;
-  document.getElementById("main").innerHTML = screen==="month"&&view==="live"&&(MONTHRANKED.length||TODAY.length) ? classicHTML()
-    : screen==="metrics"&&view==="live" ? metricsHTML()
+  document.getElementById("main").innerHTML = screen==="metrics"&&view==="live" ? metricsHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
     : !TODAY.length||!TEAMS.length ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
@@ -4758,13 +4810,36 @@ function render(preserveTimer){
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
   bindCelebrations();startOrnament();if(!preserveTimer)arm();
 }
-function arm(){
-  clearTimeout(timer);
-  var w=document.getElementById("drainwrap");
-  if(!auto||view!=="live"){w.innerHTML="";return;}
-  w.innerHTML='<div class="drain" style="animation-duration:'+DUR[screen]+'ms"></div>';
-  timer=setTimeout(function(){screen=nextScreen();render();},DUR[screen]);
+function railRotates(){
+  return auto&&view==="live"&&screen==="board"&&!REDUCED&&
+    document.documentElement.dataset.layout!=="phone"&&
+    document.documentElement.dataset.theme!=="aptv"&&
+    !!document.getElementById("boardRail")&&MONTHRANKED.length>0;
 }
+function arm(){
+  clearTimeout(timer);timer=null;
+  var w=document.getElementById("drainwrap");
+  w.innerHTML=railRotates()?'<div class="drain" style="animation-duration:'+RAIL_MS+'ms"></div>':"";
+}
+function setRail(state){
+  RAIL_STATE=state;railSince=Date.now();
+  var el=document.getElementById("boardRail");
+  if(el){
+    el.outerHTML=state==="month"&&MONTHRANKED.length?monthRailHTML(true):raceRailHTML(true);
+    bindCelebrations(document.getElementById("boardRail"));
+  }
+  arm();
+}
+setInterval(function(){
+  if(!railRotates()){railSince=Date.now();return;}
+  if(document.getElementById("celebrate").classList.contains("on")){railSince+=500;return;}
+  if(Date.now()-railSince>=RAIL_MS)setRail(RAIL_STATE==="race"?"month":"race");
+},500);
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-rail]"):null;
+  if(b)setRail(b.dataset.rail);
+});
+window.__vtrRail={get state(){return RAIL_STATE;},set:setRail,ms:RAIL_MS,rotates:railRotates};
 document.querySelectorAll("[data-screen]").forEach(function(b){
   b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;screen=b.dataset.screen;view="live";render();});
 });
@@ -4772,7 +4847,7 @@ document.getElementById("autoBtn").textContent=auto?"🔁 Auto-rotate: ON":"🔁
 document.getElementById("autoBtn").setAttribute("aria-pressed",auto?"true":"false");
 document.getElementById("autoBtn").addEventListener("click",function(){
   auto=!auto;this.setAttribute("aria-pressed",auto?"true":"false");
-  this.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";arm();
+  this.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";railSince=Date.now();arm();
 });
 document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();});
 /* roaming ornament: real hop physics between the producer tiles.
@@ -5406,8 +5481,8 @@ if(BOARD_PARAMS.get("celebrationTest")==="1"){
     var el=document.getElementById("celebrate");el.classList.remove("on");el.innerHTML="";
   };
 }
-function bindCelebrations(){
-  document.querySelectorAll("[data-celebrate]").forEach(function(b){
+function bindCelebrations(root){
+  (root||document).querySelectorAll("[data-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
       var d=b.dataset;
       /* Replay the agent's latest real deal when recentSales has one
@@ -5422,7 +5497,7 @@ function bindCelebrations(){
         :totalsCard(d.celebrate,Number(d.alp),Number(d.deals),d.team,d.period),"replay");
     });
   });
-  document.querySelectorAll("[data-team-celebrate]").forEach(function(b){
+  (root||document).querySelectorAll("[data-team-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=TEAMS.filter(function(x){return x.name===b.dataset.teamCelebrate;})[0];
       if(t)celebrate(teamCard(t),"replay");
