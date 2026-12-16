@@ -4783,7 +4783,7 @@ function pollMetrics(){
     return res.json();
   }).then(function(d){
     if(!d||!Array.isArray(d.agents))throw new Error("bad metrics");
-    METRICS=d;METRICS_STATE="live";
+    METRICS=d;METRICS_STATE="live";window.__vtrLastMetrics=d;
   }).catch(function(){
     if(!METRICS)METRICS_STATE="unavailable"; /* keep last good, clean empty state otherwise */
   }).then(function(){
@@ -5623,10 +5623,10 @@ function applyBoard(d,failed){
     "📸 LIVE"+(synced?" · SYNCED "+synced+" ET":"")+" · "+dateText.toUpperCase());
   if(window.updateGazette)window.updateGazette(facts);
 }
-var lastGood=null,lastSignature="",firstLoad=true,lastSaleKey=null,fetching=false;
+var lastGood=null,lastSignature="",firstLoad=true,lastSaleKey=null,fetching=false,relayedBoard=false;
 function saleKey(x){return x?String(x.ts||x.tsMs||"")+"|"+(x.name||"")+"|"+(x.alp==null?"":x.alp):null;}
 function pollBoard(){
-  if(fetching)return;fetching=true;
+  if(fetching||relayedBoard)return;fetching=true;
   var sep=DATA_URL.indexOf("?")>=0?"&":"?";
   fetch(DATA_URL+sep+"_="+Date.now(),{cache:"no-store"}).then(function(res){
     if(!res.ok)throw new Error("HTTP "+res.status);
@@ -5634,7 +5634,7 @@ function pollBoard(){
   }).then(function(d){
     var copy=Object.assign({},d);delete copy.generatedAt;delete copy.feedFetchedAt;
     var signature=JSON.stringify(copy),changed=signature!==lastSignature;
-    lastSignature=signature;lastGood=d;LOAD_STATE="live";
+    lastSignature=signature;lastGood=d;window.__vtrLastBoard=d;LOAD_STATE="live";
     applyBoard(d,false);
     if(changed)render(!firstLoad&&!screenDefaultChanged);
     var sales=boardSales(d);
@@ -5665,6 +5665,44 @@ function pollBoard(){
   }).then(function(){fetching=false;});
 }
 
+
+/* Cast receiver data relay (Dec 16, 2026). Chrome's offscreen
+   Presentation receiver is denied local network access, so its own
+   board.json fetch to the mini fails instantly and the TV sat at $0.
+   The casting tab, which can reach the mini, sends the same public
+   sanitized board and metrics JSON over the PresentationConnection.
+   Normal tabs never call this. */
+window.__vtrReceiveBoard=function(p){
+  try{
+    var d=p&&p.board;
+    if(!d||typeof d!=="object")return false;
+    if(p.metrics&&Array.isArray(p.metrics.agents)){
+      METRICS=p.metrics;METRICS_STATE="live";window.__vtrLastMetrics=p.metrics;
+    }
+    var first=!relayedBoard;
+    relayedBoard=true;lastGood=d;window.__vtrLastBoard=d;LOAD_STATE="live";
+    applyBoard(d,false);render(true);
+    var sales=boardSales(d);
+    if(first||firstLoad){
+      sales.forEach(function(x){seenSaleKeys[saleKey(x)]=1;});
+    }else{
+      var fresh=[];
+      sales.forEach(function(x){
+        var k=saleKey(x);
+        if(seenSaleKeys[k])updateCelebrationNote(x);
+        else{seenSaleKeys[k]=1;fresh.push(x);}
+      });
+      fresh.sort(function(a,b){
+        return (num(a.tsMs||Date.parse(a.ts))-num(b.tsMs||Date.parse(b.ts)))||
+               String(a.name).localeCompare(String(b.name));
+      });
+      if(fresh.length)ingestSaleCelebrations(fresh);
+    }
+    firstLoad=false;
+    var t=document.getElementById("vtrCastToast");if(t)t.style.display="none";
+    return true;
+  }catch(e){return false;}
+};
 
 /* Theme switch re-renders wording from memory, same state, no fetch. */
 window.__vtrRenderBoard=function(){render(true);};
@@ -6783,7 +6821,15 @@ window.__vtrTheme={apply:applyTheme,current:T.name,def:T.def,order:T.order.slice
      to an advertising Cast receiver. No Cast app registration.
      Hard limit: it cannot find a TV whose Google Cast service is off
      or hung. Dec 16 the office Samsung advertised zero _googlecast,
-     DIAL only, so the TV setting or a cold reboot still comes first. -->
+     DIAL only, so the TV setting or a cold reboot still comes first.
+     NEVER set navigator.presentation.defaultRequest here. Proven
+     Dec 16 4:16 PM: it hijacked Chrome's own Cast menu away from
+     plain tab mirroring into an offscreen ?present=1 receiver, and
+     Chrome denied that receiver local network access to the mini,
+     so every board.json fetch failed and the TV sat blank at $0
+     while the mini tab was full. Chrome's menu must stay tab cast.
+     Only this button starts a Presentation, and the casting tab
+     relays the public board data to its receiver. -->
 <style>
 #vtrCastToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;max-width:min(680px,92vw);padding:14px 20px;border-radius:14px;background:rgba(10,10,14,.94);color:#fff;font:600 17px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5);display:none}
 #vtrCastBtn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
@@ -6807,12 +6853,41 @@ function boardURL(){
 window.__vtrCast={receiving:receiving,boardURL:boardURL,connection:null};
 if(receiving){
   document.documentElement.dataset.present="1";
+  /* Data comes from the casting tab over the PresentationConnection.
+     This receiver cannot fetch the mini itself, Chrome denies it
+     local network access. A direct ?present=1 tab has no receiver
+     and just polls normally. */
+  try{
+    var recv=navigator.presentation&&navigator.presentation.receiver;
+    if(recv&&recv.connectionList)recv.connectionList.then(function(list){
+      function wire(c){
+        c.onmessage=function(e){
+          try{
+            if(window.__vtrReceiveBoard(JSON.parse(e.data))){
+              var t=document.getElementById("vtrCastToast");if(t)t.style.display="none";
+            }
+          }catch(err){}
+        };
+      }
+      (list.connections||[]).forEach(wire);
+      list.onconnectionavailable=function(e){wire(e.connection);};
+    }).catch(function(){});
+  }catch(e){}
+  /* Never a silent blank TV. */
+  setTimeout(function(){
+    if(!window.__vtrLastBoard){
+      var t=document.getElementById("vtrCastToast");
+      if(t){t.textContent="Waiting for board data from the casting tab. If this stays, stop Cast and use Chrome's Cast menu, Cast tab.";t.style.display="block";}
+    }
+  },6000);
   /* Sensible sound attempt only. Chrome autoplay rules may still block
      audio in the presented page; the sound button stays visible and
      nothing here claims sound is on. */
   setTimeout(function(){var b=document.getElementById("vtrSoundBtn");if(b)b.click();},1400);
   return;
 }
+/* Chrome's own Cast menu stays plain tab mirroring, always. */
+try{if(navigator.presentation)navigator.presentation.defaultRequest=null;}catch(e){}
 if(!window.PresentationRequest||!window.isSecureContext)return;
 var row=document.querySelector(".switcher .row");if(!row)return;
 var btn=document.createElement("button");
@@ -6832,20 +6907,27 @@ function paint(){
   btn.textContent=on?"📺 Casting":"📺 Cast";
 }
 function request(){return new PresentationRequest([boardURL()]);}
-try{if(navigator.presentation)navigator.presentation.defaultRequest=request();}catch(e){}
+var pushTimer=null;
+function stopPush(){if(pushTimer){clearInterval(pushTimer);pushTimer=null;}}
+function pushData(){
+  if(!conn||conn.state!=="connected"||!window.__vtrLastBoard)return;
+  try{conn.send(JSON.stringify({board:window.__vtrLastBoard,metrics:window.__vtrLastMetrics||null}));}catch(e){}
+}
 btn.addEventListener("click",function(){
   if(conn&&conn.state!=="closed"&&conn.state!=="terminated"){
+    stopPush();
     try{conn.terminate();}catch(e){try{conn.close();}catch(e2){}}
     conn=null;window.__vtrCast.connection=null;paint();say("Cast stopped.",3500);return;
   }
   var req;
   try{req=request();}catch(e){say("Cast is not available in this browser.");return;}
-  try{if(navigator.presentation)navigator.presentation.defaultRequest=req;}catch(e){}
   req.start().then(function(c){
     conn=c;window.__vtrCast.connection=c;paint();
-    say("Casting the board. If you hear music twice, mute this tab.",6000);
+    say("Casting the board. Keep this tab open, it feeds the TV.",6000);
+    if(c.addEventListener)c.addEventListener("connect",pushData);
+    pushData();stopPush();pushTimer=setInterval(pushData,3000);
     ["close","terminate"].forEach(function(ev){
-      if(c.addEventListener)c.addEventListener(ev,function(){conn=null;window.__vtrCast.connection=null;paint();});
+      if(c.addEventListener)c.addEventListener(ev,function(){stopPush();conn=null;window.__vtrCast.connection=null;paint();});
     });
   }).catch(function(e){
     conn=null;paint();
