@@ -6768,5 +6768,87 @@ applyTheme(T.name(),false);
 window.__vtrTheme={apply:applyTheme,current:T.name,def:T.def,order:T.order.slice()};
 })();
 </script>
+
+<!-- In-board Cast button (Roman, Dec 16, 2026). Desktop Chrome
+     Presentation API: PresentationRequest(board URL).start() opens
+     Chrome's own Cast picker, Chrome renders this page and mirrors it
+     to an advertising Cast receiver. No Cast app registration.
+     Hard limit: it cannot find a TV whose Google Cast service is off
+     or hung. Dec 16 the office Samsung advertised zero _googlecast,
+     DIAL only, so the TV setting or a cold reboot still comes first. -->
+<style>
+#vtrCastToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;max-width:min(680px,92vw);padding:14px 20px;border-radius:14px;background:rgba(10,10,14,.94);color:#fff;font:600 17px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5);display:none}
+#vtrCastBtn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+</style>
+<div id="vtrCastToast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+var params=new URLSearchParams(location.search);
+var receiving=params.get("present")==="1"||!!(navigator.presentation&&navigator.presentation.receiver);
+function boardURL(){
+  var u=new URL(location.pathname,location.origin),q=u.searchParams;
+  q.set("present","1");
+  var theme=document.documentElement.dataset.theme;if(theme)q.set("theme",theme);
+  var scr=document.documentElement.dataset.screen;
+  /* Board stays implicit so empty-today opens Yesterday on the TV too. */
+  if(scr==="race"||scr==="metrics")q.set("screen",scr);
+  ["data","music"].forEach(function(k){if(params.get(k))q.set(k,params.get(k));});
+  return u.href;
+}
+window.__vtrCast={receiving:receiving,boardURL:boardURL,connection:null};
+if(receiving){
+  document.documentElement.dataset.present="1";
+  /* Sensible sound attempt only. Chrome autoplay rules may still block
+     audio in the presented page; the sound button stays visible and
+     nothing here claims sound is on. */
+  setTimeout(function(){var b=document.getElementById("vtrSoundBtn");if(b)b.click();},1400);
+  return;
+}
+if(!window.PresentationRequest||!window.isSecureContext)return;
+var row=document.querySelector(".switcher .row");if(!row)return;
+var btn=document.createElement("button");
+btn.type="button";btn.id="vtrCastBtn";btn.className="pill";
+btn.setAttribute("aria-pressed","false");btn.title="Cast this board to the TV";
+btn.textContent="📺 Cast";
+row.insertBefore(btn,row.querySelector(".hint"));
+var toast=document.getElementById("vtrCastToast"),toastTimer=null,conn=null;
+function say(msg,ms){
+  toast.textContent=msg;toast.style.display="block";
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.style.display="none";},ms||7000);
+}
+window.__vtrCast.say=say;
+function paint(){
+  var on=!!(conn&&conn.state!=="closed"&&conn.state!=="terminated");
+  btn.setAttribute("aria-pressed",on?"true":"false");
+  btn.textContent=on?"📺 Casting":"📺 Cast";
+}
+function request(){return new PresentationRequest([boardURL()]);}
+try{if(navigator.presentation)navigator.presentation.defaultRequest=request();}catch(e){}
+btn.addEventListener("click",function(){
+  if(conn&&conn.state!=="closed"&&conn.state!=="terminated"){
+    try{conn.terminate();}catch(e){try{conn.close();}catch(e2){}}
+    conn=null;window.__vtrCast.connection=null;paint();say("Cast stopped.",3500);return;
+  }
+  var req;
+  try{req=request();}catch(e){say("Cast is not available in this browser.");return;}
+  try{if(navigator.presentation)navigator.presentation.defaultRequest=req;}catch(e){}
+  req.start().then(function(c){
+    conn=c;window.__vtrCast.connection=c;paint();
+    say("Casting the board. If you hear music twice, mute this tab.",6000);
+    ["close","terminate"].forEach(function(ev){
+      if(c.addEventListener)c.addEventListener(ev,function(){conn=null;window.__vtrCast.connection=null;paint();});
+    });
+  }).catch(function(e){
+    conn=null;paint();
+    var name=e&&e.name||"";
+    if(name==="AbortError")say("Cast cancelled.",3500);
+    else if(name==="NotFoundError")say("No Cast TV found. The TV Cast service is not advertising. On the TV: Settings, All Settings, Connections, Google Cast Settings, turn it on. Still missing, unplug the TV 60 seconds.",11000);
+    else if(name==="NotAllowedError"||name==="SecurityError")say("Chrome blocked Cast for this page. Check Chrome local network permission, then try again.",8000);
+    else say("Cast did not start ("+(name||"error")+"). Check the TV Google Cast Settings, then try again.",8000);
+  });
+});
+})();
+</script>
 </body>
 </html>
