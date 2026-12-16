@@ -5709,6 +5709,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel input[type=text]{flex:1;min-width:0;border-radius:999px;border:1.5px solid rgba(255,215,94,.7);background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;font-size:13px;font-weight:700;outline:none}
 #vtrMusicPanel input[type=text]::placeholder{color:rgba(255,255,255,.55)}
 #vtrMusicPanel input[type=range]{flex:1;accent-color:#3dff8f}
+#vtrMusicVolPct{flex:none;min-width:44px;text-align:right;font-size:13px;font-weight:900}
 #vtrQueueList{list-style:none;margin:0;padding:0;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:5px}
 #vtrQueueList li{display:flex;gap:7px;align-items:center;background:rgba(0,0,0,.42);border:1px solid rgba(255,215,94,.35);border-radius:10px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
 #vtrQueueList .vm-qtitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -5785,6 +5786,7 @@ html.th-alt #vtrPanelQR,html.th-alt #vtrQueueList li{border-color:var(--th-line)
     <div class="vm-row">
       <span aria-hidden="true">🔊</span>
       <input type="range" id="vtrMusicVol" min="0" max="100" value="100" aria-label="Music volume">
+      <span id="vtrMusicVolPct" aria-live="polite">100%</span>
     </div>
     <div class="vm-row">
       <input type="text" id="vtrQueueInput" placeholder="Paste a YouTube or YouTube Music link">
@@ -5820,14 +5822,17 @@ var $=function(id){return document.getElementById(id);};
 /* This browser keeps volume only. An old local queue, current song
    included, is held once as legacy until it merges into the server
    library, then dropped. The server owns every song after that. */
-var state={volume:100,volumeFullV2:true}; /* Roman Dec 16, 2026: music was soft. Board starts full, TV and Mac set room level. */
+var state={volume:100,volumeFullV2:true,volumeFullV3:true}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. */
+var volumeMigrated=false;
 try{
   var saved=JSON.parse(localStorage.getItem(STORE)||"null");
   if(saved){
     if(Number.isFinite(+saved.volume))state.volume=Math.max(0,Math.min(100,+saved.volume));
-    /* One time migration: old default 70 becomes 100. Any other saved
-       level was a person, keep it. Slider moves after this always win. */
-    if(!saved.volumeFullV2&&+saved.volume===70)state.volume=100;
+    /* One time V3 migration, Dec 16, 2026: any prior saved level
+       becomes 100 once. The V2 pass only caught exact 70, so a casting
+       browser with any other saved slider stayed soft on the TV.
+       Explicit slider moves after V3 always win and stick. */
+    if(!saved.volumeFullV3){state.volume=100;volumeMigrated=true;}
     if(saved.libraryMerged)state.libraryMerged=true;
     var legacy=Array.isArray(saved.legacy)?saved.legacy:null;
     if(!legacy&&!saved.libraryMerged&&(Array.isArray(saved.queue)||saved.current)){
@@ -5844,6 +5849,7 @@ try{
   }
 }catch(e){}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+if(volumeMigrated)save();
 
 /* ---------- sale sound, synthesized, no audio files ---------- */
 var ctx=null,master=null,muted=false,soundsPlayed=0;
@@ -6569,8 +6575,10 @@ $("vtrQueueInput").addEventListener("keydown",function(e){
 });
 panel.addEventListener("keydown",function(e){e.stopPropagation();});
 var vol=$("vtrMusicVol");vol.value=state.volume;
+function paintVolPct(){var el=$("vtrMusicVolPct");if(el)el.textContent=state.volume+"%";}
+paintVolPct();
 vol.addEventListener("input",function(){
-  state.volume=Number(vol.value);state.volumeFullV2=true;ducked=false;clearTimeout(duckTimer);save();
+  state.volume=Number(vol.value);state.volumeFullV2=true;state.volumeFullV3=true;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
   if(playerReady)try{player.setVolume(state.volume);}catch(e){}
 });
 paintMusic();paintSound();preloadYouTubeAPI();
