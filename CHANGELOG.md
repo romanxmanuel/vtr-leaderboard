@@ -1,0 +1,43 @@
+# VTR board changes, in plain English
+
+Rule for future agents (Roman, Dec 16, 2026): commit subjects are simple,
+searchable plain English, what Roman would type to look it up. Example:
+"Make board faster on bad wifi and old computers". No jargon or file names
+in the subject. Technical detail, tests and rollback go in the body.
+Never rewrite old history for wording. Add it here instead.
+
+How to roll back to any version below: the code is one page plus pictures.
+Restore that commit's index.html (and assets if listed) to main in a new
+commit, never force push. The named backup branch
+backup-2026-12-16-pre-chaos-perf is the exact live board before the
+Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
+from that branch to main and commit "Go back to the board before the
+speed changes".
+
+## Dec 16, 2026 evening
+- Make board faster on bad wifi and old computers. Smaller page and team
+  logos, Lite mode, board never goes blank when internet drops, Monday
+  yesterday shows Saturday, top 5 faces really big in every theme,
+  sophisticated Black Tie theme. Backup: backup-2026-12-16-pre-chaos-perf.
+
+## Earlier, newest first (times UTC as GitHub shows them)
+- d1aacf8 Dec 16 21:21 Fix blank TV board when casting from Chrome.
+- 339eaca Dec 16 19:39 Music volume back to 100 percent on every browser.
+- a5e35ec Dec 16 19:13 Cast button on the board.
+- 3380058 Dec 16 17:59 Music full volume, bigger player, YouTube Music button.
+- ee8b27c Dec 16 17:48 Month panel matches theme, Santa's Table name always, last song restarts.
+- 5eac5a0 Dec 16 17:26 Right half rotates Team Race and Month, no extra tab.
+- b8d3219 Dec 16 17:10 Month producers panel.
+- 4885fe9 Dec 16 17:05 Santa's Table is top 10, Kid's Table is 11 and up.
+- 396e998 Dec 16 16:53 Music line says You sell, you DJ.
+- e75feb7 Dec 16 15:06 Empty today opens Yesterday, AP TV theme, themes, mobile, split celebrations.
+- e0eba1d Dec 16 00:32 Celebration card, Kid's Table, incentives.
+- 3ac9952 Dec 15 23:52 Themes, calls, permanent office playlist.
+- 82e4560 Dec 15 20:12 Fix board music autoplay.
+- 6644904 Dec 15 16:02 Christmas music preset.
+- 242b55a Dec 15 15:50 Supreme Financial glowing logo.
+- fa8f47f Dec 15 15:49 Supreme Financial red logo.
+- 66411c9 Dec 14 23:51 Music QR stays visible.
+- 988a816 Dec 14 23:45 Fix YouTube empty player, keep QR songs.
+- 1b4dfca Dec 14 23:35 QR song requests play on the board.
+- 689d261 Dec 14 23:21 Sale sounds and YouTube music in the board tab for TV casting.
