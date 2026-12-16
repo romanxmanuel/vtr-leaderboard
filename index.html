@@ -5701,7 +5701,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel .vm-head{display:flex;align-items:center;gap:8px}
 #vtrMusicPanel .vm-title{flex:1;font-weight:900;letter-spacing:.08em;font-size:13px;color:#ffe9a8}
 #vtrMusicPanel .vm-head button{padding:2px 11px;font-size:13px}
-#vtrPlayerWrap{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#vtrPlayerWrap{flex:none;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
 #vtrPlayerWrap iframe{width:100%;height:100%;display:block;border:0}
 #vtrMusicStatus{font-size:13px;font-weight:800;color:#fef9c3;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vtrMusicPanel .vm-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
@@ -5715,7 +5715,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrQueueList button{padding:1px 9px;font-size:12px}
 #vtrQueueEmpty{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}
 #vtrMusicPanel .vm-note{font-size:11.5px;font-weight:700;color:rgba(254,249,195,.75)}
-#vtrMusicPanel.mini{width:228px;padding:8px;gap:6px}
+#vtrMusicPanel.mini{width:336px;padding:8px;gap:6px}
 #vtrMusicPanel .vm-body{display:flex;flex-direction:column;gap:9px}
 #vtrMusicPanel.mini .vm-body{display:none}
 #musicPanel{position:relative;z-index:73}
@@ -5726,7 +5726,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrPanelQR b{font-size:16px;color:#ffe9a8;line-height:1.15}
 #vtrPanelQR span{display:block;font-size:12px;font-weight:800;color:#fef9c3;margin-top:4px}
 @media (max-width:900px){#vtrAudioDock{left:50%;bottom:70px}}
-#vtrMusicPanel{width:442px}
+#vtrMusicPanel{width:512px} /* player about 488x275 open, 320x180 mini: YouTube picks adaptive quality itself, a postage stamp invites the low rung */
 #vtrPanelQRCode{width:92px;height:92px}
 #vtrMusicPanel .vm-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--th-accent)}
 #vtrFreshBadge{display:none;border-radius:999px;padding:2px 9px;background:var(--th-accent);color:#161616;letter-spacing:.04em;font-size:11px}
@@ -5780,10 +5780,11 @@ html.th-alt #vtrPanelQR,html.th-alt #vtrQueueList li{border-color:var(--th-line)
       <button type="button" id="vtrPlayPlaylist">▶ VTR playlist</button>
       <button type="button" id="vtrPlayPause">Play / pause</button>
       <button type="button" id="vtrSkip">Skip ⏭</button>
+      <button type="button" id="vtrYTMusic" title="Open this song in YouTube Music, where Premium has the Song / Video switch">YT Music ↗</button>
     </div>
     <div class="vm-row">
       <span aria-hidden="true">🔊</span>
-      <input type="range" id="vtrMusicVol" min="0" max="100" value="70" aria-label="Music volume">
+      <input type="range" id="vtrMusicVol" min="0" max="100" value="100" aria-label="Music volume">
     </div>
     <div class="vm-row">
       <input type="text" id="vtrQueueInput" placeholder="Paste a YouTube or YouTube Music link">
@@ -5819,11 +5820,14 @@ var $=function(id){return document.getElementById(id);};
 /* This browser keeps volume only. An old local queue, current song
    included, is held once as legacy until it merges into the server
    library, then dropped. The server owns every song after that. */
-var state={volume:70};
+var state={volume:100,volumeFullV2:true}; /* Roman Dec 16, 2026: music was soft. Board starts full, TV and Mac set room level. */
 try{
   var saved=JSON.parse(localStorage.getItem(STORE)||"null");
   if(saved){
-    if(Number.isFinite(+saved.volume))state.volume=+saved.volume;
+    if(Number.isFinite(+saved.volume))state.volume=Math.max(0,Math.min(100,+saved.volume));
+    /* One time migration: old default 70 becomes 100. Any other saved
+       level was a person, keep it. Slider moves after this always win. */
+    if(!saved.volumeFullV2&&+saved.volume===70)state.volume=100;
     if(saved.libraryMerged)state.libraryMerged=true;
     var legacy=Array.isArray(saved.legacy)?saved.legacy:null;
     if(!legacy&&!saved.libraryMerged&&(Array.isArray(saved.queue)||saved.current)){
@@ -5977,7 +5981,7 @@ testBtn.addEventListener("click",function(){if(playSaleSound())duckMusic();});
      stay visible in the library, marked, and are skipped by the cycle.
    In plain words: favorites come back sooner, skipped songs wait much
    longer, everything playable comes around again. */
-var player=null,playerReady=false,apiLoading=false,apiReady=false,pendingSpec=null,initialSpec=null,currentSpec=null,mode="none",ytState=-1,duckTimer=null,retryKey="";
+var player=null,playerReady=false,apiLoading=false,apiReady=false,pendingSpec=null,initialSpec=null,currentSpec=null,mode="none",ytState=-1,duckTimer=null,ducked=false,retryKey="";
 /* Playback intent. intendedPlaying: we want sound coming out right now.
    userPaused: a person paused on purpose, nothing may restart it except
    a person pressing Play, Skip, a song, or a playlist. blocked: the
@@ -6200,7 +6204,7 @@ function applySpec(spec){
   }
   else return;
   currentSpec=spec;playerErrored=false;hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
-  player.setVolume(state.volume);
+  player.setVolume(ducked?Math.min(12,state.volume):state.volume);
   tryPlay();
   armWatchdog();
 }
@@ -6209,9 +6213,9 @@ function createPlayer(){
   var first=pendingSpec;
   var vars={autoplay:1,playsinline:1,rel:0,enablejsapi:1};
   if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
-  var opts={width:344,height:200,playerVars:vars,
+  var opts={width:640,height:360,playerVars:vars,
     events:{onReady:function(e){
-        playerReady=true;ensureIframeAllow();e.target.setVolume(state.volume);
+        playerReady=true;ensureIframeAllow();e.target.setVolume(ducked?Math.min(12,state.volume):state.volume);
         var a=pendingSpec;pendingSpec=null;
         if(a&&specKey(a)!==specKey(initialSpec))applySpec(a);
         else{currentSpec=initialSpec;tryPlay();armWatchdog();}
@@ -6357,6 +6361,7 @@ function onYTState(e){
   ytState=e.data;
   if(e.data===1){ /* playing */
     hasPlayedCurrent=true;blocked=false;userPaused=false;intendedPlaying=true;
+    if(!ducked)try{player.setVolume(state.volume);}catch(x){} /* never inherit a duck or YouTube remembered level */
     clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();
     var d={};try{d=player.getVideoData()||{};}catch(x){}
     if(mode==="playlist"){
@@ -6489,14 +6494,14 @@ function addLink(raw){
     });
 }
 function duckMusic(ms){
-  if(!playerReady||!player||(ytState!==1&&!intendedPlaying))return;
-  try{
-    player.setVolume(Math.min(12,state.volume));
-    clearTimeout(duckTimer);
-    /* the cha-ching runs about 1.6 seconds, so the music dips for the
-       register and comes back for the rest of the celebration */
-    duckTimer=setTimeout(function(){try{player.setVolume(state.volume);}catch(e){}},ms||2400);
-  }catch(e){}
+  if(ytState!==1&&!intendedPlaying)return;
+  ducked=true;
+  if(playerReady&&player)try{player.setVolume(Math.min(12,state.volume));}catch(e){}
+  clearTimeout(duckTimer);
+  /* the cha-ching runs about 1.6 seconds, so the music dips for the
+     register and always comes back, even if the song changed mid duck */
+  duckTimer=setTimeout(function(){ducked=false;duckTimer=null;
+    if(playerReady&&player)try{player.setVolume(state.volume);}catch(e){}},ms||2400);
 }
 $("vtrMusicBtn").addEventListener("click",function(){
   if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();return;}
@@ -6547,6 +6552,14 @@ function skipSong(){
   else advance();
 }
 $("vtrSkip").addEventListener("click",skipSong);
+/* Premium Song / Video switch lives in YouTube Music, not in an embed.
+   This only opens the current song there. Board queue, ducking and the
+   permanent playlist stay exactly as they are. */
+$("vtrYTMusic").addEventListener("click",function(){
+  var id=currentSong&&currentSong.id;
+  if(!id&&playerReady)try{id=(player.getVideoData()||{}).video_id;}catch(e){}
+  window.open("https://music.youtube.com/"+(validVideoId(id)?"watch?v="+id:""),"_blank","noopener");
+});
 $("vtrQueueAdd").addEventListener("click",function(){
   var i=$("vtrQueueInput");enableSound();addLink(i.value);i.value="";
 });
@@ -6557,7 +6570,7 @@ $("vtrQueueInput").addEventListener("keydown",function(e){
 panel.addEventListener("keydown",function(e){e.stopPropagation();});
 var vol=$("vtrMusicVol");vol.value=state.volume;
 vol.addEventListener("input",function(){
-  state.volume=Number(vol.value);save();
+  state.volume=Number(vol.value);state.volumeFullV2=true;ducked=false;clearTimeout(duckTimer);save();
   if(playerReady)try{player.setVolume(state.volume);}catch(e){}
 });
 paintMusic();paintSound();preloadYouTubeAPI();
@@ -6674,7 +6687,7 @@ window.VTR_AUDIO={
   state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
     ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,mode:mode,ytState:ytState,playerReady:playerReady,
     queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),
-    playlists:playlists,current:currentSong,volume:state.volume,musicDown:musicDown,
+    playlists:playlists,current:currentSong,volume:state.volume,ducked:ducked,musicDown:musicDown,
     lastSongId:lastSongId,playlistResume:playlistResume,activeTab:activeTab,
     intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,apiReady:apiReady};}
 };
