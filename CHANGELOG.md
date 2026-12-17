@@ -15,6 +15,19 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- The Secret Santa page now shows who is in. A "Who's in" wall sits
+  right under the header with a live count ("5 elves are in") and one
+  ornament per person: their board face photo when they have one,
+  gold initials when they do not, rings cycling gold, red and green
+  like the string lights. The board service gained one names-only
+  feed for it (GET /secret-santa-participants.json: display name,
+  count, and the public board photo link for roster agents who
+  already have one). Gift lists, sizes and please-skips stay private
+  on the mini with no route at all, same as before. No budget, no
+  exchange date, no matching added. Order on the wall is signup
+  order. Rollback: restore secret-santa.html from
+  secret-santa.html.bak-20261217-pre-participants-wall and the mini
+  service from board_service.py.bak-20261217-pre-santa-participants.
 - Office Music search now finds songs that only live on YouTube.
   Search only looked in the iTunes catalog, so Iguzin's
   "Oh Galega da Porra" (the one Estevan asked for) could never show
