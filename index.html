@@ -6515,10 +6515,15 @@ function celebrationLights(){
    Exact roster names and aliases only (Roman, Roman Manuel, Jackson,
    Jackson Groves, Danny Kojevnikov, Danny K), so a name that merely
    contains Roman or Danny never matches. Sale celebrations only, never
-   totals or teams. The deal note privacy filter below is untouched. */
+   totals or teams. The deal note privacy filter below is untouched.
+   Roman, Dec 17, 2026, later: Anthony Jackson gets the same Dub it
+   quote. Exact full name only. He is not on the roster yet, so the
+   rule is armed for the day a deal posts under that exact name. It
+   must never leak to Anthony Manuel (board name Anthony M) or
+   Anthony Lumpkin, who are different people. */
 function fixedCelebrationQuotes(name){
   var n=String(name||"").toLowerCase().replace(/[^a-z]+/g," ").replace(/\s+/g," ").trim();
-  if(n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves")
+  if(n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves"||n==="anthony jackson")
     return ["Dub it innnnnn"];
   if(n==="danny kojevnikov"||n==="danny k")
     return ["Hair slicked back to the MAX"];

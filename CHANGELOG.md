@@ -15,6 +15,19 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Anthony Jackson now gets the Dub it quote too. Roman asked where the
+  "Dub it innnnnn" quote was for Anthony Jackson and himself. His own
+  quote and Jackson Groves's were already live, but his only deal today
+  posted at 12:33 PM ET, about ten minutes before that quote rule
+  shipped, and Jackson Groves has had no deal today, so neither
+  celebration has fired with the quote yet. The quote also only ever
+  shows on a live deal celebration, never on a totals card. Anthony
+  Jackson was missing from the rule, so the exact name "Anthony
+  Jackson" now gets the quote too. He is not on the roster yet, so the
+  rule is armed for the first deal that posts under that exact name.
+  Anthony Manuel (board name Anthony M) and Anthony Lumpkin are
+  different people and do not get it. Fixture tests: 13 pass, 0 fail
+  (test/anthony-jackson-quote-20261217). Numbers unchanged.
 - Exodus is now Justice Protection Group, with Jake Garrow leading it.
   Roman's order: Exodus moved under Jake Garrow (JPG), so the team is
   renamed Justice Protection Group everywhere on the board, the team
