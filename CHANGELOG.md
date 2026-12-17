@@ -15,6 +15,10 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Nitza's new board photo. She uploaded a new picture through the
+  board photo page and Roman approved it in chat. It replaces her old
+  photo everywhere: the mini serves it and the fast phone copy in this
+  repo is updated too. Numbers unchanged.
 - Anthony Jackson now gets the Dub it quote too. Roman asked where the
   "Dub it innnnnn" quote was for Anthony Jackson and himself. His own
   quote and Jackson Groves's were already live, but his only deal today
