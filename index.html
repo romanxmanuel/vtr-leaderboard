@@ -25,15 +25,17 @@
 <meta name="color-scheme" content="dark">
 <script>/* Lite mode for bad wifi and old computers (Dec 16, 2026). Auto on
    save-data, slow connection, few cores, low memory or reduced motion.
-   ?lite=1 or ?lite=0 wins, the Lite button remembers the choice. */
-(function(){try{var p=new URLSearchParams(location.search),q=p.get("lite"),
- saved=null;try{saved=localStorage.getItem("vtr-lite");}catch(e){}
+   Roman, Dec 17, 2026: the Lite button is gone. Nothing manual keys
+   Lite anymore, the automatic detection decides on its own, so every
+   Lite fallback (glass, blur, motion) follows the detection. The
+   ?lite=1 or ?lite=0 URL override stays for testing only. */
+(function(){try{var p=new URLSearchParams(location.search),q=p.get("lite");
  var c=navigator.connection||{};
  var auto=!!c.saveData||/^(slow-)?2g$|^3g$/.test(c.effectiveType||"")||
   (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||
   (navigator.deviceMemory&&navigator.deviceMemory<=2)||
   matchMedia("(prefers-reduced-motion: reduce)").matches;
- var lite=q==="1"?true:q==="0"?false:saved==="1"?true:saved==="0"?false:auto;
+ var lite=q==="1"?true:q==="0"?false:auto;
  document.documentElement.dataset.lite=lite?"1":"0";
  window.__vtrLiteAuto=auto;}catch(e){document.documentElement.dataset.lite="0";}})();
 </script>
@@ -58,7 +60,7 @@
 var THEMES={
 christmas:{label:"Christmas",swatch:"linear-gradient(135deg,#177245 55%,#dc2626)",title:"Christmas VTR Leaderboard",
  mast:"📰 THE NORTH POLE GAZETTE",gazette:"The North Pole Gazette",musicSub:"You sell, you DJ! 🎄",panelTitle:"🎄 VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"🎁 Team Race · Today",raceScreen:"🏁 The Great Sleigh Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🎁 Team Race · Today",raceScreen:"🏁 The Great Sleigh Race · Today",
  gate:"AT THE GATE 🛷",mvp:"No MVP yet, first sale names one 🎁",marker:"🛷",seatIcon:"🎄",
  seats:["Room for you","Seat by the fire","Stocking saved for you","Hot cocoa waiting","Sleigh seat open","Your name here next","Reserved for a closer","One call from this chair","Santa left this seat open","Future headline spot"],
  celebrateKick:"🎄 VTR Winter Park · Celebration",
@@ -70,7 +72,7 @@ christmas:{label:"Christmas",swatch:"linear-gradient(135deg,#177245 55%,#dc2626)
  emblem:"",emblemText:"",tickerText:"#fff7e0",tickerAccent:"#fde68a"},
 newyear:{label:"New Year's",swatch:"linear-gradient(135deg,#141a3d 55%,#e8c46a)",title:"New Year's VTR Leaderboard",
  mast:"🥂 THE MIDNIGHT GAZETTE",gazette:"The Midnight Gazette",musicSub:"You sell, you DJ! 🥂",panelTitle:"🥂 VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"🎆 Team Race · Today",raceScreen:"🏁 The Countdown Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🎆 Team Race · Today",raceScreen:"🏁 The Countdown Race · Today",
  gate:"AT THE GATE 🎆",mvp:"No MVP yet, first sale names one 🥂",marker:"🎆",seatIcon:"✦",
  seats:["Room for you","Glass saved for you","Countdown seat open","Your name here next","Reserved for a closer","One call from this chair","Midnight is coming","Future headline spot"],
  celebrateKick:"🥂 VTR Winter Park · Celebration",
@@ -82,7 +84,7 @@ newyear:{label:"New Year's",swatch:"linear-gradient(135deg,#141a3d 55%,#e8c46a)"
  emblem:"✦",emblemText:"12:00",tickerText:"#f5f0ff",tickerAccent:"#e8c46a"},
 thanksgiving:{label:"Thanksgiving",swatch:"linear-gradient(135deg,#5a2d12 55%,#d98a2b)",title:"Thanksgiving VTR Leaderboard",
  mast:"🍂 THE HARVEST GAZETTE",gazette:"The Harvest Gazette",musicSub:"You sell, you DJ! 🍂",panelTitle:"🍂 VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"🍂 Team Race · Today",raceScreen:"🏁 The Harvest Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🍂 Team Race · Today",raceScreen:"🏁 The Harvest Race · Today",
  gate:"AT THE GATE 🍂",mvp:"No MVP yet, first sale names one 🍂",marker:"🍂",seatIcon:"🍂",
  seats:["Room for you","Chair saved for you","Seat at the table open","Your name here next","Reserved for a closer","One call from this chair","Plenty to go around","Future headline spot"],
  celebrateKick:"🍂 VTR Winter Park · Celebration",
@@ -94,7 +96,7 @@ thanksgiving:{label:"Thanksgiving",swatch:"linear-gradient(135deg,#5a2d12 55%,#d
  emblem:"🍂",emblemText:"HARVEST",tickerText:"#fff3e2",tickerAccent:"#f0b35e"},
 vtr:{label:"VTR",swatch:"linear-gradient(135deg,#162033 55%,#c9a86a)",title:"VTR Live Leaderboard",
  mast:"THE VTR BOARD",gazette:"The VTR Board",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -106,7 +108,7 @@ vtr:{label:"VTR",swatch:"linear-gradient(135deg,#162033 55%,#c9a86a)",title:"VTR
  emblem:"VTR",emblemText:"WINTER PARK",tickerText:"#e7ecf3",tickerAccent:"#c9a86a"},
 tron:{label:"Tron",swatch:"linear-gradient(135deg,#020812 55%,#19d7f2)",title:"Tron VTR Leaderboard",
  mast:"◈ THE GRID WIRE",gazette:"The Grid Wire",musicSub:"You sell, you DJ! ◈",panelTitle:"◈ VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"◈ Team Race · Today",raceScreen:"◈ The Light Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"◈ Team Race · Today",raceScreen:"◈ The Light Race · Today",
  gate:"AT THE GATE ◈",mvp:"No MVP yet, first sale names one ◈",marker:"◈",seatIcon:"◈",
  seats:["Room for you","Lane open on the grid","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"◈ VTR Winter Park · Celebration",
@@ -118,7 +120,7 @@ tron:{label:"Tron",swatch:"linear-gradient(135deg,#020812 55%,#19d7f2)",title:"T
  emblem:"◈",emblemText:"THE GRID",tickerText:"#d9fbff",tickerAccent:"#19d7f2"},
 street:{label:"Street",swatch:"linear-gradient(135deg,#191919 45%,#ff2e88 75%,#ffd21f)",title:"Street VTR Leaderboard",
  mast:"🎨 THE BLOCK REPORT",gazette:"The Block Report",musicSub:"You sell, you DJ! 🎨",panelTitle:"🎨 VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"🔥 Team Race · Today",raceScreen:"🏁 The Block Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🔥 Team Race · Today",raceScreen:"🏁 The Block Race · Today",
  gate:"AT THE GATE 🔥",mvp:"No MVP yet, first sale names one 🎨",marker:"★",seatIcon:"★",
  seats:["Room for you","Wall space saved for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"🎨 VTR Winter Park · Celebration",
@@ -130,7 +132,7 @@ street:{label:"Street",swatch:"linear-gradient(135deg,#191919 45%,#ff2e88 75%,#f
  emblem:"★",emblemText:"WINTER PARK",tickerText:"#fff6e8",tickerAccent:"#ffd21f"},
 luxe:{label:"Luxe",swatch:"linear-gradient(135deg,#100f0d 55%,#e6c98a)",title:"Luxe VTR Leaderboard",
  mast:"THE GILDED LEDGER",gazette:"The Gilded Ledger",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"◆",seatIcon:"◆",
  seats:["Room for you","A seat is held for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -142,7 +144,7 @@ luxe:{label:"Luxe",swatch:"linear-gradient(135deg,#100f0d 55%,#e6c98a)",title:"L
  emblem:"◆",emblemText:"VTR · LUXE",tickerText:"#efe4cd",tickerAccent:"#e6c98a"},
 minimal:{label:"Minimal",swatch:"linear-gradient(135deg,#ffffff 55%,#2451c6)",title:"VTR Live Leaderboard",
  mast:"THE BOARD",gazette:"The Board",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -154,7 +156,7 @@ minimal:{label:"Minimal",swatch:"linear-gradient(135deg,#ffffff 55%,#2451c6)",ti
  emblem:"VTR",emblemText:"WINTER PARK",tickerText:"#232833",tickerAccent:"#2451c6"},
 sleek:{label:"Sleek",swatch:"linear-gradient(135deg,#14181f 50%,#38bdf8 80%,#818cf8)",title:"Sleek VTR Leaderboard",
  mast:"VTR / LIVE",gazette:"VTR Live",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"▸",seatIcon:"▸",
  seats:["Room for you","Lane open","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -166,7 +168,7 @@ sleek:{label:"Sleek",swatch:"linear-gradient(135deg,#14181f 50%,#38bdf8 80%,#818
  emblem:"VTR",emblemText:"LIVE",tickerText:"#dbe7f4",tickerAccent:"#56c8f5"},
 empire:{label:"Empire",swatch:"linear-gradient(135deg,#3d1020 55%,#e8c476)",title:"Empire VTR Leaderboard",
  mast:"♛ THE EMPIRE GAZETTE",gazette:"The Empire Gazette",musicSub:"You sell, you DJ! ♛",panelTitle:"♛ VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"♛ Team Race · Today",raceScreen:"♛ The Imperial Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"♛ Team Race · Today",raceScreen:"♛ The Imperial Race · Today",
  gate:"AT THE GATE ♛",mvp:"No MVP yet, first sale names one ♛",marker:"♛",seatIcon:"♛",
  seats:["Room for you","A chair at court is open","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"♛ VTR Winter Park · Celebration",
@@ -178,7 +180,7 @@ empire:{label:"Empire",swatch:"linear-gradient(135deg,#3d1020 55%,#e8c476)",titl
  emblem:"♛",emblemText:"EMPIRE",tickerText:"#f7e8d5",tickerAccent:"#e8c476"},
 marble:{label:"Marble",swatch:"linear-gradient(135deg,#f3ecdf 55%,#8a5a1d)",title:"Marble VTR Leaderboard",
  mast:"THE MARBLE HALL",gazette:"The Marble Hall",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"◆",seatIcon:"◆",
  seats:["Room for you","A place is set for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"VTR Winter Park · Celebration",
@@ -190,7 +192,7 @@ marble:{label:"Marble",swatch:"linear-gradient(135deg,#f3ecdf 55%,#8a5a1d)",titl
  emblem:"VTR",emblemText:"WINTER PARK",tickerText:"#3a2c1a",tickerAccent:"#8a5a1d"},
 carbon:{label:"Carbon",swatch:"linear-gradient(135deg,#101114 55%,#ff6a2a)",title:"Carbon VTR Leaderboard",
  mast:"▸ THE APEX WIRE",gazette:"The Apex Wire",musicSub:"You sell, you DJ! ▸",panelTitle:"▸ VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"🏁 The Apex Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"🏁 The Apex Race · Today",
  gate:"AT THE GATE ▸",mvp:"No MVP yet, first sale names one ▸",marker:"▸",seatIcon:"▸",
  seats:["Room for you","Grid slot open","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
  celebrateKick:"▸ VTR Winter Park · Celebration",
@@ -203,7 +205,7 @@ carbon:{label:"Carbon",swatch:"linear-gradient(135deg,#101114 55%,#ff6a2a)",titl
 };
 THEMES.aptv={label:"AP TV",swatch:"linear-gradient(135deg,#060609 55%,#cfd1d8)",title:"AP TV · VTR Financial Group",
  mast:"LIVE",gazette:"AP TV Live",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Financial Group · AP TV",
@@ -215,7 +217,7 @@ THEMES.aptv={label:"AP TV",swatch:"linear-gradient(135deg,#060609 55%,#cfd1d8)",
  emblem:"VTR",emblemText:"AP TV",tickerText:"#f2f2f6",tickerAccent:"#cfd1d8"};
 THEMES.blacktie={label:"Black Tie",swatch:"linear-gradient(135deg,#0c0c0e 60%,#c8a96a)",title:"VTR Financial Group · Live Leaderboard",
  mast:"VTR · LIVE",gazette:"VTR Live",musicSub:"You sell, you DJ.",panelTitle:"VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"Team Race · Today",
  gate:"YET TO OPEN",mvp:"No MVP yet",marker:"",seatIcon:"·",
  seats:["Room for you","Your name here next","Reserved for a closer","One call from this chair","Seat open","Future headline spot"],
  celebrateKick:"VTR Financial Group",
@@ -227,7 +229,7 @@ THEMES.blacktie={label:"Black Tie",swatch:"linear-gradient(135deg,#0c0c0e 60%,#c
  emblem:"VTR",emblemText:"BLACK TIE",tickerText:"#ece7dd",tickerAccent:"#c8a96a"};
 THEMES.halloween={label:"Halloween",swatch:"linear-gradient(135deg,#1b0f33 52%,#f07d18 82%,#7ee08a)",title:"Halloween VTR Leaderboard",
  mast:"🎃 THE MIDNIGHT HOLLOW GAZETTE",gazette:"The Midnight Hollow Gazette",musicSub:"You sell, you DJ! 🎃",panelTitle:"🎃 VTR OFFICE MUSIC",
- left:"🎅 Santa's Table",right:"The Kid's Table",race:"🦇 Team Race · Today",raceScreen:"🏁 The Haunted Race · Today",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🦇 Team Race · Today",raceScreen:"🏁 The Haunted Race · Today",
  gate:"AT THE GATE 🦇",mvp:"No MVP yet, first sale names one 🎃",marker:"🦇",seatIcon:"🎃",
  seats:["Room for you","Candle saved for you","Seat by the moon open","Your name here next","Reserved for a closer","One call from this chair","The bats left this seat open","Future headline spot"],
  celebrateKick:"🎃 VTR Winter Park · Celebration",
@@ -1546,7 +1548,12 @@ html[data-layout=stage] .bt .tablegrid{grid-template-rows:repeat(var(--trows,7),
 html[data-layout=stage] .kids-many .tablegrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column}
 html[data-layout=stage] .kids-many .card{gap:calc(var(--u)*6);padding:calc(var(--u)*2) calc(var(--u)*7)}
 html[data-layout=stage] .kids-many .card .rk{width:calc(var(--u)*24);height:calc(var(--u)*24);font-size:calc(var(--u)*12.5)}
-html[data-layout=stage] .kids-many .card .facewrap{display:none}
+/* Roman, Dec 17, 2026: Kids Table rows show faces like everyone
+   else. This rule used to display:none the face in the dense two
+   column kids layout, which is why the Kids Table had no faces on
+   the TV whenever more than 8 kids were on the board. The face now
+   shrinks to rank chip size instead of disappearing. */
+html[data-layout=stage] .kids-many .card .facewrap{width:calc(var(--u)*24);height:calc(var(--u)*24)}
 html[data-layout=stage] .kids-many .card .nm{font-size:calc(var(--u)*17.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-layout=stage] .kids-many .card .ap{font-size:calc(var(--u)*20)}
 html[data-layout=stage] .tablesplit{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
@@ -3731,7 +3738,7 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
-      <button type="button" class="auto" id="liteBtn" aria-pressed="false" title="Faster on bad wifi and old computers">Lite</button>
+      <button type="button" class="auto" id="musicMuteBtn" aria-pressed="false" title="Office music only. Sale sounds keep playing.">Music on</button>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
     <div class="drainwrap" id="drainwrap" aria-hidden="true"></div>
@@ -5591,12 +5598,15 @@ function monthRailHTML(withId){
       '<span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
       '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
   }).join("");
-  var rows=MONTHRANKED.slice(3,20);
+  /* Roman, Dec 17, 2026, evening: the roll itself starts at #1, not
+     #4. The podium above still shows the top 3, and the scroll now
+     repeats them on its way through everyone, #1 to #20. */
+  var rows=MONTHRANKED.slice(0,20);
   var maxRow=Math.max(1,rows.length?rows[0].alp:1);
   function rollHTML(dup){
     return rows.map(function(e,i){
       var h=apBtn(e,"this month","ap-rrow"+(dup?" ap-dup":""),
-       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
+       '<span class="n">'+(i+1)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
        '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
@@ -5607,7 +5617,7 @@ function monthRailHTML(withId){
    '<span class="ap-period">'+money(TOT.month)+' AP</span>'+railTabsHTML("month")+'</div>'+
    (podium?'<div class="ap-podium">'+podium+'</div>':'<div class="ap-empty">Month totals in the feed. Ranked producers show here when sent.</div>')+
    '<div class="ap-roll"><div class="ap-rhead">'+
-   '<span class="t">This Month · #4-20</span>'+
+   '<span class="t">This Month · #1-20</span>'+
    (mo.startDate?'<span class="d">'+fmtDay(mo.startDate)+' - '+fmtDay(mo.endDate)+'</span>':"")+
    '<span class="tot">'+shortMoney(TOT.month)+' <small>'+TOT.monthDeals+' policies</small></span></div>'+
    (rows.length?'<div class="ap-scroll"><div class="ap-track'+(rows.length<=6?" static":"")+'">'+rollHTML(false)+(rows.length>6?rollHTML(true):"")+'</div></div>'
@@ -5874,12 +5884,15 @@ function classicHTML(){
       '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
   }).join("");
   var period=(CLASSIC_PERIOD==="month"&&MONTHRANKED.length)?"month":(WEEKRANKED.length?"week":"month");
-  var rows=(period==="week"?WEEKRANKED:MONTHRANKED).slice(3,20);
+  /* Month roll starts at #1 like the rail panel above (Roman,
+     Dec 17, 2026); the week roll keeps its #4 start. */
+  var rollStart=period==="week"?3:0;
+  var rows=(period==="week"?WEEKRANKED:MONTHRANKED).slice(rollStart,20);
   var maxRow=Math.max(1,rows.length?rows[0].alp:1);
   function rollHTML(dup){
     return rows.map(function(e,i){
       var h=apBtn(e,period==="week"?"this week":"this month","ap-rrow"+(dup?" ap-dup":""),
-       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
+       '<span class="n">'+(i+rollStart+1)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
        '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
@@ -5890,7 +5903,7 @@ function classicHTML(){
    '<span class="ap-period">'+money(TOT.month)+' AP</span></div>'+
    (podium?'<div class="ap-podium">'+podium+'</div>':'<div class="ap-empty">Month totals in the feed. Ranked producers show here when sent.</div>')+
    '<div class="ap-roll"><div class="ap-rhead"><span class="ap-dots"><i class="'+(period==="week"?"on":"")+'"></i><i class="'+(period==="month"?"on":"")+'"></i></span>'+
-   '<span class="t">'+(period==="week"?"This Week":"This Month")+' · #4-20</span>'+
+   '<span class="t">'+(period==="week"?"This Week":"This Month")+' · '+(period==="week"?"#4-20":"#1-20")+'</span>'+
    (pmeta.startDate?'<span class="d">'+fmtDay(pmeta.startDate)+' - '+fmtDay(pmeta.endDate)+'</span>':"")+
    '<span class="tot">'+shortMoney(period==="week"?TOT.week:TOT.month)+' <small>'+(period==="week"?TOT.weekDeals:TOT.monthDeals)+' policies</small></span></div>'+
    (rows.length?'<div class="ap-scroll"><div class="ap-track'+(rows.length<=6?" static":"")+'">'+rollHTML(false)+(rows.length>6?rollHTML(true):"")+'</div></div>'
@@ -6666,14 +6679,34 @@ function fixedCelebrationQuotes(name){
 }
 /* Roman, Dec 17, 2026, evening: he taps names on the board and never
    saw the quote, because it only fired on live sale celebrations. The
-   Dub it quote now also rides the agent totals card (totalsCard, the
+   fixed quotes now also ride the agent totals card (totalsCard, the
    card a tap or click opens when no fresh sale replays). Same exact
-   match as the celebration rule, Dub it identities only: Danny's
-   quote stays celebration-only, exactly as before, and team cards
-   never carry it. */
+   match as the celebration rule. At first only the Dub it trio rode
+   the tap card; Roman tapped Danny the same evening and his quote
+   did not pull, so Danny Kojevnikov rides it too, exactly like his
+   sale celebrations. Team cards never carry a fixed quote. */
 function fixedAgentCardQuotes(name){
-  var q=fixedCelebrationQuotes(name);
-  return (q.length&&q[0]==="Dub it innnnnn")?q:[];
+  return fixedCelebrationQuotes(name);
+}
+/* Latest celebration note per agent, from board.json agentNotes
+   (Dec 17, 2026). The service builds it from the full WhatsApp sales
+   history, because recentSales only carries the last 15 sales and a
+   tapped agent's last note usually sits outside that window. The
+   note text arrives already filtered by the service with the same
+   safe_note rules as recent-sale notes, and is re-checked here with
+   safeCelebrationNote before it renders, same as a sale card note.
+   Exact board name first, then the same loose normalization the
+   fixed quote rule uses, so an alias spelling still finds it. */
+var AGENT_NOTES={};
+function latestAgentNote(name){
+  var an=AGENT_NOTES[name];
+  if(!an){
+    var want=String(name||"").toLowerCase().replace(/[^a-z]+/g," ").replace(/\s+/g," ").trim();
+    if(want)for(var k in AGENT_NOTES){
+      if(String(k).toLowerCase().replace(/[^a-z]+/g," ").replace(/\s+/g," ").trim()===want){an=AGENT_NOTES[k];break;}
+    }
+  }
+  return (an&&typeof an.note==="string"&&an.note)?an:null;
 }
 function saleCard(x,latest){
   var monthly=cNum(x.monthlyPremium),coverage=cNum(x.coverage);
@@ -6693,11 +6726,17 @@ function saleCard(x,latest){
 }
 function totalsCard(name,alp,deals,team,period,fnb){
   var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total"};
+  /* Fixed quote wins on the tap card (the Dub it trio and Danny).
+     Everyone else gets their latest celebration note when the board
+     has one. Neither means the card renders with no plaque at all. */
+  var quotes=fixedAgentCardQuotes(name);
+  var an=quotes.length?null:latestAgentNote(name);
   return {title:titles[period]||"Total",
     tagline:"That’s how it’s done, "+cFirst(name)+".",
     name:name,team:team||"",isTeam:false,plus:false,alp:alp,
     meta:deals>0?pol(deals):"",context:team||"",details:[],
-    quotes:fixedAgentCardQuotes(name),agentCard:true,fnb:fnb===true};
+    note:an?safeCelebrationNote(an.note):"",noteDate:an?(an.date||""):"",
+    quotes:quotes,agentCard:true,fnb:fnb===true};
 }
 function teamCard(t){
   return {title:"Team total",
@@ -6732,6 +6771,16 @@ function safeCelebrationNote(v){
   if(/\b(?:policy|pol|account|routing)\b\s*(?:#|no\.?|number|:)\s*[a-z0-9-]*\d/i.test(s))return "";
   return s;
 }
+/* Tap card notes carry the date of the deal post they came from
+   (board.json agentNotes), so a note from an older day never reads
+   as today's. Sale cards never set noteDate, so live celebrations
+   render exactly as before. */
+function noteDateLabel(card){
+  if(!card.agentCard||!card.noteDate)return "";
+  var dt=new Date(card.noteDate+"T12:00:00");
+  if(isNaN(dt))return "";
+  return " · "+dt.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+}
 function noteHTML(card,side){
   var note=card.note||"",quotes=card.quotes||[];
   if(!note&&!quotes.length)return "";
@@ -6746,7 +6795,7 @@ function noteHTML(card,side){
   return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+
     ((card.agentCard&&quotes.length)?" cnote-glass":"")+len+
     '" aria-label="'+(quotes.length?"Quotes":"Deal note")+'">'+body+
-    (side&&note?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post</div>':"")+
+    (side&&note?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post'+noteDateLabel(card)+'</div>':"")+
     '</aside>';
 }
 function fnbStampHTML(card){
@@ -7486,6 +7535,7 @@ function applyBoard(d,failed){
   YDAYRANKED=rankedRows(d.yesterdayRanked);
   BOARD_META={todayDate:today.date||null,week:d.week||{},month:d.month||{}};
   RECENT=Array.isArray(d.recentSales)?d.recentSales:[];
+  AGENT_NOTES=(d.agentNotes&&typeof d.agentNotes==="object"&&!Array.isArray(d.agentNotes))?d.agentNotes:{};
   LATEST=d.latestSale||null;
   UNASSIGNED={alp:d.unassignedToday?num(d.unassignedToday.alp):0,
     deals:d.unassignedToday?num(d.unassignedToday.deals):0,
@@ -7646,16 +7696,9 @@ pollMetrics();setInterval(function(){if(!document.hidden)pollMetrics();},60000);
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden){pollBoard();}else scheduleBoard();});
 window.addEventListener("online",function(){boardFailures=0;pollBoard();});
-(function(){var b=document.getElementById("liteBtn");if(!b)return;
-  function paint(){var on=document.documentElement.dataset.lite==="1";
-    b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Lite: ON":"Lite";}
-  paint();
-  b.addEventListener("click",function(){
-    var on=document.documentElement.dataset.lite!=="1";
-    document.documentElement.dataset.lite=on?"1":"0";
-    try{localStorage.setItem("vtr-lite",on?"1":"0");}catch(e){}
-    paint();lastMainHTML=null;render(true);});
-})();
+/* The Lite button and its wiring lived here until Dec 17, 2026.
+   Roman removed the button; Lite is the automatic detection in the
+   head script now, nothing in the UI toggles it. */
 if(isTV()){
   var p=document.querySelector('[data-screen="board"]');if(p)p.focus({preventScroll:true});
 }
@@ -7877,12 +7920,13 @@ var $=function(id){return document.getElementById(id);};
 /* This browser keeps volume only. An old local queue, current song
    included, is held once as legacy until it merges into the server
    library, then dropped. The server owns every song after that. */
-var state={volume:100,volumeFullV2:true,volumeFullV3:true}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. */
+var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:false}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. */
 var volumeMigrated=false;
 try{
   var saved=JSON.parse(localStorage.getItem(STORE)||"null");
   if(saved){
     if(Number.isFinite(+saved.volume))state.volume=Math.max(0,Math.min(100,+saved.volume));
+    if(saved.musicMuted===true)state.musicMuted=true; /* Music off choice sticks, same store as the volume */
     /* One time V3 migration, Dec 16, 2026: any prior saved level
        becomes 100 once. The V2 pass only caught exact 70, so a casting
        browser with any other saved slider stayed soft on the TV.
@@ -7905,6 +7949,17 @@ try{
 }catch(e){}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
 if(volumeMigrated)save();
+/* Music mute (Roman, Dec 17, 2026): the nav button silences ONLY the
+   music stream. Every player.setVolume below goes through effVol, so
+   a muted board sends 0 to the YouTube player no matter which path
+   sets the level (new song, duck, unduck, slider), while the slider
+   position itself is untouched and comes straight back on unmute.
+   The sale sounds run on their own WebAudio chain and never pass
+   through here, so the cha-ching keeps ringing over muted music. */
+function effVol(v){return state.musicMuted?0:v;}
+function applyMusicLevel(){
+  if(playerReady&&player)try{player.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));}catch(e){}
+}
 
 /* ---------- sale sound, Roman's cha-ching file, synth fallback ---------- */
 var ctx=null,master=null,muted=false,soundsPlayed=0;
@@ -8317,7 +8372,7 @@ function applySpec(spec){
   }
   else return;
   currentSpec=spec;playerErrored=false;hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
-  player.setVolume(ducked?Math.min(12,state.volume):state.volume);
+  player.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));
   tryPlay();
   armWatchdog();
 }
@@ -8328,7 +8383,7 @@ function createPlayer(){
   if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
   var opts={width:640,height:360,playerVars:vars,
     events:{onReady:function(e){
-        playerReady=true;ensureIframeAllow();e.target.setVolume(ducked?Math.min(12,state.volume):state.volume);
+        playerReady=true;ensureIframeAllow();e.target.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));
         var a=pendingSpec;pendingSpec=null;
         if(a&&specKey(a)!==specKey(initialSpec))applySpec(a);
         else{currentSpec=initialSpec;tryPlay();armWatchdog();}
@@ -8474,7 +8529,7 @@ function onYTState(e){
   ytState=e.data;
   if(e.data===1){ /* playing */
     hasPlayedCurrent=true;blocked=false;userPaused=false;intendedPlaying=true;
-    if(!ducked)try{player.setVolume(state.volume);}catch(x){} /* never inherit a duck or YouTube remembered level */
+    if(!ducked)try{player.setVolume(effVol(state.volume));}catch(x){} /* never inherit a duck or YouTube remembered level */
     clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();
     var d={};try{d=player.getVideoData()||{};}catch(x){}
     if(mode==="playlist"){
@@ -8609,12 +8664,12 @@ function addLink(raw){
 function duckMusic(ms){
   if(ytState!==1&&!intendedPlaying)return;
   ducked=true;
-  if(playerReady&&player)try{player.setVolume(Math.min(12,state.volume));}catch(e){}
+  if(playerReady&&player)try{player.setVolume(effVol(Math.min(12,state.volume)));}catch(e){}
   clearTimeout(duckTimer);
   /* the cha-ching runs about 1.6 seconds, so the music dips for the
      register and always comes back, even if the song changed mid duck */
   duckTimer=setTimeout(function(){ducked=false;duckTimer=null;
-    if(playerReady&&player)try{player.setVolume(state.volume);}catch(e){}},ms||2400);
+    if(playerReady&&player)try{player.setVolume(effVol(state.volume));}catch(e){}},ms||2400);
 }
 $("vtrMusicBtn").addEventListener("click",function(){
   if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();return;}
@@ -8684,9 +8739,25 @@ panel.addEventListener("keydown",function(e){e.stopPropagation();});
 var vol=$("vtrMusicVol");vol.value=state.volume;
 function paintVolPct(){var el=$("vtrMusicVolPct");if(el)el.textContent=state.volume+"%";}
 paintVolPct();
+/* Music on/off button in the board nav (Roman, Dec 17, 2026). Label
+   is exactly "Music on" or "Music off". It flips state.musicMuted in
+   the same local store as the volume, applies the level to the
+   player right away, and touches nothing else: the sale sound chain
+   (vtrSoundBtn, playSaleSound, the cha-ching) is separate and keeps
+   playing over muted music. Fresh visitors start unmuted. */
+var musicMuteBtn=$("musicMuteBtn");
+function paintMusicMute(){
+  if(!musicMuteBtn)return;
+  musicMuteBtn.textContent=state.musicMuted?"Music off":"Music on";
+  musicMuteBtn.setAttribute("aria-pressed",state.musicMuted?"true":"false");
+}
+paintMusicMute();
+if(musicMuteBtn)musicMuteBtn.addEventListener("click",function(){
+  state.musicMuted=!state.musicMuted;save();paintMusicMute();applyMusicLevel();
+});
 vol.addEventListener("input",function(){
   state.volume=Number(vol.value);state.volumeFullV2=true;state.volumeFullV3=true;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
-  if(playerReady)try{player.setVolume(state.volume);}catch(e){}
+  if(playerReady)try{player.setVolume(effVol(state.volume));}catch(e){}
 });
 paintMusic();paintSound(); /* YouTube loads only when music is opened or played */
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
@@ -8804,7 +8875,7 @@ window.VTR_AUDIO={
     chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,
       duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,
     queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),
-    playlists:playlists,current:currentSong,volume:state.volume,ducked:ducked,musicDown:musicDown,
+    playlists:playlists,current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,ducked:ducked,musicDown:musicDown,
     lastSongId:lastSongId,playlistResume:playlistResume,activeTab:activeTab,
     intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,apiReady:apiReady};}
 };

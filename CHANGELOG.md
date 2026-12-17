@@ -15,6 +15,36 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Tap a name and the card tells the whole story now. Danny's quote
+  pulls on his tap card too (it only fired on his live sale
+  celebrations before), and everyone else's tap card shows their
+  latest celebration note, with the date of the deal post it came
+  from. The board service now sends each agent's latest note from
+  the full WhatsApp sales history (board.json agentNotes), because
+  the recent list only carries the last 15 sales and most notes sit
+  outside it. Same note filter as always, nothing unmasked. A fixed
+  quote still wins over a note, and a card with neither shows no
+  plaque. Live sale celebrations unchanged. Numbers unchanged.
+- Santa's Table says what it is: the heading now reads
+  "Santa’s Table (The Top 10)" in every theme and view.
+- The month producers scroll starts at #1. It used to start at #4
+  because the top 3 sit on the podium; the scroll now runs #1
+  through #20, podium unchanged, and the rotation still waits until
+  the whole scroll has been shown before it moves on. The week
+  scroll still starts at #4.
+- Kids Table faces are back. A TV layout rule hid the face photo on
+  Kids Table rows whenever more than 8 kids were on the board (the
+  dense two column mode). The face now shrinks to rank chip size
+  instead of disappearing, same photo rule as everywhere else:
+  photo, one retry, then the VTR logo, never initials.
+- The Lite button is gone. Lite is the automatic weak-device
+  detection only now; nothing in the UI toggles it, and an old saved
+  Lite choice no longer overrides the detection. Every Lite
+  fallback (glass, blur, motion) follows the detection.
+- New Music on / Music off button in the board nav. It silences
+  only the office music stream; sale sounds and the cha-ching keep
+  playing over muted music. The choice is saved with the music
+  volume, and a fresh visitor starts on Music on.
 - The Secret Santa page now shows who is in. A "Who's in" wall sits
   right under the header with a live count ("5 elves are in") and one
   ornament per person: their board face photo when they have one,
