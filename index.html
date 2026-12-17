@@ -3376,6 +3376,18 @@ html:is([data-theme=minimal],[data-theme=blacktie]) .cdivider i{width:calc(var(-
 .cnote-side p{font-size:calc(var(--cu)*38)}
 .cnote-side.note-long p{font-size:calc(var(--cu)*32)}
 .cnote-side.note-xlong p{font-size:calc(var(--cu)*27.5)}
+/* fixed quote for Roman and Jackson Groves deals (Roman, Dec 17, 2026).
+   The filtered deal note, when one exists, stays visible under it. */
+.cnote .cnote-extra{margin-top:calc(var(--cu)*20);padding-top:calc(var(--cu)*16);
+ border-top:1.5px solid var(--cn-line)}
+.cnote .cnote-extra .cnote-lab{font-size:calc(var(--cu)*13)}
+.cnote-side .cnote-extra p{font-size:calc(var(--cu)*24);margin-top:calc(var(--cu)*8)}
+.cnote-side.note-long .cnote-extra p{font-size:calc(var(--cu)*21.5)}
+.cnote-side.note-xlong .cnote-extra p{font-size:calc(var(--cu)*19.5)}
+.cnote-block .cnote-extra{margin-top:calc(var(--cu)*13);padding-top:calc(var(--cu)*11)}
+.cnote-block .cnote-extra p{font-size:calc(var(--cu)*19);margin-top:calc(var(--cu)*6)}
+.cnote-block.note-long .cnote-extra p{font-size:calc(var(--cu)*17.5)}
+.cnote-block.note-xlong .cnote-extra p{font-size:calc(var(--cu)*16)}
 /* split cells: same idea, adapted */
 .cblock{grid-template-rows:minmax(0,1.08fr) minmax(0,1fr)}
 .cb-photo{clip-path:polygon(0 0,100% 0,100% 93%,0 100%)}
@@ -3430,6 +3442,11 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
  .cnote-side p{font-size:21px;margin-top:8px}
  .cnote-side.note-long p{font-size:19px}.cnote-side.note-xlong p{font-size:17.5px}
  .cnote-side .cnote-who{font-size:13px;margin-top:10px}
+ .cnote .cnote-extra{margin-top:13px;padding-top:11px}
+ .cnote .cnote-extra .cnote-lab{font-size:10.5px}
+ .cnote-side .cnote-extra p,.cnote-block .cnote-extra p{font-size:16px;margin-top:6px}
+ .cnote-side.note-long .cnote-extra p,.cnote-side.note-xlong .cnote-extra p,
+ .cnote-block.note-long .cnote-extra p,.cnote-block.note-xlong .cnote-extra p{font-size:14.5px}
  #celebrate .cphoto .fnb-stamp{left:12px;top:16px}
  .cblock{grid-template-rows:auto auto}
  .cbatch-n4 .cblock{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
@@ -6447,6 +6464,16 @@ function celebrationLights(){
   }
   return '<div class="clights" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none">'+wire+'</svg>'+bulbs+'</div>';
 }
+/* Roman, Dec 17, 2026: his deals and Jackson Groves deals always carry
+   this fixed quote. Exact roster names and aliases only (Roman, Roman
+   Manuel, Jackson, Jackson Groves), so a name that merely contains
+   Roman never matches. Sale celebrations only, never totals or teams.
+   The deal note privacy filter below is untouched. */
+function fixedCelebrationQuote(name){
+  var n=String(name||"").toLowerCase().replace(/[^a-z]+/g," ").replace(/\s+/g," ").trim();
+  return (n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves")
+    ?"Dub it innnnnn":"";
+}
 function saleCard(x,latest){
   var monthly=cNum(x.monthlyPremium),coverage=cNum(x.coverage);
   var details=[];
@@ -6460,7 +6487,8 @@ function saleCard(x,latest){
     context:[latest?"Latest deal":"",x.team||"",when?when+" ET":""].filter(Boolean).join(" · "),
     when:when||"",
     dealsToday:(TODAY.filter(function(e){return e.name===x.name;})[0]||{}).deals||0,
-    details:details,note:safeCelebrationNote(x.note),fnb:x.fnb===true,key:saleKey(x)};
+    details:details,note:safeCelebrationNote(x.note),quote:fixedCelebrationQuote(x.name),
+    fnb:x.fnb===true,key:saleKey(x)};
 }
 function totalsCard(name,alp,deals,team,period,fnb){
   var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total"};
@@ -6503,13 +6531,17 @@ function safeCelebrationNote(v){
   return s;
 }
 function noteHTML(card,side){
-  var note=card.note||"";
-  if(!note)return "";
+  var note=card.note||"",quote=card.quote||"";
+  if(!note&&!quote)return "";
   var len=note.length>120?" note-xlong":note.length>70?" note-long":"";
-  return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+len+'" aria-label="Deal note">'+
-    '<div class="cnote-lab"><span class="cnote-icon" aria-hidden="true">💬</span>Deal note</div>'+
-    '<p>“'+esc(note)+'”</p>'+
-    (side?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post</div>':"")+
+  var lab=function(t){return '<div class="cnote-lab"><span class="cnote-icon" aria-hidden="true">💬</span>'+t+'</div>';};
+  var body=quote
+    ?lab("Quote")+'<p class="cfixed-quote">“'+esc(quote)+'”</p>'+
+      (note?'<div class="cnote-extra">'+lab("Deal note")+'<p>“'+esc(note)+'”</p></div>':"")
+    :lab("Deal note")+'<p>“'+esc(note)+'”</p>';
+  return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+len+
+    '" aria-label="'+(quote?"Quote":"Deal note")+'">'+body+
+    (side&&note?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post</div>':"")+
     '</aside>';
 }
 function fnbStampHTML(card){
@@ -6736,7 +6768,7 @@ function startCelebrationMotion(root){
 }
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
-  return '<div class="csingle'+(card.note?" has-note":"")+(card.fnb?" is-fnb":"")+'">'+
+  return '<div class="csingle'+((card.note||card.quote)?" has-note":"")+(card.fnb?" is-fnb":"")+'">'+
    '<div class="ccard">'+
    '<div class="cinfo"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="ccopy">'+celebrationLights()+

@@ -14,6 +14,11 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 17, 2026
+- Dub it innnnnn quote on Roman and Jackson deals. Roman and Jackson
+  Groves sale celebrations always show that quote bubble. A filtered deal
+  note still shows under it. Everyone else unchanged. Numbers unchanged.
+
 ## Dec 16, 2026 evening
 - Stat strip with clock, top closers, Secret Santa QR, detail on every theme, diagonal celebrations, gold milestones, raffle prizes that hop. No goals anywhere. Celebration moving background is animated canvas, not video. Numbers unchanged.
 - Roman's cha-ching sale sound, Halloween theme, New Year's ball drop fireworks. His uploaded cash register rings for every sale, twice for FNB, old synth only if the file fails. Halloween is a haunted animated scene with moon, bats, fog and pumpkins. New Year's is champagne and silver with fireworks, light beams and a real ball drop tower with a true local countdown. Numbers unchanged.
