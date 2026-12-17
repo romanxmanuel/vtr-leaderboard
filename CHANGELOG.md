@@ -15,6 +15,16 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Exodus is now Justice Protection Group, with Jake Garrow leading it.
+  Roman's order: Exodus moved under Jake Garrow (JPG), so the team is
+  renamed Justice Protection Group everywhere on the board, the team
+  logo is his new silver shield with the wolf and cross, and Jake moved
+  out of Breakwater onto Justice Protection Group. All Exodus members
+  kept their team, deals and AP. Only team assignment changed: month
+  Breakwater $318,728.40 to $308,445.96, Justice Protection Group
+  $76,193.07 to $86,475.51 (Jake's $10,282.44 moved), office month total
+  unchanged at $772,772.83. Roster change lives in the board service
+  roster on the mini; the crest is assets/justice-protection-group.svg.
 - Photos show on phones again, nothing clipped on mobile. Agent photos
   used to load only from the Mac mini, which took 0.7 to 2.3 seconds
   per photo and made phones drop most of them and show initials
