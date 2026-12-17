@@ -7244,10 +7244,33 @@ function num(v){return Number.isFinite(+v)?+v:0;}
    whose photos ARE on the board: board.json photo URLs point at the Mac
    mini through Tailscale, and that route takes 0.7 to 2.3 seconds per
    tiny photo, so phones drop many of them and the old onerror handlers
-   swapped in initials or the logo for good. Photos now load from this
-   site's own assets/photos/ copy (GitHub Pages CDN, same origin), with
-   one retry against the mini URL, and only then the VTR logo. No
-   initials fallback anywhere: no photo means the VTR logo, everywhere. */
+   swapped in initials or the logo for good. Photos now also live in
+   this repo as assets/photos/<file>.b64 text (the repo push route is
+   text only, same trick as the cha-ching sound). The page decodes each
+   one to a local blob URL and swaps it in, so after the first seconds
+   every photo is same-origin and fast, on phones too. Until a blob
+   lands the mini URL still shows, and photoErr retries once before the
+   VTR logo. No initials fallback anywhere: no photo means the VTR
+   logo, everywhere. */
+var PHOTO_BLOB={},PHOTO_PENDING={},photoRenderTimer=null;
+function queuePhotoUpgrade(file){
+  if(!file||PHOTO_BLOB[file]||PHOTO_PENDING[file])return;
+  PHOTO_PENDING[file]=1;
+  fetch("assets/photos/"+file+".b64").then(function(r){
+    if(!r.ok)throw new Error("no local photo");
+    return r.text();
+  }).then(function(t){
+    var bin=atob(t.replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var type=/\.png$/i.test(file)?"image/png":(/\.jpe?g$/i.test(file)?"image/jpeg":"image/webp");
+    PHOTO_BLOB[file]=URL.createObjectURL(new Blob([bytes],{type:type}));
+    Object.keys(PHOTO_URLS).forEach(function(n){
+      var a=PHOTO_ALT[n]||"",m=/\/photos\/([^\/?#]+)$/.exec(a);
+      if(m&&m[1]===file)PHOTO_URLS[n]=PHOTO_BLOB[file];});
+    clearTimeout(photoRenderTimer);
+    photoRenderTimer=setTimeout(function(){try{if(typeof render==="function")render(false);}catch(e){}},250);
+  }).catch(function(){PHOTO_PENDING[file]=2;});
+}
 function photoErr(img){
   if(!img||img.__peDone)return;
   var alt=img.getAttribute("data-alt");
@@ -7280,8 +7303,9 @@ function applyBoard(d,failed){
   PHOTO_URLS={};PHOTO_ALT={};
   (d.monthRanked||[]).concat(d.weekRanked||[],d.yesterdayRanked||[],ranked,d.recentSales||[],d.latestSale?[d.latestSale]:[]).forEach(function(p){
     var u=p&&safePhoto(p.photo);if(u&&p.name){PHOTO_ALT[p.name]=u;
-      var m=/\/photos\/([^\/?#]+)$/.exec(u);
-      PHOTO_URLS[p.name]=m?("assets/photos/"+m[1]):u;}});
+      var m=/\/photos\/([^\/?#]+)$/.exec(u),f=m?m[1]:null;
+      PHOTO_URLS[p.name]=(f&&PHOTO_BLOB[f])?PHOTO_BLOB[f]:u;
+      if(f)queuePhotoUpgrade(f);}});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
     e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
   TEAMS=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
