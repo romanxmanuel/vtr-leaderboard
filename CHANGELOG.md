@@ -15,6 +15,12 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Justice Protection Group has its new crest. Jake added the VTR
+  banner to the ribbon, so the board now shows the updated wolf
+  shield with VTR on it, same spot and same size as before. The old
+  crest (JPG on the ribbon) is backed up in
+  backups-20261217-jpg-vtr-logo if it is ever needed again. Numbers
+  unchanged, nothing else moved.
 - Tap a name and the card tells the whole story now. Danny's quote
   pulls on his tap card too (it only fired on his live sale
   celebrations before), and everyone else's tap card shows their
