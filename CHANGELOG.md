@@ -15,6 +15,15 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Office Music search now finds songs that only live on YouTube.
+  Search only looked in the iTunes catalog, so Iguzin's
+  "Oh Galega da Porra" (the one Estevan asked for) could never show
+  up or be added, it is a YouTube only release. Search now also
+  looks on YouTube and puts exact matches on top, the catalog list
+  still follows in its usual order, and pasting a YouTube link into
+  the search box pulls up that exact video with an Add button, so
+  any song can be added even when search misses it. The Galega song
+  is in the office queue now.
 - Your hands win over the board timers. The month #4-20 roll used to
   be a moving picture nobody could scroll. Now it is a real scroll
   list: mouse wheel, touch, the scrollbar and dragging with the mouse

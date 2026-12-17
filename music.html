@@ -225,6 +225,7 @@ function addSong(song, btn) {
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({trackId: song.trackId, title: song.title,
                           artist: song.artist, album: song.album,
+                          youtubeId: song.youtubeId || null,
                           device: deviceId()})
   })
     .then(function (r) { return r.json().then(function (d) { return {code: r.status, d: d}; }); })
