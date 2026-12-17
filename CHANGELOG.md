@@ -15,6 +15,9 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Danny quotes on his deals. Danny Kojevnikov sale celebrations always
+  show I CAN, I WILL, I MUST and HAIR SLICKBACKED TO THE MAX. A filtered
+  deal note still shows under them. Everyone else unchanged.
 - Dub it innnnnn quote on Roman and Jackson deals. Roman and Jackson
   Groves sale celebrations always show that quote bubble. A filtered deal
   note still shows under it. Everyone else unchanged. Numbers unchanged.

@@ -3388,6 +3388,12 @@ html:is([data-theme=minimal],[data-theme=blacktie]) .cdivider i{width:calc(var(-
 .cnote-block .cnote-extra p{font-size:calc(var(--cu)*19);margin-top:calc(var(--cu)*6)}
 .cnote-block.note-long .cnote-extra p{font-size:calc(var(--cu)*17.5)}
 .cnote-block.note-xlong .cnote-extra p{font-size:calc(var(--cu)*16)}
+/* Danny deals carry two fixed quotes (Roman, Dec 17, 2026). */
+.cnote .cfixed-quote+.cfixed-quote{margin-top:calc(var(--cu)*10)}
+.cnote-side.cnote-multi .cfixed-quote{font-size:calc(var(--cu)*31)}
+.cnote-block.cnote-multi .cfixed-quote{font-size:calc(var(--cu)*22)}
+.cbatch-n3 .cnote-block.cnote-multi .cfixed-quote{font-size:calc(var(--cu)*20)}
+.cbatch-n4 .cnote-block.cnote-multi .cfixed-quote{font-size:calc(var(--cu)*18.5)}
 /* split cells: same idea, adapted */
 .cblock{grid-template-rows:minmax(0,1.08fr) minmax(0,1fr)}
 .cb-photo{clip-path:polygon(0 0,100% 0,100% 93%,0 100%)}
@@ -6465,14 +6471,18 @@ function celebrationLights(){
   return '<div class="clights" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none">'+wire+'</svg>'+bulbs+'</div>';
 }
 /* Roman, Dec 17, 2026: his deals and Jackson Groves deals always carry
-   this fixed quote. Exact roster names and aliases only (Roman, Roman
-   Manuel, Jackson, Jackson Groves), so a name that merely contains
-   Roman never matches. Sale celebrations only, never totals or teams.
-   The deal note privacy filter below is untouched. */
-function fixedCelebrationQuote(name){
+   one fixed quote, Danny Kojevnikov deals always carry both of his.
+   Exact roster names and aliases only (Roman, Roman Manuel, Jackson,
+   Jackson Groves, Danny Kojevnikov, Danny K), so a name that merely
+   contains Roman or Danny never matches. Sale celebrations only, never
+   totals or teams. The deal note privacy filter below is untouched. */
+function fixedCelebrationQuotes(name){
   var n=String(name||"").toLowerCase().replace(/[^a-z]+/g," ").replace(/\s+/g," ").trim();
-  return (n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves")
-    ?"Dub it innnnnn":"";
+  if(n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves")
+    return ["Dub it innnnnn"];
+  if(n==="danny kojevnikov"||n==="danny k")
+    return ["I CAN, I WILL, I MUST","HAIR SLICKBACKED TO THE MAX"];
+  return [];
 }
 function saleCard(x,latest){
   var monthly=cNum(x.monthlyPremium),coverage=cNum(x.coverage);
@@ -6487,7 +6497,7 @@ function saleCard(x,latest){
     context:[latest?"Latest deal":"",x.team||"",when?when+" ET":""].filter(Boolean).join(" · "),
     when:when||"",
     dealsToday:(TODAY.filter(function(e){return e.name===x.name;})[0]||{}).deals||0,
-    details:details,note:safeCelebrationNote(x.note),quote:fixedCelebrationQuote(x.name),
+    details:details,note:safeCelebrationNote(x.note),quotes:fixedCelebrationQuotes(x.name),
     fnb:x.fnb===true,key:saleKey(x)};
 }
 function totalsCard(name,alp,deals,team,period,fnb){
@@ -6531,16 +6541,18 @@ function safeCelebrationNote(v){
   return s;
 }
 function noteHTML(card,side){
-  var note=card.note||"",quote=card.quote||"";
-  if(!note&&!quote)return "";
-  var len=note.length>120?" note-xlong":note.length>70?" note-long":"";
+  var note=card.note||"",quotes=card.quotes||[];
+  if(!note&&!quotes.length)return "";
+  var len=(note.length>120?" note-xlong":note.length>70?" note-long":"")+
+    (quotes.length>1?" cnote-multi":"");
   var lab=function(t){return '<div class="cnote-lab"><span class="cnote-icon" aria-hidden="true">💬</span>'+t+'</div>';};
-  var body=quote
-    ?lab("Quote")+'<p class="cfixed-quote">“'+esc(quote)+'”</p>'+
+  var body=quotes.length
+    ?lab(quotes.length>1?"Quotes":"Quote")+
+      quotes.map(function(q){return '<p class="cfixed-quote">“'+esc(q)+'”</p>';}).join("")+
       (note?'<div class="cnote-extra">'+lab("Deal note")+'<p>“'+esc(note)+'”</p></div>':"")
     :lab("Deal note")+'<p>“'+esc(note)+'”</p>';
   return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+len+
-    '" aria-label="'+(quote?"Quote":"Deal note")+'">'+body+
+    '" aria-label="'+(quotes.length?"Quotes":"Deal note")+'">'+body+
     (side&&note?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post</div>':"")+
     '</aside>';
 }
@@ -6768,7 +6780,7 @@ function startCelebrationMotion(root){
 }
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
-  return '<div class="csingle'+((card.note||card.quote)?" has-note":"")+(card.fnb?" is-fnb":"")+'">'+
+  return '<div class="csingle'+((card.note||(card.quotes||[]).length)?" has-note":"")+(card.fnb?" is-fnb":"")+'">'+
    '<div class="ccard">'+
    '<div class="cinfo"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="ccopy">'+celebrationLights()+
