@@ -2670,6 +2670,104 @@ html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand img{width:
 html[data-layout=stage][data-screen=yesterday] .j-logo img{width:calc(var(--ju)*108);height:calc(var(--ju)*108)}
 html[data-layout=phone] .ap-brand img{width:84px;height:84px}
 html[data-layout=phone] .j-logo img{width:78px;height:78px}
+
+/* ===== FNB stamp + badges (Roman, Dec 16, 2026) =====
+   First New Business gets a big red rubber stamp slammed onto the
+   celebration photo, a gold glow and extra confetti, and a small clean
+   badge on ranked cards and rows. The flag comes only from board.json
+   fnb booleans. No flag, no visual change. Cream and red ink reads on
+   every theme, light or dark, with no client or policy data. */
+.fnb-glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(760px 430px at 50% 42%,rgba(255,199,64,.34),transparent 68%),radial-gradient(520px 340px at 14% 88%,rgba(193,18,31,.24),transparent 70%),radial-gradient(520px 340px at 88% 10%,rgba(255,199,64,.2),transparent 70%)}
+.csingle.is-fnb .ccard{border-color:rgba(255,199,64,.9);box-shadow:0 40px 110px rgba(0,0,0,.68),0 0 calc(var(--cu)*92) rgba(255,183,3,.52),0 0 calc(var(--cu)*26) rgba(193,18,31,.42),inset 0 1px 0 rgba(255,255,255,.18)}
+.cblock.is-fnb{border-color:rgba(255,199,64,.92);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 calc(var(--cu)*72) rgba(255,183,3,.5),0 0 calc(var(--cu)*20) rgba(193,18,31,.4),inset 0 1px 0 rgba(255,255,255,.16)}
+.fnb-stamp{--fnb-ink:#b80f22;position:absolute;left:calc(var(--cu)*16);bottom:calc(var(--cu)*26);z-index:6;width:calc(var(--cu)*332);max-width:calc(100% - calc(var(--cu)*20));box-sizing:border-box;padding:calc(var(--cu)*13) calc(var(--cu)*16) calc(var(--cu)*12);text-align:center;color:var(--fnb-ink);background:linear-gradient(160deg,rgba(255,250,232,.97),rgba(255,232,190,.94));border:calc(var(--cu)*6) solid var(--fnb-ink);border-radius:calc(var(--cu)*15);outline:calc(var(--cu)*2.5) solid var(--fnb-ink);outline-offset:calc(var(--cu)*-13);box-shadow:0 calc(var(--cu)*18) calc(var(--cu)*38) rgba(0,0,0,.52),0 0 calc(var(--cu)*42) rgba(255,183,3,.62);transform:rotate(-9deg);animation:fnbslam .55s .68s cubic-bezier(.16,1.25,.3,1) both;pointer-events:none}
+.fnb-big{display:block;font-family:"Arial Black","Segoe UI",system-ui,Helvetica,Arial,sans-serif;font-weight:900;font-size:calc(var(--cu)*84);line-height:.9;letter-spacing:.05em}
+.fnb-sub{display:block;margin-top:calc(var(--cu)*8);padding-top:calc(var(--cu)*8);border-top:calc(var(--cu)*3) solid var(--fnb-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:900;font-size:calc(var(--cu)*17);line-height:1.05;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+@keyframes fnbslam{0%{opacity:0;transform:rotate(-24deg) scale(2.7)}52%{opacity:1;transform:rotate(-7deg) scale(.9)}72%{opacity:1;transform:rotate(-10.5deg) scale(1.07)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+/* Black Tie stays quiet on the board. This one stamp still slams. */
+html[data-theme=blacktie]:not([data-lite="1"]) #celebrate .fnb-stamp{animation:fnbslam .55s .68s cubic-bezier(.16,1.25,.3,1) both!important}
+.cbatch .fnb-stamp{left:calc(var(--cu)*14);bottom:calc(var(--cu)*20)}
+.cbatch-n2 .fnb-stamp{width:calc(var(--cu)*306)}
+.cbatch-n2 .fnb-big{font-size:calc(var(--cu)*76)}
+.cbatch-n2 .fnb-sub{font-size:calc(var(--cu)*16)}
+.cbatch-n3 .fnb-stamp{width:calc(var(--cu)*278)}
+.cbatch-n3 .fnb-big{font-size:calc(var(--cu)*68)}
+.cbatch-n3 .fnb-sub{font-size:calc(var(--cu)*14.5)}
+.cbatch-n4 .fnb-stamp{width:calc(var(--cu)*242);padding:calc(var(--cu)*10) calc(var(--cu)*12) calc(var(--cu)*9)}
+.cbatch-n4 .fnb-big{font-size:calc(var(--cu)*58)}
+.cbatch-n4 .fnb-sub{font-size:calc(var(--cu)*12.5);letter-spacing:.1em}
+.fnb-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:calc(var(--u)*2.5) calc(var(--u)*7) calc(var(--u)*2);border:calc(var(--u)*1.8) solid #b80f22;border-radius:calc(var(--u)*5);background:linear-gradient(160deg,#fff8e6,#ffe3a8);color:#a80d20;font-family:"Arial Black","Segoe UI",system-ui,Helvetica,Arial,sans-serif;font-size:calc(var(--u)*12.5);font-weight:900;line-height:1.05;letter-spacing:.07em;transform:rotate(-4deg);box-shadow:0 2px 7px rgba(0,0,0,.28),0 0 calc(var(--u)*10) rgba(255,183,3,.35);white-space:nowrap;vertical-align:middle}
+.fnb-badge-photo{position:absolute;top:calc(var(--u)*9);right:calc(var(--u)*9);z-index:6;font-size:calc(var(--u)*15);padding:calc(var(--u)*3.5) calc(var(--u)*9) calc(var(--u)*3)}
+.j-table .fnb-badge{margin-left:calc(var(--ju)*8);font-size:calc(var(--ju)*11.5)}
+html[data-layout=phone] .bt .card .cardtext:has(>.fnb-badge){grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm fnb ap" "mt fnb ap"}
+html[data-layout=phone] .bt .card .fnb-badge{grid-area:fnb;align-self:center}
+@media(max-width:900px),(max-aspect-ratio:21/20){
+.fnb-stamp,.cbatch-n2 .fnb-stamp,.cbatch-n3 .fnb-stamp,.cbatch-n4 .fnb-stamp{left:10px;bottom:14px;width:188px;padding:9px 11px 8px;border-width:4.5px;border-radius:11px;outline-width:2px;outline-offset:-10px}
+.fnb-big,.cbatch-n2 .fnb-big,.cbatch-n3 .fnb-big,.cbatch-n4 .fnb-big{font-size:47px}
+.fnb-sub,.cbatch-n2 .fnb-sub,.cbatch-n3 .fnb-sub,.cbatch-n4 .fnb-sub{font-size:10.5px;margin-top:6px;padding-top:6px;border-top-width:2.5px;letter-spacing:.09em}
+}
+@media(prefers-reduced-motion:reduce){html #celebrate .fnb-stamp,html[data-theme=blacktie]:not([data-lite="1"]) #celebrate .fnb-stamp{animation:none!important;transform:rotate(-9deg)}}
+
+/* ===== Upload your pic QR (Roman, Dec 16, 2026) =====
+   A second QR beside music, in a bright white and blue camera card so
+   nobody mixes it up with the song queue. Same embedded QR encoder as
+   music, no CDN. QR pixels stay solid black on solid white. The music
+   card gives up a little width, both QRs stay TV size. */
+.photo-upload{position:relative;z-index:73;display:flex;align-items:center;gap:calc(var(--u)*11);min-width:0;overflow:hidden;text-decoration:none;color:#10233f;background:linear-gradient(150deg,#ffffff,#dff5ff 58%,#b7e6ff);border:calc(var(--u)*2.5) solid #149bd2;border-radius:calc(var(--u)*18);box-shadow:0 calc(var(--u)*10) calc(var(--u)*28) rgba(0,0,0,.42),0 0 calc(var(--u)*30) rgba(25,183,242,.45),inset 0 0 0 calc(var(--u)*1.5) rgba(255,255,255,.95)}
+.photo-upload-qr{position:relative;z-index:2;flex:none;display:grid;place-items:center;background:#ffffff;border-radius:calc(var(--u)*11);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*3) #10233f,0 calc(var(--u)*7) calc(var(--u)*18) rgba(16,35,63,.35)}
+.photo-upload-qr svg{display:block;width:100%;height:100%}
+.photo-upload-copy{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*4)}
+.photo-upload-kicker{color:#087cae;font-size:calc(var(--u)*10);font-weight:900;letter-spacing:.13em;white-space:nowrap}
+.photo-upload-title{display:block;color:#10233f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:calc(var(--u)*20);font-weight:900;line-height:1.02;letter-spacing:-.01em}
+.photo-upload-sub{color:#31516e;font-size:calc(var(--u)*12);font-weight:800;line-height:1.15}
+.photo-upload-pill{display:inline-block;border-radius:999px;padding:calc(var(--u)*3) calc(var(--u)*10);background:#10233f;color:#ffffff;font-size:calc(var(--u)*9.5);font-weight:900;letter-spacing:.09em;white-space:nowrap}
+html[data-layout=stage] header{grid-template-columns:minmax(0,1fr) auto auto;gap:calc(var(--u)*12)}
+html[data-layout=stage] .hrow{grid-template-columns:auto minmax(calc(var(--u)*330),1.04fr) minmax(0,1.16fr);gap:calc(var(--u)*14)}
+html[data-layout=stage] .stat{padding:0 calc(var(--u)*9)}
+html[data-layout=stage] .stat .v{font-size:calc(var(--u)*27.5)}
+html[data-layout=stage] .music{width:calc(var(--u)*306);padding:calc(var(--u)*8) calc(var(--u)*12);gap:calc(var(--u)*11)}
+html[data-layout=stage] .music-qr{width:calc(var(--u)*106);height:calc(var(--u)*106)}
+html[data-layout=stage] .music-title{font-size:calc(var(--u)*19.5)}
+html[data-layout=stage] .music-kicker{font-size:calc(var(--u)*10)}
+html[data-layout=stage] .music-sub{font-size:calc(var(--u)*12.5)}
+html[data-layout=stage] .music-pill{font-size:calc(var(--u)*9.5)}
+html[data-layout=stage] .music-headphones{font-size:calc(var(--u)*21);right:calc(var(--u)*7);top:calc(var(--u)*5)}
+html[data-layout=stage] .photo-upload{width:calc(var(--u)*252);padding:calc(var(--u)*8) calc(var(--u)*12)}
+html[data-layout=stage] .photo-upload-title{font-size:calc(var(--u)*18.5)}
+html[data-layout=stage] .photo-upload-sub{font-size:calc(var(--u)*11.5)}
+html[data-layout=stage] .photo-upload-kicker{font-size:calc(var(--u)*9.5)}
+html[data-layout=stage] .photo-upload-qr{width:calc(var(--u)*106);height:calc(var(--u)*106)}
+/* AP TV: both QR cards in the hero reserve, brand and totals tighten */
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-hero{grid-template-columns:minmax(0,1fr) calc(var(--u)*384) calc(var(--u)*526)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] #musicPanel{width:calc(var(--u)*286);height:calc(var(--u)*132)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] #photoUploadPanel{position:absolute;right:calc(var(--u)*298);top:0;width:calc(var(--u)*228);height:calc(var(--u)*132);z-index:40}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .photo-upload-qr{width:calc(var(--u)*100);height:calc(var(--u)*100)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .photo-upload-title{font-size:calc(var(--u)*17.5)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .photo-upload-kicker{font-size:calc(var(--u)*8.5);letter-spacing:.07em}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-totals{gap:calc(var(--u)*9);padding:calc(var(--u)*13) calc(var(--u)*16)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-totals>*+*{padding-left:calc(var(--u)*9)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-lead-v{font-size:calc(var(--u)*57)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-grid22{gap:calc(var(--u)*7) calc(var(--u)*15)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-chart{gap:calc(var(--u)*7)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-bar i{width:calc(var(--u)*31)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-pace{min-width:calc(var(--u)*158)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand{gap:calc(var(--u)*10)}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand .ap-group{letter-spacing:.14em}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-clock{letter-spacing:.1em}
+/* Yesterday poster: photo card sits left of the music card */
+html[data-layout=stage][data-screen=yesterday] #photoUploadPanel{position:absolute;right:calc(var(--u)*336);top:calc(var(--u)*20);width:calc(var(--u)*224);height:calc(var(--u)*112);padding:calc(var(--u)*8) calc(var(--u)*11);gap:calc(var(--u)*10);z-index:40}
+html[data-layout=stage][data-screen=yesterday] .photo-upload-qr{width:calc(var(--u)*92);height:calc(var(--u)*92)}
+html[data-layout=stage][data-screen=yesterday] .photo-upload-title{font-size:calc(var(--u)*17.5)}
+html[data-layout=stage][data-screen=yesterday] .photo-upload-sub{display:none}
+html[data-layout=stage][data-screen=yesterday] .j-head{padding-right:calc(var(--u)*566)}
+html[data-layout=portrait] .photo-upload{margin-top:calc(var(--u)*13);padding:calc(var(--u)*12) calc(var(--u)*16)}
+html[data-layout=portrait] .photo-upload-qr{width:calc(var(--u)*108);height:calc(var(--u)*108)}
+html[data-layout=phone] .photo-upload{margin-top:12px;padding:12px;gap:13px;border-radius:16px;min-height:96px}
+html[data-layout=phone] .photo-upload-qr{width:76px;height:76px;border-radius:10px}
+html[data-layout=phone] .photo-upload-kicker{font-size:9.5px}
+html[data-layout=phone] .photo-upload-title{font-size:19px;line-height:1.08}
+html[data-layout=phone] .photo-upload-sub{font-size:12.5px}
+html[data-layout=phone] .photo-upload-pill{font-size:9px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -2717,6 +2815,15 @@ html[data-layout=phone] .j-logo img{width:78px;height:78px}
       <span class="music-headphones" aria-hidden="true">🎧</span>
       <span class="music-float n1" aria-hidden="true">♪</span>
       <span class="music-float n2" aria-hidden="true">♫</span>
+    </a>
+    <a class="photo-upload" id="photoUploadPanel" href="https://romanxmanuel.github.io/vtr-leaderboard/photo.html" target="_blank" rel="noopener noreferrer" aria-label="Upload your pic for the board">
+      <span class="photo-upload-qr" id="photoUploadQR"></span>
+      <span class="photo-upload-copy">
+        <span class="photo-upload-kicker">📸 BOARD PHOTO</span>
+        <span class="photo-upload-title">UPLOAD YOUR PIC</span>
+        <span class="photo-upload-sub">New face? Add it.</span>
+        <span class="photo-upload-pill">TAP OR SCAN</span>
+      </span>
     </a>
     <span class="icicles" id="headerIcicles" aria-hidden="true"></span>
   </header>
@@ -4142,6 +4249,8 @@ function money(n){return "$"+Math.round(n).toLocaleString("en-US");}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function pol(n){return n+(n===1?" policy":" policies");}
 function dl(n){return n+(n===1?" deal":" deals");}
+/* FNB means First New Business, board.json boolean only. */
+function fnbBadgeHTML(e,cls){return e&&e.fnb===true?'<span class="fnb-badge'+(cls?" "+cls:"")+'" title="First New Business">FNB</span>':"";}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
 var uidN=0;
 function artUse(tpl){return tpl.split("%%U%%").join("u"+(++uidN));}
@@ -4236,12 +4345,12 @@ function musicURL(){
   }catch(e){}
   return validMusicURL(q)||validMusicURL(MUSIC_URL);
 }
-function qrSVG(text){
+function qrSVG(text,label){
   var qr=window.makeQRCodeMatrix(text),n=qr.count,quiet=4,size=n+quiet*2,d="";
   for(var r=0;r<n;r++)for(var c=0;c<n;c++){
     if(qr.isDark(r,c))d+="M"+(c+quiet)+" "+(r+quiet)+"h1v1h-1z";
   }
-  return '<svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="QR code to pick the next song" shape-rendering="crispEdges"><rect width="'+size+'" height="'+size+'" fill="#ffffff"/><path d="'+d+'" fill="#111111"/></svg>';
+  return '<svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+esc(label||"QR code to pick the next song")+'" shape-rendering="crispEdges"><rect width="'+size+'" height="'+size+'" fill="#ffffff"/><path d="'+d+'" fill="#111111"/></svg>';
 }
 function renderMusic(){
   var panel=document.getElementById("musicPanel"),slot=document.getElementById("musicQR"),pill=document.getElementById("musicPill");
@@ -4266,6 +4375,16 @@ function renderMusic(){
   }
 }
 renderMusic();
+/* Upload your pic. Same embedded encoder, exact public photo page.
+   The anchor already carries the href, so a tap works even if the
+   encoder ever failed. */
+var PHOTO_UPLOAD_URL="https://romanxmanuel.github.io/vtr-leaderboard/photo.html";
+window.__vtrPhotoUploadURL=PHOTO_UPLOAD_URL;
+(function(){
+  var slot=document.getElementById("photoUploadQR");
+  if(slot&&window.makeQRCodeMatrix)
+    slot.innerHTML=qrSVG(PHOTO_UPLOAD_URL,"QR code to upload your board picture");
+})();
 
 /* Santa hat for every agent photo, big, perched on top of the ring so
    the brim lands just below the top edge and never covers the face. */
@@ -4474,7 +4593,7 @@ function podiumHTML(){
 function producerCardHTML(e,rank,i){
   return '<button type="button" class="card" data-splat style="--tc:'+(TEAMCOLOR[e.team]||"#f4cd6d")+';--pd:'+(i*55)+'ms;--bd:'+((i%7)*.53)+'s;--sd:'+((i%9)*.83)+'s" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+rank+', '+money(e.alp)+'">'+
   '<span class="rk">'+rank+'</span>'+(e.team?'<span class="cr">'+crest(e.team,44)+'</span>':"")+face(e.name)+
-  '<span class="cardtext"><span class="nm">'+esc(e.name)+'</span><span class="ap">'+money(e.alp)+'</span>'+
+  '<span class="cardtext"><span class="nm">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+'<span class="ap">'+money(e.alp)+'</span>'+
   '<span class="mt">'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</span></span></button>';
 }
 function bigTableHTML(){
@@ -4529,7 +4648,7 @@ function monthRailHTML(withId){
   var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
   var podium=MONTHRANKED.slice(0,3).map(function(e,i){
     return apBtn(e,"this month","ap-pcard r"+(i+1),
-      '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+'</span>'+
+      '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
       '<span class="ap-cap"><span class="ap-name">'+esc(e.name)+'</span>'+
       '<span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
       '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
@@ -4539,7 +4658,7 @@ function monthRailHTML(withId){
   function rollHTML(dup){
     return rows.map(function(e,i){
       var h=apBtn(e,"this month","ap-rrow"+(dup?" ap-dup":""),
-       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+
+       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
        '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
@@ -4576,7 +4695,7 @@ function top5HTML(){
       ?'<img src="'+esc(PHOTO_URLS[e.name])+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">'
       :'<span class="top5-init">'+esc(initialsOf(e.name))+'</span>';
     return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
-    '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span></span>'+
+    '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
     '<span class="top5-cap"><span class="top5-name">'+esc(e.name)+'</span>'+
     '<span class="top5-ap">'+money(e.alp)+'</span>'+
     '<span class="top5-meta">'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</span></span></button>';
@@ -4624,7 +4743,7 @@ function closersPanel(title,entries,total,deals,period,note){
   return '<section class="panel snowcap marble" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><ol class="closers">'+
   entries.map(function(e,i){
     return '<li><button type="button" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+period+'" aria-label="Replay the celebration for '+esc(e.name)+'">'+
-    '<span class="rk">'+(i+1)+'</span>'+face(e.name)+'<span class="nm">'+esc(e.name)+'</span><span class="ap">'+money(e.alp)+'</span><span class="d">'+e.deals+'</span></button></li>';
+    '<span class="rk">'+(i+1)+'</span>'+face(e.name)+'<span class="nm">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+'<span class="ap">'+money(e.alp)+'</span><span class="d">'+e.deals+'</span></button></li>';
   }).join("")+(entries.length?"":'<li class="feed-note">'+esc(note||"Totals only in the public feed.")+'</li>')+'</ol><div class="totalrow"><span class="l">Total '+period+'</span><span class="v">'+money(total)+' <small>· '+dl(deals)+'</small></span></div></section>';
 }
 var SEATS=["Room for you","Seat by the fire","Stocking saved for you","Hot cocoa waiting","Sleigh seat open","Your name here next","Reserved for a closer","One call from this chair","Santa left this seat open","Future headline spot"];
@@ -4632,7 +4751,7 @@ function rankedTable(title,entries,offset,dark){
   var rows="";
   for(var i=0;i<Math.max(10,entries.length);i++){var e=entries[i];
     rows+= e?'<li><button type="button" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+'">'+
-      '<span class="rk">'+(offset+i+1)+'</span>'+face(e.name)+'<span class="nm">'+esc(e.name)+'<small>'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</small></span>'+(e.team?crest(e.team,38):"")+'<span class="ap">'+money(e.alp)+'</span></button></li>'
+      '<span class="rk">'+(offset+i+1)+'</span>'+face(e.name)+'<span class="nm">'+esc(e.name)+'<small>'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</small></span>'+fnbBadgeHTML(e)+(e.team?crest(e.team,38):"")+'<span class="ap">'+money(e.alp)+'</span></button></li>'
       :'<li><span class="emptyseat"><span class="rk" style="font-family:Georgia,serif;width:28px">'+(offset+i+1)+'</span>'+window.__vtrThemeDef().seatIcon+" "+window.__vtrThemeDef().seats[(offset+i)%window.__vtrThemeDef().seats.length]+'</span></li>';
   }
   return '<section class="panel snowcap tablepanel '+(dark?"dark":"marble")+'" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><ol class="trows">'+rows+'</ol></section>';
@@ -4715,14 +4834,14 @@ function classicHTML(){
   var top5=TODAY.slice(0,5).map(function(e,i){
     return apBtn(e,"today","ap-tile r"+(i+1),
       '<span class="ap-rank">'+(i===0?"★ ":"")+(i+1)+'</span>'+
-      '<span class="ap-photo">'+apPhoto(e)+'</span>'+
+      '<span class="ap-photo">'+apPhoto(e)+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
       '<span class="ap-cap"><span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
       '<span class="ap-name">'+esc(e.name)+'</span>'+
       '<span class="ap-meta" style="display:block">'+e.deals+(e.deals===1?" policy":" policies")+'</span></span>');
   }).join("");
   var more=TODAY.slice(5).map(function(e,i){
     return apBtn(e,"today","ap-row",
-      '<span class="n">'+(i+6)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+
+      '<span class="n">'+(i+6)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
       '<span class="amt">'+shortMoney(e.alp)+'</span>');
   }).join("");
   var left='<section class="ap-panel" aria-label="Agent leaderboard today">'+
@@ -4732,7 +4851,7 @@ function classicHTML(){
   var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
   var podium=MONTHRANKED.slice(0,3).map(function(e,i){
     return apBtn(e,"this month","ap-pcard r"+(i+1),
-      '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+'</span>'+
+      '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
       '<span class="ap-cap"><span class="ap-name">'+esc(e.name)+'</span>'+
       '<span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
       '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
@@ -4743,7 +4862,7 @@ function classicHTML(){
   function rollHTML(dup){
     return rows.map(function(e,i){
       var h=apBtn(e,period==="week"?"this week":"this month","ap-rrow"+(dup?" ap-dup":""),
-       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+
+       '<span class="n">'+(i+4)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
        '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
@@ -4770,7 +4889,7 @@ function jeanneTable(list,start){
   return '<section class="j-table"><span class="j-tab">TOP '+start+' - '+(start+list.length-1)+'</span>'+
    '<table><thead><tr><th style="text-align:center">RANK</th><th>AGENT</th><th class="n">POLICIES</th><th class="amt">AP</th></tr></thead><tbody>'+
    list.map(function(e,i){
-     return '<tr><td class="rk">'+(start+i)+'</td><td class="who">'+esc(e.name)+'</td>'+
+     return '<tr><td class="rk">'+(start+i)+'</td><td class="who">'+esc(e.name)+fnbBadgeHTML(e)+'</td>'+
       '<td class="n">'+e.deals+'</td><td class="amt">'+money(e.alp)+'</td></tr>';
    }).join("")+'</tbody></table></section>';
 }
@@ -4801,15 +4920,15 @@ function jeanneHTML(){
   var top3='<div class="j-ribbon">TOP 3 AGENTS</div><div class="j-top3">'+order.map(function(i){
     var e=YDAYRANKED[i];
     return '<div class="j-agent r'+(i+1)+'">'+(i===0?'<span class="j-crown" aria-hidden="true">👑</span>':"")+
-     '<div class="j-ring"><span class="j-badge">'+(i+1)+'</span>'+
+     '<div class="j-ring"><span class="j-badge">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+
      (PHOTO_URLS[e.name]?'<img src="'+esc(PHOTO_URLS[e.name])+'" alt="'+esc(e.name)+'" onerror="this.outerHTML=\'<span class=&quot;j-init&quot;>'+esc(initialsOf(e.name))+'</span>\'">'
                         :'<span class="j-init">'+esc(initialsOf(e.name))+'</span>')+'</div>'+
      '<div class="j-name">'+esc(e.name)+'</div>'+
      '<div class="j-pol">'+e.deals+(e.deals===1?" POLICY":" POLICIES")+'</div>'+
      '<div class="j-ap j-chrome">'+money(e.alp)+'</div></div>';
   }).join("")+'</div>';
-  /* Jeanne's exact caption wording, our numbers. FNB omitted: no
-     explicit First New Business flag in our data. */
+  /* Jeanne's exact caption wording, our numbers. FNB shows as a
+     small badge from the board.json flag, no invented caption line. */
   var caption='<div class="j-caption">'+
    '<p class="j-hi">Hi Team, here’s our VTR WINTER PARK / VIRTUAL TEAM LEADERBOARD for '+esc(md)+'! 🎉🏆</p>'+
    '<p>🏆 BIG CONGRATULATIONS TO '+esc(mvp.name)+', OUR MVP! 🥳👏 Your hard work, dedication, and consistency truly paid off. Keep up the amazing work! 💪🔥</p>'+
@@ -5415,14 +5534,14 @@ function saleCard(x,latest){
     name:x.name,team:x.team||"",isTeam:false,plus:true,alp:num(x.alp),
     meta:[cText(x.carrier),cText(x.product)].filter(Boolean).join(" · "),
     context:[latest?"Latest deal":"",x.team||"",when?when+" ET":""].filter(Boolean).join(" · "),
-    details:details,note:safeCelebrationNote(x.note),key:saleKey(x)};
+    details:details,note:safeCelebrationNote(x.note),fnb:x.fnb===true,key:saleKey(x)};
 }
-function totalsCard(name,alp,deals,team,period){
+function totalsCard(name,alp,deals,team,period,fnb){
   var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total"};
   return {title:titles[period]||"Total",
     tagline:"That’s how it’s done, "+cFirst(name)+".",
     name:name,team:team||"",isTeam:false,plus:false,alp:alp,
-    meta:deals>0?pol(deals):"",context:team||"",details:[]};
+    meta:deals>0?pol(deals):"",context:team||"",details:[],fnb:fnb===true};
 }
 function teamCard(t){
   return {title:"Team total",
@@ -5467,6 +5586,9 @@ function noteHTML(card,side){
     (side?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post</div>':"")+
     '</aside>';
 }
+function fnbStampHTML(card){
+  return card.fnb?'<div class="fnb-stamp" role="img" aria-label="FNB, First New Business"><span class="fnb-big">FNB</span><span class="fnb-sub">First New Business</span></div>':"";
+}
 function celebrationPhoto(card){
   var name=card.name;
   var photo;
@@ -5475,28 +5597,29 @@ function celebrationPhoto(card){
   else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield.svg" alt="VTR logo" style="height:82%"></span>';
   return photo;
 }
-function celebrationFx(){
+function celebrationFx(hasFnb){
+  var glow=hasFnb?'<div class="fnb-glow" aria-hidden="true"></div>':"";
   if(document.documentElement.dataset.theme==="aptv"){
     var bills="";
-    for(var b=0;b<36;b++)bills+='<span class="bill" aria-hidden="true" style="left:'+((b*29.7)%98)+'%;font-size:'+(30+(b%4)*7)+'px;animation-duration:'+(2.6+(b%7)*.4)+'s;animation-delay:'+((b%9)*.15)+'s">💵</span>';
-    return bills;
+    for(var b=0;b<(hasFnb?58:36);b++)bills+='<span class="bill" aria-hidden="true" style="left:'+((b*29.7)%98)+'%;font-size:'+(30+(b%4)*7)+'px;animation-duration:'+(2.6+(b%7)*.4)+'s;animation-delay:'+((b%9)*.15)+'s">💵</span>';
+    return glow+bills;
   }
   var conf="";var cols=["#ff3b30","#ffd75e","#3dff8f","#fff","#4da3ff","#ff7ab8"];
-  for(var i=0;i<120;i++){conf+='<span class="confetti" style="left:'+((i*37.7)%100)+'%;width:'+U(6+(i%4)*2.5)+'px;height:'+U(9+(i%3)*5)+'px;background:'+cols[i%6]+';box-shadow:0 0 10px '+cols[i%6]+';animation-duration:'+(2.4+(i%7)*.4)+'s;animation-delay:'+((i%13)*.15)+'s;border-radius:'+(i%3?"2px":"50%")+'"></span>';}
+  for(var i=0;i<(hasFnb?176:120);i++){conf+='<span class="confetti" style="left:'+((i*37.7)%100)+'%;width:'+U(6+(i%4)*2.5)+'px;height:'+U(9+(i%3)*5)+'px;background:'+cols[i%6]+';box-shadow:0 0 10px '+cols[i%6]+';animation-duration:'+(2.4+(i%7)*.4)+'s;animation-delay:'+((i%13)*.15)+'s;border-radius:'+(i%3?"2px":"50%")+'"></span>';}
   var fw="";
-  [[18,22],[82,16],[62,78],[30,84]].forEach(function(pos,b){
+  (hasFnb?[[18,22],[82,16],[62,78],[30,84],[50,10],[8,68],[92,66]]:[[18,22],[82,16],[62,78],[30,84]]).forEach(function(pos,b){
     for(var j=0;j<22;j++){
       var a=(j/22)*Math.PI*2,d=U(70+((j*37)%80));
       fw+='<span class="fw" style="left:'+pos[0]+'%;top:'+pos[1]+'%;background:'+cols[(j+b)%6]+';box-shadow:0 0 14px '+cols[(j+b)%6]+';--dx:'+Math.round(Math.cos(a)*d)+'px;--dy:'+Math.round(Math.sin(a)*d+U(34))+'px;animation-delay:'+(.25+b*.55)+'s"></span>';
     }
   });
-  return conf+fw+sparkles(14,9);
+  return glow+conf+fw+sparkles(hasFnb?24:14,9);
 }
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
-  return '<div class="csingle'+(card.note?" has-note":"")+'">'+
+  return '<div class="csingle'+(card.note?" has-note":"")+(card.fnb?" is-fnb":"")+'">'+
    '<div class="ccard">'+celebrationLights()+
-   '<div class="cphoto'+(card.isTeam?" cteam":"")+'">'+celebrationPhoto(card)+'<span class="cstar" aria-hidden="true">★</span></div>'+
+   '<div class="cphoto'+(card.isTeam?" cteam":"")+'">'+celebrationPhoto(card)+'<span class="cstar" aria-hidden="true">★</span>'+fnbStampHTML(card)+'</div>'+
    '<div class="cinfo">'+
    '<span class="ckick">'+window.__vtrThemeDef().celebrateKick+'</span>'+
    '<div class="ctitle">'+esc(card.title)+'</div>'+
@@ -5510,8 +5633,8 @@ function singleCelebrationHTML(card){
    '</div></div>'+noteHTML(card,true)+'</div>';
 }
 function blockCelebrationHTML(card){
-  return '<section class="cblock" aria-label="'+esc(card.name)+', '+money(card.alp)+' AP">'+
-   '<div class="cb-photo">'+celebrationPhoto(card)+'<span class="cstar" aria-hidden="true">★</span></div>'+
+  return '<section class="cblock'+(card.fnb?" is-fnb":"")+'" aria-label="'+esc(card.name)+', '+money(card.alp)+' AP'+(card.fnb?", FNB, First New Business":"")+'">'+
+   '<div class="cb-photo">'+celebrationPhoto(card)+'<span class="cstar" aria-hidden="true">★</span>'+fnbStampHTML(card)+'</div>'+
    '<div class="cb-info">'+
    '<div class="cb-name">'+esc(card.name)+'</div>'+
    (card.meta?'<div class="cb-meta">'+esc(card.meta)+'</div>':"")+
@@ -5536,6 +5659,8 @@ function batchCelebrationHTML(cards){
 /* Celebration timing and batching (Roman, Dec 16, 2026).
    Exact rules:
    - A single deal stays 14 seconds. Two stay 15, three 16, four 17.
+     Any celebration with an FNB deal stays 3 seconds longer, so a
+     single FNB is 17 and an FNB batch is 18, 19 or 20.
    - New deals are found by key across recentSales and latestSale, so a
      poll that brings several at once shows them together, never one by
      one. First load only seeds the seen keys and celebrates nothing.
@@ -5549,6 +5674,7 @@ function batchCelebrationHTML(cards){
      in quietly, with no timer restart and no second sound.
    - A real deal preempts a clicked replay. Replays stay single. */
 var CELEB_MS={1:14000,2:15000,3:16000,4:17000};
+var CELEB_FNB_EXTRA_MS=3000;
 var CELEB_MAX=4,CELEB_TIME_SCALE=1;
 var celebState=null,celebQueue=[],seenSaleKeys={};
 function celebrationSound(kind,count){
@@ -5560,7 +5686,7 @@ function renderCelebration(){
   var cards=celebState.kind==="sale"
     ?celebState.sales.map(function(x){return saleCard(x,false);})
     :[celebState.card];
-  el.innerHTML=celebrationFx()+
+  el.innerHTML=celebrationFx(cards.some(function(c){return c.fnb===true;}))+
     (cards.length>1?batchCelebrationHTML(cards):singleCelebrationHTML(cards[0]));
   el.classList.add("on");
   clearTimeout(timer);   /* board rotation waits for the celebration */
@@ -5568,8 +5694,8 @@ function renderCelebration(){
   document.getElementById("cclose").focus();
   el.onclick=function(ev){if(ev.target===el)finishCelebration();};
 }
-function scheduleCelebration(count){
-  var ms=CELEB_MS[Math.max(1,Math.min(CELEB_MAX,count))];
+function scheduleCelebration(count,hasFnb){
+  var ms=CELEB_MS[Math.max(1,Math.min(CELEB_MAX,count))]+(hasFnb?CELEB_FNB_EXTRA_MS:0);
   celebState.durationMs=ms;
   celebState.deadline=Date.now()+ms*CELEB_TIME_SCALE;
   clearTimeout(window.__vtrCelebrateTimer);
@@ -5578,7 +5704,7 @@ function scheduleCelebration(count){
 function startSaleBatch(sales){
   celebState={kind:"sale",sales:sales.slice(),startedAt:Date.now()};
   renderCelebration();
-  scheduleCelebration(sales.length);
+  scheduleCelebration(sales.length,sales.some(function(x){return x.fnb===true;}));
   celebrationSound("sale",sales.length);
 }
 function finishCelebration(){
@@ -5606,23 +5732,32 @@ function ingestSaleCelebrations(sales){
   if(joining.length){
     celebState.sales=celebState.sales.concat(joining);
     renderCelebration();
-    scheduleCelebration(celebState.sales.length);
+    scheduleCelebration(celebState.sales.length,celebState.sales.some(function(x){return x.fnb===true;}));
     celebrationSound("sale",joining.length);
   }
   /* full screen already: the extras wait, timer and sound stay calm */
 }
 function updateCelebrationNote(x){
-  var key=saleKey(x),changed=false;
-  function patch(list){
+  var key=saleKey(x),onScreenChanged=false,fnbGained=false;
+  function patch(list,onScreen){
     (list||[]).forEach(function(y){
-      if(saleKey(y)===key&&y.note!==x.note){y.note=x.note;changed=true;}
+      if(saleKey(y)!==key)return;
+      if(y.note!==x.note){y.note=x.note;if(onScreen)onScreenChanged=true;}
+      if((y.fnb===true)!==(x.fnb===true)){
+        y.fnb=x.fnb===true;
+        if(onScreen){onScreenChanged=true;if(y.fnb)fnbGained=true;}
+      }
     });
   }
   var onScreen=celebState&&celebState.kind==="sale";
-  if(onScreen)patch(celebState.sales);
-  var wasChanged=changed;changed=false;
-  patch(celebQueue);
-  if(onScreen&&wasChanged)renderCelebration(); /* no new timer, no new sound */
+  if(onScreen)patch(celebState.sales,true);
+  patch(celebQueue,false);
+  if(onScreen&&onScreenChanged){
+    renderCelebration();
+    /* A late note alone keeps the timer. A late FNB flag gets the
+       full longer FNB time from here. No second sound either way. */
+    if(fnbGained)scheduleCelebration(celebState.sales.length,true);
+  }
 }
 function boardSales(d){
   var byKey={},order=[];
@@ -5639,16 +5774,18 @@ function celebrate(card,soundKind){
   if(celebState&&celebState.kind==="sale")return; /* never cover a real deal */
   celebState={kind:"manual",card:card,startedAt:Date.now()};
   renderCelebration();
-  scheduleCelebration(1);
+  scheduleCelebration(1,card.fnb===true);
   celebrationSound(soundKind,1);
 }
 window.__vtrCelebration={
-  timings:CELEB_MS,max:CELEB_MAX,safeNote:safeCelebrationNote,
+  timings:CELEB_MS,fnbExtraMs:CELEB_FNB_EXTRA_MS,max:CELEB_MAX,safeNote:safeCelebrationNote,
   state:function(){return {
     kind:celebState?celebState.kind:null,
     names:celebState?(celebState.kind==="sale"
       ?celebState.sales.map(function(x){return x.name;}):[celebState.card.name]):[],
     queued:celebQueue.map(function(x){return x.name;}),
+    fnb:celebState?(celebState.kind==="sale"
+      ?celebState.sales.some(function(x){return x.fnb===true;}):celebState.card.fnb===true):false,
     durationMs:celebState?celebState.durationMs:null,
     deadline:celebState?celebState.deadline:null,
     seen:Object.keys(seenSaleKeys).length};}
@@ -5677,8 +5814,18 @@ function bindCelebrations(root){
         sale=RECENT.filter(function(x){return x&&x.name===d.celebrate;})
           .sort(function(a,b2){return num(b2.tsMs||Date.parse(b2.ts))-num(a.tsMs||Date.parse(a.ts));})[0]||null;
       }
+      /* No real sale card: the period total may still carry the
+         ranked FNB flag. A real sale card is never reflagged, so a
+         later non FNB deal does not borrow an earlier FNB stamp. */
+      var rankedFnb=false;
+      if(!sale){
+        var lists={"today":TODAY,"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
+          "this month":MONTHRANKED};
+        var row=(lists[d.period]||[]).filter(function(e){return e.name===d.celebrate;})[0];
+        rankedFnb=!!(row&&row.fnb===true);
+      }
       celebrate(sale?saleCard(sale,true)
-        :totalsCard(d.celebrate,Number(d.alp),Number(d.deals),d.team,d.period),"replay");
+        :totalsCard(d.celebrate,Number(d.alp),Number(d.deals),d.team,d.period,rankedFnb),"replay");
     });
   });
   (root||document).querySelectorAll("[data-team-celebrate]").forEach(function(b){
@@ -5728,7 +5875,7 @@ function applyBoard(d,failed){
   (d.monthRanked||[]).concat(d.weekRanked||[],d.yesterdayRanked||[],ranked,d.recentSales||[],d.latestSale?[d.latestSale]:[]).forEach(function(p){
     var u=p&&safePhoto(p.photo);if(u&&p.name)PHOTO_URLS[p.name]=u;});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
-    e.rank=p.rank;e.carrier=p.topCarrier||null;return e;});
+    e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
   TEAMS=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
     return {name:t.name,alp:num(t.alp),deals:num(t.deals),agents:num(t.agentsOnBoard),
       color:REF_TEAMCOLOR[t.name]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
@@ -6012,6 +6159,30 @@ html.th-alt #vtrMusicPanel input[type=text]{border-color:var(--th-line)}
 html.th-alt #vtrMusicPanel input[type=range]{accent-color:var(--th-accent)}
 html.th-alt #vtrPanelQR,html.th-alt #vtrQueueList li{border-color:var(--th-line)}
 @media (max-width:560px){#vtrMusicPanel{width:calc(100vw - 20px);right:10px}#vtrSongList{height:160px}}
+
+/* Glass music window (Roman, Dec 16, 2026): a little transparent so
+   the board shows through behind it. Only the panel background goes
+   translucent, with backdrop blur. Player, controls, song titles,
+   volume and the solid white QR stay fully opaque and readable.
+   Lite already kills backdrop blur everywhere, so Lite gets a nearly
+   solid panel instead of a blurry one. Size and behavior untouched. */
+#vtrMusicPanel{background:linear-gradient(165deg,rgba(20,83,45,.75),rgba(4,23,13,.81) 55%,rgba(69,10,10,.75));backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+html[data-theme=newyear] #vtrMusicPanel{background:linear-gradient(165deg,rgba(35,40,96,.75),rgba(12,16,48,.81) 60%,rgba(36,28,78,.75))}
+html[data-theme=thanksgiving] #vtrMusicPanel{background:linear-gradient(165deg,rgba(111,61,24,.75),rgba(46,23,9,.81) 60%,rgba(85,38,12,.75))}
+html[data-theme=vtr] #vtrMusicPanel{background:linear-gradient(180deg,rgba(24,35,54,.77),rgba(17,26,41,.82))}
+html[data-theme=tron] #vtrMusicPanel{background:linear-gradient(165deg,rgba(7,38,58,.75),rgba(2,14,24,.82) 62%)}
+html[data-theme=street] #vtrMusicPanel{background:linear-gradient(165deg,rgba(43,43,43,.75),rgba(20,20,20,.82) 62%,rgba(42,16,32,.75))}
+html[data-theme=luxe] #vtrMusicPanel{background:linear-gradient(165deg,rgba(29,26,20,.77),rgba(14,12,10,.83) 62%)}
+html[data-theme=sleek] #vtrMusicPanel{background:linear-gradient(165deg,rgba(29,36,47,.75),rgba(15,20,28,.82) 62%)}
+html[data-theme=empire] #vtrMusicPanel{background:linear-gradient(165deg,rgba(72,22,39,.75),rgba(32,8,16,.82) 62%)}
+html[data-theme=carbon] #vtrMusicPanel{background:linear-gradient(165deg,rgba(28,29,34,.77),rgba(13,14,17,.83) 62%)}
+html[data-theme=aptv] #vtrMusicPanel{background:rgba(22,22,28,.75)}
+html[data-theme=blacktie] #vtrMusicPanel{background:rgba(18,18,20,.79)}
+html[data-theme=minimal] #vtrMusicPanel{background:linear-gradient(180deg,rgba(255,255,255,.81),rgba(244,246,249,.85))}
+html[data-theme=marble] #vtrMusicPanel{background:linear-gradient(180deg,rgba(253,250,243,.81),rgba(240,230,210,.85))}
+#vtrPanelQRCode{background:#ffffff}
+html[data-lite="1"] body #vtrMusicPanel{background:rgba(10,13,15,.96);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicPanel{background:rgba(252,250,246,.97)}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>

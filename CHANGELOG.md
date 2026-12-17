@@ -15,6 +15,7 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 16, 2026 evening
+- FNB stamp for first new business, deal notes show, upload your pic QR, see through music box. Fatima's note shows, big red FNB stamp and longer celebration, people upload their own picture and Roman approves it first, music window is glass so the board shows through. Numbers unchanged.
 - Make VTR logo bigger on TV board. Real shield in the header in every
   theme, bigger on AP TV and Yesterday too. Numbers unchanged.
 - Make board faster on bad wifi and old computers. Smaller page and team
