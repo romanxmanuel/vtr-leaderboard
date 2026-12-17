@@ -15,6 +15,14 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Photos show on phones again, nothing clipped on mobile. Agent photos
+  now load from this site's own assets/photos copies instead of only
+  from the Mac mini, which took 0.7 to 2.3 seconds per photo and made
+  phones drop most of them and show initials instead. One retry against
+  the mini, then the VTR logo. No initials fallback anywhere: no photo
+  means the VTR logo in every view. Abraham Suid's library photo wired
+  in. Month podium stacks on phones, Top Closers names wrap in full,
+  list amounts and policy counts shrink to fit. Numbers unchanged.
 - Full quotes, glass music player, faster right half. Celebration
   quotes, notes and deal details auto fit so nothing is cut off.
   Danny only says Hair slicked back to the MAX. Music player is real

@@ -3267,6 +3267,27 @@ html[data-layout=phone] .closer-row{gap:9px;padding:6px 4px}
 html[data-layout=phone] .total-v{font-size:31px}
 html[data-layout=phone] .totals-row{grid-template-columns:1fr}
 
+/* Mobile fit, Dec 17, 2026 (Roman's phone screenshots): nothing clipped
+   at phone width. The month podium stacks full width, list amounts and
+   policy counts shrink to fit, names wrap instead of cutting off. */
+html:is([data-layout=phone],[data-layout=portrait]) .ap-podium{grid-template-columns:1fr}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-pcard .ap-photo{height:170px}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-pcard .ap-amt{font-size:30px}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-pcard .ap-name{font-size:19px}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-rrow{gap:8px;padding:0 10px}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-rrow .n{width:22px;font-size:20px}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-rrow .ap-face{width:34px;height:34px}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-rrow .who{font-size:16px;white-space:normal;line-height:1.1}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-rrow .pol{font-size:11.5px;letter-spacing:.02em}
+html:is([data-layout=phone],[data-layout=portrait]) .ap-rrow .amt{font-size:20px;min-width:0;letter-spacing:0}
+html[data-layout=phone] .closer-name{white-space:normal;line-height:1.12;flex:1 1 108px;overflow:visible;text-overflow:clip}
+html[data-layout=phone] .closer-name small{white-space:normal}
+html[data-layout=phone] .closer-row .dealpill{font-size:12px;padding:2px 8px;letter-spacing:.02em}
+html[data-layout=phone] .closer-ap{font-size:20px;min-width:0}
+html[data-layout=phone] .card .ap{white-space:normal}
+html[data-layout=phone] .bt .card .ap{font-size:24px}
+html[data-layout=phone] .bt .card .nm{font-size:15px}
+
 /* ===== Celebration: moving half, diagonal divider, proud photo =====
    Details sit over a theme specific animated canvas (our own engine,
    honestly canvas, not video: zero bytes on bad wifi, capped frames,
@@ -5073,7 +5094,7 @@ var BOARD_PARAMS=new URLSearchParams(location.search);
 if(BOARD_PARAMS.get("data"))DATA_URL=BOARD_PARAMS.get("data");
 /* Test overrides: ?data=<url> ?music=<url> ?screen=board|race|metrics
    ?rotate=0 ?celebrate=1 */
-var PHOTO_URLS={};
+var PHOTO_URLS={},PHOTO_ALT={};
 var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Exodus":"exodus.svg","Virtual Reality":"virtual-reality.svg","Supreme Financial":"supreme-financial-glow.svg","The Money Team":"money-team.svg","VTR":"vtr-logo.svg"};
 var REF_TEAMCOLOR={"Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Exodus":"#c084fc","The Money Team":"#3dff8f","Supreme Financial":"#e10600","VTR":"#dbe7f4"};
 function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:team||null};}
@@ -5239,7 +5260,7 @@ var HAT=ART_SANTAHAT.replace(/style="[^"]*"/,"").replace("podium-headgear","agen
 var CROWN_BIG=ART_CROWN.replace('width:54%;left:23%;top:-26%','width:70%;left:15%;top:-36%');
 function face(name,gear){
   var p=PHOTO_URLS[name],h=hash(name);
-  var img=p?'<img class="face" src="'+esc(p)+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">'
+  var img=p?'<img class="face" src="'+esc(p)+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="photoErr(this)">'
            :'<span class="face logoface"><img src="assets/vtr-shield.svg" alt="VTR logo, no photo yet for '+esc(name)+'"></span>';
   var hat=gear!==undefined?gear:HAT;
   return '<span class="facewrap" style="--hr:'+(2+(h%13))+'deg;--hd:'+((h%9)*.37)+'s">'+img+hat+'</span>';
@@ -5613,8 +5634,8 @@ function top5HTML(){
   '<div class="top5-grid" style="--n:'+Math.min(5,Math.max(1,TODAY.length))+'">'+
   TODAY.slice(0,5).map(function(e,i){
     var photo=PHOTO_URLS[e.name]
-      ?'<img src="'+esc(PHOTO_URLS[e.name])+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">'
-      :'<span class="top5-init">'+esc(initialsOf(e.name))+'</span>';
+      ?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="photoErr(this)">'
+      :'<span class="top5-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:52%;height:52%;object-fit:contain"></span>';
     return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
     '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
     '<span class="top5-cap"><span class="top5-name">'+esc(e.name)+'</span>'+
@@ -5739,13 +5760,13 @@ function initialsOf(name){
 }
 function apPhoto(e){
   return PHOTO_URLS[e.name]
-    ?'<img src="'+esc(PHOTO_URLS[e.name])+'" alt="'+esc(e.name)+'" onerror="this.outerHTML=\'<span class=&quot;ap-initials&quot;>'+esc(initialsOf(e.name))+'</span>\'">'
-    :'<span class="ap-initials">'+esc(initialsOf(e.name))+'</span>';
+    ?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" onerror="photoErr(this)">'
+    :'<span class="ap-initials"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:56%;height:56%;object-fit:contain"></span>';
 }
 function apFace(e){
   return PHOTO_URLS[e.name]
-    ?'<img class="ap-face" src="'+esc(PHOTO_URLS[e.name])+'" alt="" onerror="this.outerHTML=\'<span class=&quot;ap-face ap-face-init&quot;>'+esc(initialsOf(e.name))+'</span>\'">'
-    :'<span class="ap-face ap-face-init">'+esc(initialsOf(e.name))+'</span>';
+    ?'<img class="ap-face" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="" onerror="photoErr(this)">'
+    :'<span class="ap-face ap-face-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:72%;height:72%;object-fit:contain"></span>';
 }
 function apBtn(e,period,cls,inner,label){
   return '<button type="button" class="'+cls+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+
@@ -5881,8 +5902,8 @@ function jeanneHTML(){
     var e=YDAYRANKED[i];
     return '<div class="j-agent r'+(i+1)+'">'+(i===0?'<span class="j-crown" aria-hidden="true">👑</span>':"")+
      '<div class="j-ring"><span class="j-badge">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+
-     (PHOTO_URLS[e.name]?'<img src="'+esc(PHOTO_URLS[e.name])+'" alt="'+esc(e.name)+'" onerror="this.outerHTML=\'<span class=&quot;j-init&quot;>'+esc(initialsOf(e.name))+'</span>\'">'
-                        :'<span class="j-init">'+esc(initialsOf(e.name))+'</span>')+'</div>'+
+     (PHOTO_URLS[e.name]?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" onerror="photoErr(this)">'
+                        :'<span class="j-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:62%;height:62%;object-fit:contain"></span>')+'</div>'+
      '<div class="j-name">'+esc(e.name)+'</div>'+
      '<div class="j-pol">'+e.deals+(e.deals===1?" POLICY":" POLICIES")+'</div>'+
      '<div class="j-ap j-chrome">'+money(e.alp)+'</div></div>';
@@ -6582,7 +6603,7 @@ function celebrationPhoto(card){
   var name=card.name;
   var photo;
   if(card.isTeam) photo='<img class="medal" src="'+crestSrc(name)+'" alt="'+esc(name)+' emblem" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">';
-  else if(PHOTO_URLS[name]) photo='<img class="full" src="'+esc(PHOTO_URLS[name])+'" alt="'+esc(name)+'" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">';
+  else if(PHOTO_URLS[name]) photo='<img class="full" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" onerror="photoErr(this)">';
   else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield.svg" alt="VTR logo" style="height:82%"></span>';
   return photo;
 }
@@ -7219,6 +7240,21 @@ document.addEventListener("keydown",function(ev){
 
 /* ===================== live public data, every 15s ===================== */
 function num(v){return Number.isFinite(+v)?+v:0;}
+/* Photo loading, Dec 17, 2026. Roman's phone showed initials for agents
+   whose photos ARE on the board: board.json photo URLs point at the Mac
+   mini through Tailscale, and that route takes 0.7 to 2.3 seconds per
+   tiny photo, so phones drop many of them and the old onerror handlers
+   swapped in initials or the logo for good. Photos now load from this
+   site's own assets/photos/ copy (GitHub Pages CDN, same origin), with
+   one retry against the mini URL, and only then the VTR logo. No
+   initials fallback anywhere: no photo means the VTR logo, everywhere. */
+function photoErr(img){
+  if(!img||img.__peDone)return;
+  var alt=img.getAttribute("data-alt");
+  if(alt&&!img.__peTried){img.__peTried=1;img.src=alt;return;}
+  img.__peDone=1;img.onerror=null;img.src="assets/vtr-logo.svg";
+}
+window.photoErr=photoErr;
 function safePhoto(u){
   if(!u||typeof u!=="string")return null;
   if(/^https?:\/\//i.test(u))return u;
@@ -7241,9 +7277,11 @@ function boardStale(d){
 function applyBoard(d,failed){
   var ranked=(d.todayRanked||d.rankedToday||d.ranked||[]).slice().sort(function(a,b){
     return ((a.rank==null?999:a.rank)-(b.rank==null?999:b.rank))||num(b.alp)-num(a.alp);});
-  PHOTO_URLS={};
+  PHOTO_URLS={};PHOTO_ALT={};
   (d.monthRanked||[]).concat(d.weekRanked||[],d.yesterdayRanked||[],ranked,d.recentSales||[],d.latestSale?[d.latestSale]:[]).forEach(function(p){
-    var u=p&&safePhoto(p.photo);if(u&&p.name)PHOTO_URLS[p.name]=u;});
+    var u=p&&safePhoto(p.photo);if(u&&p.name){PHOTO_ALT[p.name]=u;
+      var m=/\/photos\/([^\/?#]+)$/.exec(u);
+      PHOTO_URLS[p.name]=m?("assets/photos/"+m[1]):u;}});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
     e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
   TEAMS=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
