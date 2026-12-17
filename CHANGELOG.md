@@ -15,6 +15,11 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Full quotes, glass music player, faster right half. Celebration
+  quotes, notes and deal details auto fit so nothing is cut off.
+  Danny only says Hair slicked back to the MAX. Music player is real
+  translucent glass and smaller. Right half rotates every 10 seconds
+  and the month list rolls in 9. Numbers unchanged by this build.
 - Danny quotes on his deals. Danny Kojevnikov sale celebrations always
   show I CAN, I WILL, I MUST and HAIR SLICKBACKED TO THE MAX. A filtered
   deal note still shows under them. Everyone else unchanged.
