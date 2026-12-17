@@ -2657,6 +2657,19 @@ html[data-theme=blacktie] .crest{border:1px solid rgba(236,231,221,.25);filter:s
 html[data-theme=blacktie] :is(.lights,.belllane,.treebox){visibility:hidden}
 html[data-theme=blacktie] :is(.laneap,.card .ap,.ap-amt){color:#ece7dd!important}
 html[data-theme=blacktie] .stat .l{letter-spacing:.12em}
+
+/* Bigger VTR logo (Andrew via Roman, Dec 16, 2026). The real shield
+   takes the decorative header box footprint, so TV height, Top 5 faces
+   and tables do not shrink. Motto duplicate hidden, same cached file. */
+.motto img{display:none}
+.treebox{display:none!important}
+.vtr-main-logo{height:calc(var(--u,1px)*112);width:auto;max-width:calc(var(--u,1px)*138);object-fit:contain;flex:none;align-self:center;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+html[data-theme=blacktie] .vtr-main-logo{filter:none}
+html[data-layout=phone] .vtr-main-logo{height:82px;max-width:92px}
+html[data-layout=stage][data-theme=aptv][data-screen=board] .ap-brand img{width:calc(var(--u)*118);height:calc(var(--u)*118)}
+html[data-layout=stage][data-screen=yesterday] .j-logo img{width:calc(var(--ju)*108);height:calc(var(--ju)*108)}
+html[data-layout=phone] .ap-brand img{width:84px;height:84px}
+html[data-layout=phone] .j-logo img{width:78px;height:78px}
 </style>
 </head>
 <body>
@@ -2676,6 +2689,7 @@ html[data-theme=blacktie] .stat .l{letter-spacing:.12em}
     <span class="dangle" style="left:93%;animation-delay:1.3s"><i></i><b style="background:#22c55e;color:#3dff8f;width:calc(var(--u)*21);height:calc(var(--u)*21)">✦</b></span>
     <div class="header-main">
       <div class="hrow">
+        <img class="vtr-main-logo" src="assets/vtr-shield.svg" alt="VTR Financial Group logo" decoding="async">
         <div class="treebox" id="treebox"></div>
         <div class="titlebox">
           <span class="star" aria-hidden="true">★</span>

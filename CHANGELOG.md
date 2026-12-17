@@ -15,6 +15,8 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 16, 2026 evening
+- Make VTR logo bigger on TV board. Real shield in the header in every
+  theme, bigger on AP TV and Yesterday too. Numbers unchanged.
 - Make board faster on bad wifi and old computers. Smaller page and team
   logos, Lite mode, board never goes blank when internet drops, Monday
   yesterday shows Saturday, top 5 faces really big in every theme,
