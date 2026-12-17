@@ -15,6 +15,14 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Milestones now hit more often, with a glass shine. The gold day
+  takeovers used to fire only at $10k, $25k, $50k, $75k and $100k of
+  office AP. Now they fire every $5,000 up to $25,000, then every
+  $10,000 up to $100,000, still once each per day and only when the
+  number is crossed live. The takeover also wears a glass layer over
+  the gold, like the music player window: see through tint, a soft
+  blur, a bright top edge and a glossy highlight. Lite keeps a
+  stronger tint with no blur. Display only, no numbers moved.
 - Jackson Groves's new board photo. Roman had a fun surfer edit made
   of Jackson (sunglasses, Hawaiian shirt, shell necklace, headphones
   stayed on) and approved it as his board photo in chat. It replaces

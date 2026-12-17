@@ -2125,6 +2125,20 @@ html:is([data-theme=minimal],[data-theme=sleek],[data-theme=tron],[data-theme=ca
 html[data-theme=street] .cnote{border-width:3px;box-shadow:7px 7px 0 rgba(255,46,136,.9)}
 html[data-theme=street] .cnote p{font-family:"Arial Black","Segoe UI",system-ui,Helvetica,Arial,sans-serif;font-style:normal;font-weight:900;letter-spacing:-.01em}
 html[data-theme=tron] .cnote{box-shadow:0 0 34px rgba(25,215,242,.45),0 24px 54px rgba(0,0,0,.55)}
+/* Glass quote plaque on the tapped agent card (Roman, Dec 17, 2026):
+   the Dub it quote block gets the music player's glass treatment.
+   Translucent tint, backdrop blur, a glossy sheen layer and the inset
+   top highlight, the same recipe as #vtrMusicPanel. Text keeps the
+   note ink color, so it stays readable over the blur. Only the agent
+   totals card carries it (cnote-glass); live sale celebration notes
+   keep the paper look. Lite has no blur anywhere, so Lite falls back
+   to the solid note background with the sheen layer on top. */
+.cnote.cnote-glass{background:linear-gradient(115deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 62%),linear-gradient(165deg,rgba(255,255,255,.55),rgba(255,255,255,.30) 55%,rgba(255,255,255,.44));backdrop-filter:blur(11px) saturate(1.55) brightness(1.08);-webkit-backdrop-filter:blur(11px) saturate(1.55) brightness(1.08);border:1.5px solid rgba(255,255,255,.45);box-shadow:0 calc(var(--cu)*26) calc(var(--cu)*60) rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55),inset 0 calc(var(--cu)*-20) calc(var(--cu)*34) rgba(255,255,255,.10)}
+.cnote.cnote-glass:before{display:none}
+.cnote.cnote-glass.cnote-side:after{background:rgba(255,255,255,.38)}
+html[data-theme=tron] .cnote.cnote-glass{background:linear-gradient(115deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.03) 42%,rgba(255,255,255,0) 62%),linear-gradient(165deg,rgba(10,48,73,.55),rgba(6,33,54,.68) 60%)}
+html[data-theme=tron] .cnote.cnote-glass.cnote-side:after{background:rgba(10,48,73,.55)}
+html[data-lite="1"] .cnote.cnote-glass{background:linear-gradient(115deg,rgba(255,255,255,.50) 0%,rgba(255,255,255,0) 55%),var(--cn-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* single deal: the Dec 15 card, note popped up beside it */
 .csingle{--cu:min(calc(100vw / 1920),calc(100vh / 1080));position:relative;z-index:4;display:flex;align-items:center;justify-content:center}
@@ -2387,7 +2401,11 @@ html[data-layout=stage][data-theme=aptv][data-screen=board] .music-qr{width:calc
 .ap-dots{position:absolute;left:50%;top:calc(var(--u)*4);transform:translateX(-50%);display:flex;gap:6px}
 .ap-dots i{width:9px;height:9px;border-radius:50%;background:rgba(200,202,210,.3)}
 .ap-dots i.on{background:#fff}
-.ap-scroll{flex:1;min-height:0;overflow:hidden;margin:0 calc(var(--u)*20) calc(var(--u)*14);mask-image:linear-gradient(180deg,transparent,#000 5%,#000 94%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 5%,#000 94%,transparent)}
+.ap-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;cursor:grab;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;margin:0 calc(var(--u)*20) calc(var(--u)*14);mask-image:linear-gradient(180deg,transparent,#000 5%,#000 94%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 5%,#000 94%,transparent)}
+.ap-scroll.dragging{cursor:grabbing}
+.ap-scroll::-webkit-scrollbar{width:8px}
+.ap-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:99px}
+.ap-scroll::-webkit-scrollbar-track{background:transparent}
 .ap-track{display:flex;flex-direction:column;gap:calc(var(--u)*6);animation:aproll 34s linear infinite}
 @keyframes aproll{to{transform:translateY(-50%)}}
 .ap-track.static{animation:none}
@@ -3502,6 +3520,24 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
  background:radial-gradient(55% 42% at 70% 16%,rgba(255,255,240,.85),transparent 70%);
  animation:mssheen 7s ease-in-out infinite alternate}
 @keyframes mssheen{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
+/* Glass gloss (Roman, Dec 17, 2026): the same glass language as the
+   music player, a translucent tinted sheet with backdrop blur over
+   the brushed gold, a bright top edge, a curved top highlight and a
+   soft inner glow, so the takeover reads as glass over gold. Where
+   backdrop blur is unsupported the tint goes heavier instead. Lite
+   keeps a readable higher tint and no blur. */
+.milestone .ms-glass{position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(163deg,rgba(255,255,246,.34) 0%,rgba(255,255,246,.10) 34%,rgba(255,255,246,.05) 58%,rgba(255,250,224,.17) 100%);
+ backdrop-filter:blur(3px) saturate(1.35) brightness(1.05);
+ -webkit-backdrop-filter:blur(3px) saturate(1.35) brightness(1.05);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -34px 64px rgba(255,255,255,.12)}
+.milestone .ms-glass:before{content:"";position:absolute;left:0;right:0;top:0;height:44%;
+ background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 55%,transparent);
+ border-radius:0 0 50% 50%/0 0 22px 22px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .milestone .ms-glass{background:linear-gradient(163deg,rgba(255,255,246,.55),rgba(255,246,214,.38) 55%,rgba(255,250,224,.5))}}
+html[data-lite="1"] .milestone .ms-glass{background:linear-gradient(163deg,rgba(250,230,170,.82),rgba(240,205,110,.86));
+ backdrop-filter:none;-webkit-backdrop-filter:none}
 .ms-spark{position:absolute;pointer-events:none;color:#fffbe8;line-height:1;
  text-shadow:0 0 14px rgba(255,255,230,.95),0 0 34px rgba(255,220,130,.8);
  animation:msspark 2.2s ease-in-out infinite}
@@ -3516,7 +3552,7 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
 .ms-head{font-size:clamp(34px,4.4vw,86px);font-weight:720;letter-spacing:-.032em;line-height:1.02;margin-top:3.2vh}
 .ms-amt{font-size:clamp(64px,10.2vw,198px);font-weight:800;letter-spacing:-.045em;line-height:.98;
  font-variant-numeric:tabular-nums;white-space:nowrap}
-.milestone.ms-t5 .ms-amt{font-size:clamp(70px,11.4vw,222px)}
+.milestone.ms-top .ms-amt{font-size:clamp(70px,11.4vw,222px)}
 .milestone.ms-t1 .ms-amt{font-size:clamp(58px,8.6vw,166px)}
 .ms-sub{font-size:clamp(16px,1.55vw,29px);font-weight:560;letter-spacing:-.01em;line-height:1.42;
  color:rgba(30,22,4,.88);margin-top:3vh;max-width:880px}
@@ -3528,7 +3564,7 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
  font-size:clamp(11px,.95vw,17px);color:rgba(38,28,6,.66);text-transform:uppercase}
 @media(max-width:700px){
  .ms-copy{padding:8vh 8vw}
- .ms-amt,.milestone.ms-t5 .ms-amt{font-size:15.5vw;white-space:normal}
+ .ms-amt,.milestone.ms-top .ms-amt{font-size:15.5vw;white-space:normal}
  .ms-head{font-size:10vw}
  .ms-threshold{right:8vw;bottom:5vh}
 }
@@ -6118,6 +6154,11 @@ function setRail(state){
 setInterval(function(){
   if(!railRotates()){railSince=Date.now();return;}
   if(document.getElementById("celebrate").classList.contains("on")){railSince+=500;return;}
+  /* Hands win (Roman, Dec 17, 2026): someone reading the rail holds
+     the rotation until 8s after their last scroll, wheel or drag, and
+     the Month step never rotates away before its roll showed it all. */
+  if(Date.now()<railHoldUntil)return;
+  if(RAIL_STATE==="month"&&!rollShownAll())return;
   if(Date.now()-railSince>=RAIL_MS){
     /* 10 seconds each (Roman, Dec 17, 2026): Team Race, Top Closers, Month.
        A month with no ranked rows yet is skipped, never shown empty. */
@@ -6130,6 +6171,96 @@ document.addEventListener("click",function(ev){
   if(b)setRail(b.dataset.rail);
 });
 window.__vtrRail={get state(){return RAIL_STATE;},set:setRail,ms:RAIL_MS,rotates:railRotates};
+/* Scrolling panels, hands first (Roman, Dec 17, 2026). The #4-20 roll
+   used to be a CSS marquee inside an overflow:hidden box, so nobody
+   could scroll it at all. Now the roll is driven by scrollTop (the
+   marquee is switched off per panel once its speed is read from the
+   CSS duration), which makes wheel, touch, the scrollbar and mouse
+   drags all move the same list the timer moves. While a person is
+   interacting, the driver stops and the rail rotation holds off
+   until 8 seconds after the last interaction. rollDone turns true
+   once every row of the first copy has been on screen, and the rail
+   timer above refuses to leave the Month step before that. */
+var railHoldUntil=0,rollEl=null,rollDone=false,rollLastT=0;
+function pokeRailHold(){railHoldUntil=Date.now()+8000;}
+function rollShownAll(){
+  var rail=document.getElementById("boardRail");
+  var sc=rail?rail.querySelector(".ap-scroll"):null;
+  if(!sc)return true;
+  var tr=sc.querySelector(".ap-track");
+  if(!tr||tr.classList.contains("static"))return true;
+  if(sc.scrollHeight<=sc.clientHeight+2)return true;
+  if(rollEl===sc&&rollDone)return true;
+  return sc.scrollTop+sc.clientHeight>=sc.scrollHeight/2-2;
+}
+function driveRoll(){
+  var sc=document.querySelector(".ap-scroll");
+  if(!sc){rollEl=null;return;}
+  var tr=sc.querySelector(".ap-track");
+  if(!tr||tr.classList.contains("static")){rollEl=null;return;}
+  var now=performance.now();
+  if(rollEl!==sc){
+    rollEl=sc;rollDone=false;rollLastT=now;
+    var dur=parseFloat(getComputedStyle(tr).animationDuration)*1000;
+    if(!(dur>0))dur=sc.closest(".month-rail")?9000:34000;
+    sc.dataset.rollMs=dur;
+    tr.style.setProperty("animation","none","important");
+  }
+  var half=sc.scrollHeight/2;
+  if(half<=sc.clientHeight+2){rollDone=true;rollLastT=now;return;}
+  if(sc.scrollTop+sc.clientHeight>=half-2)rollDone=true;
+  var dt=Math.min(100,now-rollLastT);rollLastT=now;
+  if(REDUCED||Date.now()<railHoldUntil)return;
+  var st=sc.scrollTop+half/(+sc.dataset.rollMs||9000)*dt;
+  if(st>=half){st-=half;rollDone=true;}
+  sc.scrollTop=st;
+}
+setInterval(driveRoll,50);
+var rollDrag=null;
+document.addEventListener("pointerdown",function(ev){
+  if(ev.target.closest&&ev.target.closest("#boardRail"))pokeRailHold();
+  var sc=ev.target.closest?ev.target.closest(".ap-scroll"):null;
+  if(sc&&(ev.pointerType==="mouse"||ev.pointerType==="pen"))
+    rollDrag={sc:sc,y:ev.clientY,top:sc.scrollTop,moved:0};
+},true);
+document.addEventListener("pointermove",function(ev){
+  if(!rollDrag)return;
+  var dy=ev.clientY-rollDrag.y;
+  rollDrag.moved=Math.max(rollDrag.moved,Math.abs(dy));
+  if(rollDrag.moved>3){
+    rollDrag.sc.classList.add("dragging");
+    rollDrag.sc.scrollTop=rollDrag.top-dy;pokeRailHold();
+  }
+},true);
+function rollDragEnd(){
+  if(!rollDrag)return;
+  var wasDrag=rollDrag.moved>6;
+  rollDrag.sc.classList.remove("dragging");rollDrag=null;
+  if(wasDrag){
+    pokeRailHold();
+    var kill=function(e){e.stopPropagation();e.preventDefault();
+      document.removeEventListener("click",kill,true);};
+    document.addEventListener("click",kill,true);
+    setTimeout(function(){document.removeEventListener("click",kill,true);},350);
+  }
+}
+document.addEventListener("pointerup",rollDragEnd,true);
+document.addEventListener("pointercancel",rollDragEnd,true);
+document.addEventListener("wheel",function(ev){
+  if(ev.target.closest&&ev.target.closest("#boardRail,.ap-scroll"))pokeRailHold();
+},{passive:true,capture:true});
+document.addEventListener("touchstart",function(ev){
+  if(ev.target.closest&&ev.target.closest("#boardRail,.ap-scroll"))pokeRailHold();
+},{passive:true,capture:true});
+document.addEventListener("touchmove",function(ev){
+  if(ev.target.closest&&ev.target.closest("#boardRail,.ap-scroll"))pokeRailHold();
+},{passive:true,capture:true});
+document.addEventListener("scroll",function(ev){
+  var sc=ev.target;
+  if(sc&&sc.classList&&sc.classList.contains("ap-scroll")&&rollEl===sc&&
+     sc.scrollTop+sc.clientHeight>=sc.scrollHeight/2-2)rollDone=true;
+},true);
+window.__vtrRoll={get done(){return rollDone;},get holdUntil(){return railHoldUntil;},shownAll:rollShownAll};
 document.querySelectorAll("[data-screen]").forEach(function(b){
   b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;screen=b.dataset.screen;view="live";render();});
 });
@@ -6514,8 +6645,10 @@ function celebrationLights(){
    one fixed quote, Danny Kojevnikov deals always carry his one quote.
    Exact roster names and aliases only (Roman, Roman Manuel, Jackson,
    Jackson Groves, Danny Kojevnikov, Danny K), so a name that merely
-   contains Roman or Danny never matches. Sale celebrations only, never
-   totals or teams. The deal note privacy filter below is untouched.
+   contains Roman or Danny never matches. Sale celebrations only at
+   first; the evening note under fixedAgentCardQuotes below extends
+   the Dub it quote to the tapped agent card. Never on team cards.
+   The deal note privacy filter below is untouched.
    Roman, Dec 17, 2026, later: Anthony Jackson gets the same Dub it
    quote. Exact full name only. He is not on the roster yet, so the
    rule is armed for the day a deal posts under that exact name. It
@@ -6528,6 +6661,17 @@ function fixedCelebrationQuotes(name){
   if(n==="danny kojevnikov"||n==="danny k")
     return ["Hair slicked back to the MAX"];
   return [];
+}
+/* Roman, Dec 17, 2026, evening: he taps names on the board and never
+   saw the quote, because it only fired on live sale celebrations. The
+   Dub it quote now also rides the agent totals card (totalsCard, the
+   card a tap or click opens when no fresh sale replays). Same exact
+   match as the celebration rule, Dub it identities only: Danny's
+   quote stays celebration-only, exactly as before, and team cards
+   never carry it. */
+function fixedAgentCardQuotes(name){
+  var q=fixedCelebrationQuotes(name);
+  return (q.length&&q[0]==="Dub it innnnnn")?q:[];
 }
 function saleCard(x,latest){
   var monthly=cNum(x.monthlyPremium),coverage=cNum(x.coverage);
@@ -6550,7 +6694,8 @@ function totalsCard(name,alp,deals,team,period,fnb){
   return {title:titles[period]||"Total",
     tagline:"That’s how it’s done, "+cFirst(name)+".",
     name:name,team:team||"",isTeam:false,plus:false,alp:alp,
-    meta:deals>0?pol(deals):"",context:team||"",details:[],fnb:fnb===true};
+    meta:deals>0?pol(deals):"",context:team||"",details:[],
+    quotes:fixedAgentCardQuotes(name),agentCard:true,fnb:fnb===true};
 }
 function teamCard(t){
   return {title:"Team total",
@@ -6596,7 +6741,8 @@ function noteHTML(card,side){
       quotes.map(function(q){return '<p class="cfixed-quote">“'+esc(q)+'”</p>';}).join("")+
       (note?'<div class="cnote-extra">'+lab("Deal note")+'<p>“'+esc(note)+'”</p></div>':"")
     :lab("Deal note")+'<p>“'+esc(note)+'”</p>';
-  return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+len+
+  return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+
+    ((card.agentCard&&quotes.length)?" cnote-glass":"")+len+
     '" aria-label="'+(quotes.length?"Quotes":"Deal note")+'">'+body+
     (side&&note?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post</div>':"")+
     '</aside>';
@@ -6894,18 +7040,21 @@ function celebrationSound(kind,count,fnb){
   if(window.VTR_AUDIO)VTR_AUDIO.onCelebration(kind,count||1,fnb===true);
 }
 /* Daily milestones (Roman, Dec 16, 2026, 10:05 PM). Clean brushed
-   gold takeovers at $10k, $25k, $50k, $75k and $100,000 of office day
-   AP, WhatsApp deal posts only. Milestones, never goals and never a
-   record claim. Each threshold fires once per ET day, only when it is
-   crossed live: loading past a threshold seeds it silently, a dip and
-   recross never refires, one deal crossing two shows the highest only,
-   and the takeover queues after the sale celebration that caused it.
+   gold takeovers at office day AP thresholds, WhatsApp deal posts
+   only. Milestones, never goals and never a record claim. Each
+   threshold fires once per ET day, only when it is crossed live:
+   loading past a threshold seeds it silently, a dip and recross never
+   refires, one deal crossing two shows the highest only, and the
+   takeover queues after the sale celebration that caused it.
    Seen thresholds persist per date in this browser's storage. Tabs on
    one origin share that storage and re-read it at each crossing, but
    two tabs polling in the same instant can still both show one; there
-   is no server lock. Sunday is its own day. Tap anywhere to dismiss. */
-var MILESTONE_AT=[10000,25000,50000,75000,100000];
-var MILESTONE_MS=[6000,7000,8500,10000,14000];
+   is no server lock. Sunday is its own day. Tap anywhere to dismiss.
+   More frequent (Roman, Dec 17, 2026): every $5,000 from $5,000 to
+   $25,000, then every $10,000 from $30,000 to $100,000, keeping the
+   original $10k, $25k, $50k and $100k steps inside the ladder. */
+var MILESTONE_AT=[5000,10000,15000,20000,25000,30000,40000,50000,60000,70000,80000,90000,100000];
+var MILESTONE_MS=[5500,6000,6500,7000,7000,7500,8000,8500,9000,9500,10000,12000,14000];
 var MS={prev:null,seen:{},queue:[],key:"vtr-daily-milestones-v1"};
 function msStored(date){
   try{
@@ -6962,14 +7111,14 @@ function milestoneHTML(m){
   var d=new Date(m.date+"T12:00:00");
   var when=isNaN(d)?m.date:d.toLocaleDateString("en-US",
     {weekday:"long",month:"long",day:"numeric"});
-  var counts=[8,14,22,32,48],sparks="";
+  var counts=[5,8,11,13,14,17,20,22,25,28,34,40,48],sparks="";
   for(var i=0;i<counts[tier-1];i++)
     sparks+='<span class="ms-spark" aria-hidden="true" style="left:'+((i*37.7+5)%94)+
      '%;top:'+((i*23.3+6)%88)+'%;font-size:'+(13+(i%4)*8+tier*2)+
      'px;animation-delay:'+((i%9)*.27)+'s">✦</span>';
-  return '<div class="milestone ms-t'+tier+'" role="status" aria-label="Milestone hit, '+
+  return '<div class="milestone ms-t'+tier+(m.at===MILESTONE_AT[MILESTONE_AT.length-1]?" ms-top":"")+'" role="status" aria-label="Milestone hit, '+
    money(m.at)+' day, '+moneyCents(m.total)+' submitted AP today">'+
-   '<span class="ms-sheen" aria-hidden="true"></span><span class="ms-gloss" aria-hidden="true"></span>'+sparks+
+   '<span class="ms-sheen" aria-hidden="true"></span><span class="ms-gloss" aria-hidden="true"></span><span class="ms-glass" aria-hidden="true"></span>'+sparks+
    '<div class="ms-copy">'+
    '<div class="ms-kick">/// VTR Winter Park. '+esc(when)+'</div>'+
    '<div class="ms-head">A '+money(m.at)+' day</div>'+
@@ -6993,7 +7142,7 @@ function startMilestone(m){
   window.__vtrCelebrateTimer=setTimeout(finishCelebration,ms*CELEB_TIME_SCALE);
   /* Same register and ducking as a sale, bigger with the tier. The
      $100,000 tier rings twice. Silent unless sound is already on. */
-  celebrationSound("sale",Math.min(4,tier),tier===5);
+  celebrationSound("sale",Math.min(4,tier),tier===MILESTONE_AT.length);
 }
 window.__vtrMilestones={at:MILESTONE_AT.slice(),ms:MILESTONE_MS.slice(),
   check:checkMilestones,
