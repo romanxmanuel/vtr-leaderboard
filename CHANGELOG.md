@@ -15,6 +15,7 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 16, 2026 evening
+- Stat strip with clock, top closers, Secret Santa QR, detail on every theme, diagonal celebrations, gold milestones, raffle prizes that hop. No goals anywhere. Celebration moving background is animated canvas, not video. Numbers unchanged.
 - Roman's cha-ching sale sound, Halloween theme, New Year's ball drop fireworks. His uploaded cash register rings for every sale, twice for FNB, old synth only if the file fails. Halloween is a haunted animated scene with moon, bats, fog and pumpkins. New Year's is champagne and silver with fireworks, light beams and a real ball drop tower with a true local countdown. Numbers unchanged.
 - FNB stamp for first new business, deal notes show, upload your pic QR, see through music box. Fatima's note shows, big red FNB stamp and longer celebration, people upload their own picture and Roman approves it first, music window is glass so the board shows through. Numbers unchanged.
 - Make VTR logo bigger on TV board. Real shield in the header in every
