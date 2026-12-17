@@ -15,6 +15,22 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Jackson Groves's new board photo. Roman had a fun surfer edit made
+  of Jackson (sunglasses, Hawaiian shirt, shell necklace, headphones
+  stayed on) and approved it as his board photo in chat. It replaces
+  his old photo everywhere: the mini serves it and the fast phone
+  copy in this repo is updated too. Numbers unchanged.
+- The Dub it quote now shows when you tap a name too. Roman tapped his
+  own name, Jackson Groves's and Anthony Jackson's on the board and saw
+  no quote, because the quote only fired on a live deal celebration.
+  Now the totals card that opens on a tap or click carries
+  "Dub it innnnnn" for exactly Roman Manuel, Jackson Groves and
+  Anthony Jackson, in a glassy plaque styled like the music player
+  window (see through tint, blur behind it, glossy shine; on Lite it
+  falls back to the solid note color with the shine on top). It still
+  does not leak to Anthony Manuel or Anthony Lumpkin, Danny's quote
+  still only fires on his live celebrations, and live deal
+  celebrations are unchanged. Display only, no numbers moved.
 - Nitza's new board photo. She uploaded a new picture through the
   board photo page and Roman approved it in chat. It replaces her old
   photo everywhere: the mini serves it and the fast phone copy in this
