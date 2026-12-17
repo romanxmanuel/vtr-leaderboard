@@ -6209,7 +6209,7 @@ function driveRoll(){
   var half=sc.scrollHeight/2;
   if(half<=sc.clientHeight+2){rollDone=true;rollLastT=now;return;}
   if(sc.scrollTop+sc.clientHeight>=half-2)rollDone=true;
-  var dt=Math.min(100,now-rollLastT);rollLastT=now;
+  var dt=Math.min(1000,now-rollLastT);rollLastT=now;
   if(REDUCED||Date.now()<railHoldUntil)return;
   var st=sc.scrollTop+half/(+sc.dataset.rollMs||9000)*dt;
   if(st>=half){st-=half;rollDone=true;}
