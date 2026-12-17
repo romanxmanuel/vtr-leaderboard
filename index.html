@@ -6644,19 +6644,21 @@ function celebrationLights(){
 /* Roman, Dec 17, 2026: his deals and Jackson Groves deals always carry
    one fixed quote, Danny Kojevnikov deals always carry his one quote.
    Exact roster names and aliases only (Roman, Roman Manuel, Jackson,
-   Jackson Groves, Danny Kojevnikov, Danny K), so a name that merely
-   contains Roman or Danny never matches. Sale celebrations only at
-   first; the evening note under fixedAgentCardQuotes below extends
-   the Dub it quote to the tapped agent card. Never on team cards.
-   The deal note privacy filter below is untouched.
-   Roman, Dec 17, 2026, later: Anthony Jackson gets the same Dub it
-   quote. Exact full name only. He is not on the roster yet, so the
-   rule is armed for the day a deal posts under that exact name. It
-   must never leak to Anthony Manuel (board name Anthony M) or
-   Anthony Lumpkin, who are different people. */
+   Jackson Groves, Anthony Manuel, Anthony M, Danny Kojevnikov,
+   Danny K), so a name that merely contains Roman or Danny never
+   matches. Sale celebrations only at first; the evening note under
+   fixedAgentCardQuotes below extends the Dub it quote to the tapped
+   agent card. Never on team cards. The deal note privacy filter
+   below is untouched.
+   Roman, Dec 17, 2026, correction: the third Dub it name is his
+   brother Anthony Manuel (board name Anthony M), not Anthony
+   Jackson. An earlier version armed the quote for "Anthony Jackson"
+   from a misread; Roman corrected it the same day and that name is
+   out, it gets nothing. Bare "Anthony" never matches either, so
+   Anthony Lumpkin can never pick the quote up. */
 function fixedCelebrationQuotes(name){
   var n=String(name||"").toLowerCase().replace(/[^a-z]+/g," ").replace(/\s+/g," ").trim();
-  if(n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves"||n==="anthony jackson")
+  if(n==="roman"||n==="roman manuel"||n==="jackson"||n==="jackson groves"||n==="anthony manuel"||n==="anthony m")
     return ["Dub it innnnnn"];
   if(n==="danny kojevnikov"||n==="danny k")
     return ["Hair slicked back to the MAX"];

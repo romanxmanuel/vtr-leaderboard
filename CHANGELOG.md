@@ -15,6 +15,24 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Your hands win over the board timers. The month #4-20 roll used to
+  be a moving picture nobody could scroll. Now it is a real scroll
+  list: mouse wheel, touch, the scrollbar and dragging with the mouse
+  all move it, and while anyone is scrolling or dragging anywhere in
+  the right half, the auto-rotate holds off until 8 seconds after
+  they stop. The Month view also never rotates away early anymore:
+  the right half stays until the roll has shown every row once, then
+  swaps on the normal beat. Panels with nothing more to show keep
+  rotating every 10 seconds like before. Display only, no numbers
+  moved.
+- Correction on who gets the Dub it quote. Roman set it straight:
+  the quote belongs to him, his little brother Anthony Manuel, and
+  Jackson Groves. There is no Anthony Jackson in the rule. That name
+  came from a misread earlier today and is removed, it gets nothing.
+  Anthony Manuel and his board name Anthony M now get
+  "Dub it innnnnn" on live deal celebrations and on the tap card.
+  Bare "Anthony" still matches nobody, so Anthony Lumpkin never
+  gets it.
 - Milestones now hit more often, with a glass shine. The gold day
   takeovers used to fire only at $10k, $25k, $50k, $75k and $100k of
   office AP. Now they fire every $5,000 up to $25,000, then every
