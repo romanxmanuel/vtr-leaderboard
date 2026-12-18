@@ -15,6 +15,44 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- One board, controlled from anywhere, music only. Casting is
+  gone completely: no Cast button, no cast receiver mode, every
+  screen just opens the board link in its own browser. The music
+  player is audio only now, the video is never visible and takes
+  up no space in the panel, which opens straight onto the QR card
+  and the queue. The Skip Ad and TV volume buttons are gone
+  (YouTube Premium kills the ads, and the TV buttons were never
+  paired). There is no Lite version anymore, every screen gets
+  the full effects; the TV lag fight is removing load, not
+  effects, and Top 5 photos load from the board's own site files
+  first so the TV browser no longer needs the mini link for
+  faces. New defaults on a fresh screen: music on, sound on,
+  queue minimized, and the saved songs play on shuffle instead
+  of starting on the same song every time (new requests still
+  play next, in order). Universal control: theme, screen, sound,
+  music mute and volume, player open state, and celebration
+  replays are shared through the mini board service, so a tap on
+  any screen changes every screen. Board service on the mini
+  gained the /control state and a CORS preflight fix (a hand-set
+  If-None-Match header was silently killing the control poll
+  after its first success). Backups:
+  site/index.html.bak-20261218-pre-universal,
+  site/music.html.bak-20261218-pre-universal,
+  service/board_service.py.bak-20261218-pre-universal (also on
+  the mini). Rollback: restore the previous commit's index.html
+  and music.html in a new commit and put the service backup back
+  on the mini.
+- The top face on the board no longer blows up into a giant
+  cropped close-up. When only one or two people are on the board
+  the Top 5 card stretches wide, and the old cover crop turned a
+  tight face photo (Anthony's) into a huge slice of one eye.
+  The hero photo now shows whole in front, with the same photo
+  blurred and darkened behind it filling the rest of the card,
+  on every theme and on phones. No numbers or data changed.
+  Commit "Stop the top face on the board from blowing up into a
+  giant cropped close-up". Rollback: restore the previous
+  commit's index.html in a new commit, or use
+  site/index.html.bak-20261218-pre-hero-face-fix locally.
 - The music player can skip a YouTube ad on the TV, and the
   player got simpler. A new Skip Ad button on the player (and on
   the phone music page) asks the office music service to press

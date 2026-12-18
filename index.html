@@ -23,22 +23,6 @@
   </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>/* Lite mode for bad wifi and old computers (Dec 16, 2026). Auto on
-   save-data, slow connection, few cores, low memory or reduced motion.
-   Roman, Dec 17, 2026: the Lite button is gone. Nothing manual keys
-   Lite anymore, the automatic detection decides on its own, so every
-   Lite fallback (glass, blur, motion) follows the detection. The
-   ?lite=1 or ?lite=0 URL override stays for testing only. */
-(function(){try{var p=new URLSearchParams(location.search),q=p.get("lite");
- var c=navigator.connection||{};
- var auto=!!c.saveData||/^(slow-)?2g$|^3g$/.test(c.effectiveType||"")||
-  (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||
-  (navigator.deviceMemory&&navigator.deviceMemory<=2)||
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
- var lite=q==="1"?true:q==="0"?false:auto;
- document.documentElement.dataset.lite=lite?"1":"0";
- window.__vtrLiteAuto=auto;}catch(e){document.documentElement.dataset.lite="0";}})();
-</script>
 <link rel="preconnect" href="https://romans-mac-mini.tail78e8af.ts.net" crossorigin>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2113,7 +2097,6 @@ html[data-layout=phone] .top5-card.r1 .top5-photo:has(.top5-init){min-height:150
 html[data-layout=phone] .bt .card .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 html[data-layout=phone] .bt .card .mt{white-space:normal;overflow:visible;text-overflow:clip}
 html[data-layout=phone] .ap-rhead{flex-wrap:wrap;row-gap:calc(var(--u)*2)}
-html[data-layout=phone] #vtrCastToast{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 /* celebration fits the phone it is on */
 @media (max-width:700px){
  .ccard{width:min(440px,100%);padding:50px 22px 22px;gap:18px}
@@ -2176,7 +2159,6 @@ html[data-theme=tron] .cnote{box-shadow:0 0 34px rgba(25,215,242,.45),0 24px 54p
 .cnote.cnote-glass.cnote-side:after{background:rgba(255,255,255,.38)}
 html[data-theme=tron] .cnote.cnote-glass{background:linear-gradient(115deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.03) 42%,rgba(255,255,255,0) 62%),linear-gradient(165deg,rgba(10,48,73,.55),rgba(6,33,54,.68) 60%)}
 html[data-theme=tron] .cnote.cnote-glass.cnote-side:after{background:rgba(10,48,73,.55)}
-html[data-lite="1"] .cnote.cnote-glass{background:linear-gradient(115deg,rgba(255,255,255,.50) 0%,rgba(255,255,255,0) 55%),var(--cn-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* single deal: the Dec 15 card, note popped up beside it */
 .csingle{--cu:min(calc(100vw / 1920),calc(100vh / 1080));position:relative;z-index:4;display:flex;align-items:center;justify-content:center}
@@ -2658,9 +2640,6 @@ html[data-layout=phone] .j-top3{margin-top:12px;gap:6px}
 html[data-layout=phone] .j-name{font-size:14.5px;letter-spacing:.02em;padding:3px 6px}
 html[data-layout=phone] .j-pol{font-size:13px;letter-spacing:.06em;white-space:nowrap}
 /* Lite: same board, no snow, blur, glow or decorative motion. */
-html[data-lite="1"] :is(#snow,#sky,#santa,.spark,.flake,.confetti,.coin,.bolt,.burst,.halo,.fw,.propsnow,.barspark,.crestwrap:before,.music-float,.dangle,.icicles,#ornament,#ornshadow){display:none!important}
-html[data-lite="1"] *,html[data-lite="1"] *:before,html[data-lite="1"] *:after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;animation:none!important;transition:none!important}
-html[data-lite="1"] .drain{animation:drain linear forwards!important}
 #main{contain:layout style}
 .staleflag{white-space:nowrap}
 
@@ -2760,7 +2739,7 @@ html[data-layout=phone] .j-logo img{width:78px;height:78px}
 .fnb-sub{display:block;margin-top:calc(var(--cu)*8);padding-top:calc(var(--cu)*8);border-top:calc(var(--cu)*3) solid var(--fnb-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:900;font-size:calc(var(--cu)*17);line-height:1.05;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
 @keyframes fnbslam{0%{opacity:0;transform:rotate(-24deg) scale(2.7)}52%{opacity:1;transform:rotate(-7deg) scale(.9)}72%{opacity:1;transform:rotate(-10.5deg) scale(1.07)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
 /* Black Tie stays quiet on the board. This one stamp still slams. */
-html[data-theme=blacktie]:not([data-lite="1"]) #celebrate .fnb-stamp{animation:fnbslam .55s .68s cubic-bezier(.16,1.25,.3,1) both!important}
+html[data-theme=blacktie] #celebrate .fnb-stamp{animation:fnbslam .55s .68s cubic-bezier(.16,1.25,.3,1) both!important}
 .cbatch .fnb-stamp{left:calc(var(--cu)*14);bottom:calc(var(--cu)*20)}
 .cbatch-n2 .fnb-stamp{width:calc(var(--cu)*306)}
 .cbatch-n2 .fnb-big{font-size:calc(var(--cu)*76)}
@@ -2781,7 +2760,7 @@ html[data-layout=phone] .bt .card .fnb-badge{grid-area:fnb;align-self:center}
 .fnb-big,.cbatch-n2 .fnb-big,.cbatch-n3 .fnb-big,.cbatch-n4 .fnb-big{font-size:47px}
 .fnb-sub,.cbatch-n2 .fnb-sub,.cbatch-n3 .fnb-sub,.cbatch-n4 .fnb-sub{font-size:10.5px;margin-top:6px;padding-top:6px;border-top-width:2.5px;letter-spacing:.09em}
 }
-@media(prefers-reduced-motion:reduce){html #celebrate .fnb-stamp,html[data-theme=blacktie]:not([data-lite="1"]) #celebrate .fnb-stamp{animation:none!important;transform:rotate(-9deg)}}
+@media(prefers-reduced-motion:reduce){html[data-theme=blacktie] #celebrate .fnb-stamp{animation:none!important;transform:rotate(-9deg)}}
 
 /* ===== Upload your pic QR (Roman, Dec 16, 2026) =====
    A second QR beside music, in a bright white and blue camera card so
@@ -3016,9 +2995,6 @@ html[data-layout=phone]:is([data-theme=halloween],[data-theme=newyear]) :is(head
    engine, more opaque glass, no celebration glyphs. The global Lite
    block already kills shadows, filters and animation, and hides
    .confetti and .fw. Canvas ids are deliberately not in that list. */
-html[data-lite="1"][data-theme=halloween]{--th-panel:linear-gradient(170deg,rgba(32,19,62,.86),rgba(15,8,34,.90) 60%);--th-arena:linear-gradient(180deg,rgba(24,14,50,.84),rgba(10,6,24,.88) 72%);--th-glow:transparent}
-html[data-lite="1"][data-theme=newyear]{--th-panel:linear-gradient(170deg,rgba(22,20,28,.88),rgba(10,10,14,.91) 60%);--th-arena:linear-gradient(180deg,rgba(17,15,23,.86),rgba(7,7,10,.90) 72%);--th-glow:transparent}
-html[data-lite="1"]:is([data-theme=halloween],[data-theme=newyear]) :is(.vtr-celeb-glyph,.vtr-celeb-bat){display:none!important}
 @media(prefers-reduced-motion:reduce){
  html:is([data-theme=halloween],[data-theme=newyear]) :is(.vtr-celeb-glyph,.vtr-celeb-bat){display:none!important}
 }
@@ -3608,8 +3584,6 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
  border-radius:0 0 50% 50%/0 0 22px 22px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .milestone .ms-glass{background:linear-gradient(163deg,rgba(255,255,246,.55),rgba(255,246,214,.38) 55%,rgba(255,250,224,.5))}}
-html[data-lite="1"] .milestone .ms-glass{background:linear-gradient(163deg,rgba(250,230,170,.82),rgba(240,205,110,.86));
- backdrop-filter:none;-webkit-backdrop-filter:none}
 .ms-spark{position:absolute;pointer-events:none;color:#fffbe8;line-height:1;
  text-shadow:0 0 14px rgba(255,255,230,.95),0 0 34px rgba(255,220,130,.8);
  animation:msspark 2.2s ease-in-out infinite}
@@ -3644,7 +3618,6 @@ html[data-lite="1"] .milestone .ms-glass{background:linear-gradient(163deg,rgba(
  .ms-threshold{right:8vw;bottom:5vh}
 }
 /* Lite and reduced: calm, static, still detailed */
-html[data-lite="1"] :is(.ms-gloss,.ms-sheen,.ms-spark){display:none!important}
 @media(prefers-reduced-motion:reduce){
  .milestone,.ms-copy>*,.ftile,.ccopy>*{animation:none!important}
  .ms-gloss,.ms-sheen,.ms-spark{display:none!important}
@@ -3701,7 +3674,6 @@ html[data-layout=phone] .raffle-grid{grid-template-columns:1fr 1fr;gap:8px}
 html[data-layout=phone] .prize-img{height:118px;flex:none}
 html[data-layout=phone] .prize figcaption{font-size:13px}
 html[data-layout=phone] .raffle-rules{grid-template-columns:1fr;font-size:13px;gap:5px}
-html[data-lite="1"] .raffle-banner:after,html[data-lite="1"] .raffle-spark{display:none}
 @media(prefers-reduced-motion:reduce){.raffle-banner:after,.raffle-spark,.prize-img img{animation:none!important}}
 html[data-layout=stage][data-theme=aptv] #celebrate .csingle .cphoto>img.full{border-radius:0;box-shadow:none}
 .cblock .cb-photo{width:100%;justify-self:stretch}
@@ -5444,7 +5416,6 @@ window.__vtrClock={paint:paintClock};
   for(var r=0;r<2;r++)for(var i=0;i<42;i++){var c=cols[(i+r*3)%6];
     h+='<span class="bulb'+(r?" r1":"")+'" style="left:'+(i*2.42+r*1.2)+'%;background:radial-gradient(circle at 36% 28%,#fff,'+c+' 58%);color:'+c+';animation-delay:'+((i%9)*.24+r*.5)+'s"></span>';}
   document.getElementById("lights").innerHTML=h;
-  if(document.documentElement.dataset.lite==="1")return;
   var sky="";
   for(var k=0;k<80;k++)sky+='<span class="spark" style="left:'+(((k*23.71+(k%5)*4.3)%96)+2)+'%;top:'+(((k*13.37+(k%7)*5.1)%96)+2)+'%;font-size:calc(var(--u)*'+(8+(k%4)*4)+');animation-delay:'+((k%11)*.31)+'s;animation-duration:'+(2+(k%5)*.6)+'s">✦</span>';
   document.getElementById("sky").insertAdjacentHTML("beforeend",sky);
@@ -5815,7 +5786,7 @@ function incentivesHTML(){
 (function(){
   var moves=["hop","jiggle","twitch"];
   function tick(force){
-    if(document.hidden||REDUCED||document.documentElement.dataset.lite==="1")return 0;
+    if(document.hidden||REDUCED)return 0;
     var imgs=Array.prototype.slice.call(document.querySelectorAll(".raffle .prize-img img"));
     if(!imgs.length)return 0;
     var busy=imgs.filter(function(x){return x.className;});
@@ -6374,7 +6345,8 @@ document.addEventListener("scroll",function(ev){
 },true);
 window.__vtrRoll={get done(){return rollDone;},get holdUntil(){return railHoldUntil;},shownAll:rollShownAll};
 document.querySelectorAll("[data-screen]").forEach(function(b){
-  b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;screen=b.dataset.screen;view="live";render();});
+  b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;screen=b.dataset.screen;view="live";render();
+    if(window.__vtrControlPublish)window.__vtrControlPublish({screen:screen});});
 });
 document.getElementById("autoBtn").textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
 document.getElementById("autoBtn").setAttribute("aria-pressed",auto?"true":"false");
@@ -6382,7 +6354,20 @@ document.getElementById("autoBtn").addEventListener("click",function(){
   auto=!auto;this.setAttribute("aria-pressed",auto?"true":"false");
   this.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";railSince=Date.now();arm();
 });
-document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();});
+document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
+/* Universal control (Roman, Dec 18, 2026): the shared-state poller at
+   the end of the page drives the screen through here, so a tab picked
+   on any screen lands on every screen. Direct state change only, it
+   never publishes, so two boards can never bounce a change back and
+   forth. */
+window.__vtrSetScreen=function(name){
+  manualScreenChoice=true;autoYesterday=false;
+  if(name==="yesterday")view="yesterday";
+  else if(ORDER.indexOf(name)>=0){screen=name;view="live";}
+  else return;
+  render();
+};
 /* roaming ornament: real hop physics between the producer tiles.
    Hops alternate a projectile bounce (parabolic arc, squash on
    impact, decaying rebound) with a spinning-top travel (fast spin
@@ -6393,7 +6378,7 @@ function startOrnament(){
   cancelAnimationFrame(ornRaf);
   var o=document.getElementById("ornament"),sh=document.getElementById("ornshadow"),host=document.getElementById("boardgrid");
   if(!o||!host)return;
-  if(REDUCED||document.documentElement.dataset.lite==="1"||document.hidden){o.style.display="none";if(sh)sh.style.display="none";return;}
+  if(REDUCED||document.hidden){o.style.display="none";if(sh)sh.style.display="none";return;}
   var size=o.offsetWidth||U(50),hgt=o.offsetHeight||U(53);
   if(sh)sh.style.width=Math.round(size*.9)+"px";
   function tiles(){
@@ -7010,7 +6995,7 @@ function startCelebrationMotion(root){
   var canvases=Array.prototype.slice.call((root||document).querySelectorAll(".cmotion"));
   if(!canvases.length)return;
   var sc=celebrationScene(),kind=sc[0],cols=sc[3];
-  var calm=REDUCED||document.documentElement.dataset.lite==="1";
+  var calm=REDUCED;
   CMOTION.items=canvases.map(function(cv,ci){
     var r=cv.getBoundingClientRect(),dpr=Math.min(1.25,window.devicePixelRatio||1);
     cv.width=Math.max(2,Math.round((r.width||600)*dpr));
@@ -7281,12 +7266,16 @@ function replayMilestone(){
   startMilestone(m);
 }
 document.addEventListener("click",function(ev){
-  if(ev.target.closest&&ev.target.closest("[data-ms-replay]"))replayMilestone();
+  if(ev.target.closest&&ev.target.closest("[data-ms-replay]")){
+    replayMilestone();
+    if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"milestone-replay"});
+  }
 });
 document.addEventListener("keydown",function(ev){
   if(ev.key!=="Enter"&&ev.key!==" ")return;
   var t=ev.target&&ev.target.closest?ev.target.closest("[data-ms-replay]"):null;
-  if(t){ev.preventDefault();replayMilestone();}
+  if(t){ev.preventDefault();replayMilestone();
+    if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"milestone-replay"});}
 });
 function milestoneHTML(m){
   var tier=MILESTONE_AT.indexOf(m.at)+1;
@@ -7600,6 +7589,16 @@ function num(v){return Number.isFinite(+v)?+v:0;}
    VTR logo. No initials fallback anywhere: no photo means the VTR
    logo, everywhere. */
 var PHOTO_BLOB={},PHOTO_PENDING={},photoRenderTimer=null;
+/* Same-origin photo manifest (Dec 18, 2026): the files that live in
+   this repo as assets/photos/<file>.b64. For these, the board renders
+   the same-origin copy FIRST and never waits on the mini link: the
+   hero and rows start on a transparent placeholder, the .b64 decode
+   swaps the real photo in the moment it lands, and only if that local
+   copy ever fails does the name fall back to the mini URL. The TV
+   browser showed blank Top 5 faces because it could not reach the
+   mini photo host at all; GitHub Pages it can always reach. */
+var PHOTO_LOCAL={"abraham-suid.webp":1,"adrien.webp":1,"alberto-velasquez-leon.jpg":1,"alexis-granda.webp":1,"andrea.webp":1,"andrew-macgregor.webp":1,"anthony-manuel.webp":1,"ashton.webp":1,"austin-may.webp":1,"baldemar-pilo.webp":1,"berto.webp":1,"brittany-vinje.webp":1,"caden.webp":1,"carson.webp":1,"cayden.webp":1,"charley.webp":1,"chris-amour.webp":1,"chris-bosco.webp":1,"christopher-jimenez-arango.webp":1,"corey-w.webp":1,"danny-k.webp":1,"dylan-n.webp":1,"emily-fonseca-2.webp":1,"emily-fonseca.jpg":1,"erick-orellana-reyes.jpg":1,"estevan-castro.webp":1,"fatima.webp":1,"felipe-inoa.webp":1,"frances-manuel.webp":1,"hector.webp":1,"ingrid.webp":1,"jackson-groves.webp":1,"jackson.webp":1,"jake-garrow.webp":1,"javi.webp":1,"jomar.webp":1,"jordan-b.webp":1,"jose-carrero.webp":1,"kelvin-colon.webp":1,"leo.webp":1,"lucien.webp":1,"nik.webp":1,"nitza.webp":1,"noah-h.webp":1,"rachel-armengol.webp":1,"railyn-fowler.webp":1,"ramon-gil.webp":1,"riley.webp":1,"roman-manuel-2.webp":1,"rosemary-medrano.webp":1,"sam-m.webp":1,"samantha-finkelstein.webp":1};
+var PHOTO_PLACEHOLDER="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 function queuePhotoUpgrade(file){
   if(!file||PHOTO_BLOB[file]||PHOTO_PENDING[file])return;
   PHOTO_PENDING[file]=1;
@@ -7612,11 +7611,19 @@ function queuePhotoUpgrade(file){
     var type=/\.png$/i.test(file)?"image/png":(/\.jpe?g$/i.test(file)?"image/jpeg":"image/webp");
     PHOTO_BLOB[file]=URL.createObjectURL(new Blob([bytes],{type:type}));
     Object.keys(PHOTO_URLS).forEach(function(n){
-      var a=PHOTO_ALT[n]||"",m=/\/photos\/([^\/?#]+)$/.exec(a);
+      var a=PHOTO_ALT[n]||"",m=/\/([^\/?#]+)$/.exec(a);
       if(m&&m[1]===file)PHOTO_URLS[n]=PHOTO_BLOB[file];});
     clearTimeout(photoRenderTimer);
     photoRenderTimer=setTimeout(function(){try{if(typeof render==="function")render(false);}catch(e){}},250);
-  }).catch(function(){PHOTO_PENDING[file]=2;});
+  }).catch(function(){PHOTO_PENDING[file]=2;
+    if(PHOTO_LOCAL[file]){
+      Object.keys(PHOTO_URLS).forEach(function(n){
+        if(PHOTO_URLS[n]!==PHOTO_PLACEHOLDER)return;
+        var a=PHOTO_ALT[n]||"",m=/\/([^\/?#]+)$/.exec(a);
+        if(m&&m[1]===file)PHOTO_URLS[n]=a;});
+      clearTimeout(photoRenderTimer);
+      photoRenderTimer=setTimeout(function(){try{if(typeof render==="function")render(false);}catch(e){}},250);
+    }});
 }
 function photoErr(img){
   if(!img||img.__peDone)return;
@@ -7650,8 +7657,9 @@ function applyBoard(d,failed){
   PHOTO_URLS={};PHOTO_ALT={};
   (d.monthRanked||[]).concat(d.weekRanked||[],d.yesterdayRanked||[],ranked,d.recentSales||[],d.latestSale?[d.latestSale]:[]).forEach(function(p){
     var u=p&&safePhoto(p.photo);if(u&&p.name){PHOTO_ALT[p.name]=u;
-      var m=/\/photos\/([^\/?#]+)$/.exec(u),f=m?m[1]:null;
-      PHOTO_URLS[p.name]=(f&&PHOTO_BLOB[f])?PHOTO_BLOB[f]:u;
+      var m=/\/([^\/?#]+)$/.exec(u),f=m?m[1]:null;
+      if(f&&PHOTO_LOCAL[f])PHOTO_URLS[p.name]=PHOTO_BLOB[f]||PHOTO_PLACEHOLDER;
+      else PHOTO_URLS[p.name]=(f&&PHOTO_BLOB[f])?PHOTO_BLOB[f]:u;
       if(f)queuePhotoUpgrade(f);}});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
     e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
@@ -7783,45 +7791,6 @@ function pollBoard(){
 }
 
 
-/* Cast receiver data relay (Dec 16, 2026). Chrome's offscreen
-   Presentation receiver is denied local network access, so its own
-   board.json fetch to the mini fails instantly and the TV sat at $0.
-   The casting tab, which can reach the mini, sends the same public
-   sanitized board and metrics JSON over the PresentationConnection.
-   Normal tabs never call this. */
-window.__vtrReceiveBoard=function(p){
-  try{
-    var d=p&&p.board;
-    if(!d||typeof d!=="object")return false;
-    if(p.metrics&&Array.isArray(p.metrics.agents)){
-      METRICS=p.metrics;METRICS_STATE="live";window.__vtrLastMetrics=p.metrics;
-    }
-    var first=!relayedBoard;
-    relayedBoard=true;lastGood=d;window.__vtrLastBoard=d;LOAD_STATE="live";
-    applyBoard(d,false);render(true);
-    var sales=boardSales(d);
-    if(first||firstLoad){
-      sales.forEach(function(x){seenSaleKeys[saleKey(x)]=1;});
-    }else{
-      var fresh=[];
-      sales.forEach(function(x){
-        var k=saleKey(x);
-        if(seenSaleKeys[k])updateCelebrationNote(x);
-        else{seenSaleKeys[k]=1;fresh.push(x);}
-      });
-      fresh.sort(function(a,b){
-        return (num(a.tsMs||Date.parse(a.ts))-num(b.tsMs||Date.parse(b.ts)))||
-               String(a.name).localeCompare(String(b.name));
-      });
-      if(fresh.length)ingestSaleCelebrations(fresh);
-    }
-    checkMilestones();
-    firstLoad=false;
-    var t=document.getElementById("vtrCastToast");if(t)t.style.display="none";
-    return true;
-  }catch(e){return false;}
-};
-
 /* Theme switch re-renders wording from memory, same state, no fetch. */
 window.__vtrRenderBoard=function(){render(true);};
 /* Last good board from this browser, public data only. Shows instantly
@@ -7868,7 +7837,7 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel .vm-head{display:flex;align-items:center;gap:8px}
 #vtrMusicPanel .vm-title{flex:1;font-weight:900;letter-spacing:.08em;font-size:13px;color:#ffe9a8}
 #vtrMusicPanel .vm-head button{padding:2px 11px;font-size:13px}
-#vtrPlayerWrap{flex:none;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#vtrPlayerWrap{position:absolute;left:10px;top:10px;width:320px;height:180px;opacity:0;pointer-events:none;overflow:hidden}
 #vtrPlayerWrap iframe{width:100%;height:100%;display:block;border:0}
 #vtrMusicStatus{font-size:13px;font-weight:800;color:#fef9c3;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vtrMusicPanel .vm-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
@@ -7877,10 +7846,6 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel input[type=text]::placeholder{color:rgba(255,255,255,.55)}
 #vtrMusicPanel input[type=range]{flex:1;accent-color:#3dff8f}
 #vtrMusicVolPct{flex:none;min-width:44px;text-align:right;font-size:13px;font-weight:900}
-#vtrTvRow .vm-tv-label{font-size:13px;font-weight:900;letter-spacing:.02em}
-#vtrTvStatus{font-size:12px;font-weight:700;color:#fef9c3;flex:1;min-width:120px}
-#vtrSkipAdRow .vm-tv-label{font-size:13px;font-weight:900;letter-spacing:.02em}
-#vtrSkipAdStatus{font-size:12px;font-weight:700;color:#fef9c3;flex:1;min-width:120px}
 #vtrQueueList .vm-art{position:relative;width:34px;height:34px;border-radius:7px;flex:none;overflow:hidden;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px;color:rgba(255,255,255,.75)}
 #vtrQueueList .vm-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #vtrQueueList{list-style:none;margin:0;padding:0;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:5px}
@@ -7956,8 +7921,6 @@ html[data-theme=blacktie] #vtrMusicPanel{background:rgba(18,18,20,.79)}
 html[data-theme=minimal] #vtrMusicPanel{background:linear-gradient(180deg,rgba(255,255,255,.81),rgba(244,246,249,.85))}
 html[data-theme=marble] #vtrMusicPanel{background:linear-gradient(180deg,rgba(253,250,243,.81),rgba(240,230,210,.85))}
 #vtrPanelQRCode{background:#ffffff}
-html[data-lite="1"] body #vtrMusicPanel{background:rgba(10,13,15,.96);backdrop-filter:none;-webkit-backdrop-filter:none}
-html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicPanel{background:rgba(252,250,246,.97)}
 
 /* Real glass music player (Roman, Dec 17, 2026). Diagnosis: the Dec 16
    panel was 75 to 85 percent opaque, 512px wide, with solid buttons and
@@ -7976,7 +7939,7 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
  text-shadow:0 1px 8px rgba(0,0,0,.8)}
 #vtrMusicPanel.mini{width:296px}
 #vtrMusicPanel .vm-body{gap:7px}
-#vtrPlayerWrap{background:rgba(0,0,0,.18)}
+/* audio only: the player wrap never paints (see #vtrPlayerWrap above) */
 #vtrSongList{height:124px}
 #vtrQueueList{max-height:84px}
 #vtrPanelQRCode{width:82px;height:82px;background:#ffffff}
@@ -8029,8 +7992,6 @@ html[data-theme=blacktie] body #vtrMusicPanel{background:rgba(18,18,20,0.33);
  text-shadow:0 1px 8px rgba(0,0,0,.8)!important}
 html[data-theme=minimal] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(255,255,255,0.33),rgba(244,246,249,0.39))}
 html[data-theme=marble] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(253,250,243,0.33),rgba(240,230,210,0.39))}
-html[data-lite="1"] body #vtrMusicPanel{background:rgba(10,13,15,.78)}
-html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicPanel{background:rgba(252,250,246,.82)}
 @media(max-width:560px){#vtrMusicPanel{width:calc(100vw - 20px)}}
 </style>
 <div id="vtrAudioDock">
@@ -8043,7 +8004,10 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
     <span class="vm-title">🎄 VTR OFFICE MUSIC</span>
     <button type="button" id="vtrMusicMin" title="Collapse the player" aria-label="Collapse the player">−</button>
   </div>
-  <div id="vtrPlayerWrap"><div id="vtrPlayer"></div></div>
+  <!-- Audio only (Roman, Dec 18, 2026): the YouTube player stays a real
+       laid-out 320x180 frame so playback never stalls, but it is fully
+       transparent and untappable. Music is heard, video is never seen. -->
+  <div id="vtrPlayerWrap" aria-hidden="true"><div id="vtrPlayer"></div></div>
   <div class="vm-body">
     <div id="vtrPanelQR"><div id="vtrPanelQRCode" aria-label="QR code to pick the next song"></div><div><b>SCAN TO PICK THE NEXT SONG</b><span>No login. QR songs land in this queue.</span></div></div>
     <div id="vtrMusicStatus">Saved songs cycle while sound is on. Fresh requests play first.</div>
@@ -8058,18 +8022,6 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
       <input type="range" id="vtrMusicVol" min="0" max="100" value="100" aria-label="Music volume">
       <span id="vtrMusicVolPct" aria-live="polite">100%</span>
     </div>
-    <div class="vm-row" id="vtrTvRow">
-      <span class="vm-tv-label">📺 TV volume</span>
-      <button type="button" id="vtrTvDown" title="Turn the office TV down">− Down</button>
-      <button type="button" id="vtrTvUp" title="Turn the office TV up">+ Up</button>
-      <button type="button" id="vtrTvMute" title="Mute or unmute the office TV">Mute</button>
-      <span id="vtrTvStatus" aria-live="polite"></span>
-    </div>
-    <div class="vm-row" id="vtrSkipAdRow">
-      <span class="vm-tv-label">📺 Ad on the TV?</span>
-      <button type="button" id="vtrSkipAd" title="Press YouTube's Skip Ad button inside this board for you. Works right after a song starts.">⏩ Skip Ad</button>
-      <span id="vtrSkipAdStatus" aria-live="polite"></span>
-    </div>
     <div class="vm-label">UP NEXT <span id="vtrFreshBadge"></span></div>
     <ul id="vtrQueueList"></ul>
     <div id="vtrMusicTabs" role="tablist" aria-label="Song lists">
@@ -8079,14 +8031,14 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
     </div>
     <div id="vtrListMeta"></div>
     <ul id="vtrSongList"></ul>
-    <div class="vm-note">Every song anyone adds is saved to the office playlist for good. A new song plays right away, then saved songs cycle, favorites sooner. Skip never deletes. Sale sounds duck the music.</div>
+    <div class="vm-note">Every song anyone adds is saved to the office playlist for good. A new song plays right away, then saved songs cycle on shuffle. Skip never deletes. Sale sounds duck the music.</div>
   </div>
 </div>
 <script>
 (function(){
 "use strict";
 var PLAYLIST_ID="PLC6nhzGk74KY"; /* VTR Office Queue, unlisted collaborative */
-var CHRISTMAS_PLAYLIST_ID="PLTrMHueTF_026J7_zLNCF4EkZ4r73o176"; /* Public YouTube "Christmas Music" playlist, 71 songs when checked Dec 15, 2026. Streamed in the visible player, nothing downloaded. Blocked videos skip through onYTError. */
+var CHRISTMAS_PLAYLIST_ID="PLTrMHueTF_026J7_zLNCF4EkZ4r73o176"; /* Public YouTube "Christmas Music" playlist, 71 songs when checked Dec 15, 2026. Played in the audio-only player, nothing downloaded. Blocked videos skip through onYTError. */
 var MUSIC_API="https://romans-mac-mini.tail78e8af.ts.net/public-music";
 /* ?musicapi= is for local tests only. https, or plain http on 127.0.0.1. */
 try{
@@ -8100,13 +8052,13 @@ var $=function(id){return document.getElementById(id);};
 /* This browser keeps volume only. An old local queue, current song
    included, is held once as legacy until it merges into the server
    library, then dropped. The server owns every song after that. */
-var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:true,lastPickSeq:0}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. lastPickSeq: newest QR pick event this board has applied (Dec 17, 2026, 10:21 PM order). */
-var volumeMigrated=false;
+var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:false,lastPickSeq:0,defaultsDec18:true}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. lastPickSeq: newest QR pick event this board has applied (Dec 17, 2026, 10:21 PM order). Music starts ON (Roman, Dec 18, 2026, reversing the Dec 17 muted default). */
+var volumeMigrated=false,defaultsMigrated=false;
 try{
   var saved=JSON.parse(localStorage.getItem(STORE)||"null");
   if(saved){
     if(Number.isFinite(+saved.volume))state.volume=Math.max(0,Math.min(100,+saved.volume));
-    if(typeof saved.musicMuted==="boolean")state.musicMuted=saved.musicMuted; /* A saved Music on or off choice wins over the muted default (Roman, Dec 17, 2026), same store as the volume */
+    if(typeof saved.musicMuted==="boolean")state.musicMuted=saved.musicMuted; /* A saved Music on or off choice wins over the default, same store as the volume. The Dec 18, 2026 migration below flips pre-Dec-18 stores to music ON exactly once. */
     if(Number.isFinite(+saved.lastPickSeq))state.lastPickSeq=Math.max(0,Math.floor(+saved.lastPickSeq));
     /* One time V3 migration, Dec 16, 2026: any prior saved level
        becomes 100 once. The V2 pass only caught exact 70, so a casting
@@ -8114,6 +8066,7 @@ try{
        Explicit slider moves after V3 always win and stick. */
     if(!saved.volumeFullV3){state.volume=100;volumeMigrated=true;}
     if(saved.libraryMerged)state.libraryMerged=true;
+    if(saved.defaultsDec18)defaultsMigrated=true;
     var legacy=Array.isArray(saved.legacy)?saved.legacy:null;
     if(!legacy&&!saved.libraryMerged&&(Array.isArray(saved.queue)||saved.current)){
       var seen={};legacy=[];
@@ -8130,6 +8083,11 @@ try{
 }catch(e){}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
 if(volumeMigrated)save();
+/* One-time migration to the Dec 18, 2026 defaults: a store saved
+   under the old music-muted-by-default rule flips to music ON once
+   and grows the flag, so it never flips again. A Music off chosen
+   after this sticks like any other saved choice. */
+if(!defaultsMigrated){state.musicMuted=false;save();}
 /* Music mute (Roman, Dec 17, 2026): the nav button silences ONLY the
    music stream. Every player.setVolume below goes through effVol, so
    a muted board sends 0 to the YouTube player no matter which path
@@ -8152,7 +8110,7 @@ function applyMusicLevel(){
 }
 
 /* ---------- sale sound, Roman's cha-ching file, synth fallback ---------- */
-var ctx=null,master=null,muted=false,soundsPlayed=0;
+var ctx=null,master=null,muted=false,soundsPlayed=0,soundWanted=true;
 function ensureCtx(){
   if(ctx)return ctx;
   var AC=window.AudioContext||window.webkitAudioContext;
@@ -8295,28 +8253,48 @@ function playSynthSaleSound(count,fnb){
   return true;
 }
 var soundBtn=$("vtrSoundBtn");
+/* Sound is ON by default (Roman, Dec 18, 2026). soundWanted is the
+   honest state and the button reads it from the first paint: on,
+   until a person turns it off. Browsers still refuse actual noise
+   before the first touch, so until then the context simply does not
+   exist yet and the first gesture anywhere arms it (below). The
+   state never pretends to be off while it is waiting for that tap. */
 function paintSound(){
-  if(!ctx){soundBtn.textContent="🔔 Turn sound on";soundBtn.classList.add("needs-click");}
-  else if(muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");}
+  if(!soundWanted||muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");}
   else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");}
 }
+function soundIsOn(){return soundWanted&&!muted;}
 function enableSound(){
   ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();
-  muted=false;paintSound();
+  soundWanted=true;muted=false;paintSound();
 }
 soundBtn.addEventListener("click",function(){
-  if(!ctx){
+  if(!soundWanted||!ctx){
     /* Start the music inside this same click, no delay. The YouTube API was
        preloaded at page load, so the player can be created right now while
        the browser still counts this as the user's gesture. The sale sound
        overlaps and ducks the music instead of pushing it 600ms later. */
+    var first=!ctx;
     enableSound();
     resumeIntended();
-    playSaleSound();duckMusic();
+    if(first){playSaleSound();duckMusic();}
   }
   else if(muted){enableSound();resumeIntended();}
-  else{muted=true;clearTimeout(watchdogTimer);paintSound();}
+  else{soundWanted=false;muted=true;clearTimeout(watchdogTimer);paintSound();}
+  if(window.__vtrControlPublish)window.__vtrControlPublish({soundOn:soundIsOn()});
 });
+/* First gesture arms the sound (Roman, Dec 18, 2026): sound and music
+   are on by default, but a browser will not make noise before a
+   person touches the page. The first tap or click anywhere creates
+   the context and starts what is intended, so the board comes alive
+   on the first touch instead of sitting in a fake off state. The
+   sound button itself is skipped here, its own click handles it. */
+document.addEventListener("pointerdown",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("#vtrSoundBtn"))return;
+  if(!soundWanted)return;
+  if(!ctx){enableSound();resumeIntended();}
+  else if(ctx.state==="suspended")ctx.resume();
+},{capture:true});
 /* The dock Test button was removed (Roman, Dec 17, 2026). playSaleSound stays: the sound button and every sale celebration call it. */
 
 /* ---------- YouTube player, fresh requests and the office playlist ----------
@@ -8351,6 +8329,16 @@ var seenFreshIds={},musicPollSeen=false,reloadStartDone=false;
 function validVideoId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{11}$/.test(id);}
 function validListId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{10,64}$/.test(id);}
 var panel=$("vtrMusicPanel"),statusEl=$("vtrMusicStatus");
+/* Queue minimized by default (Roman, Dec 18, 2026): automatic starts
+   bring the player up as the mini strip, never the full panel. Only a
+   person's own tap on the Music Queue or collapse buttons counts as
+   opening it on purpose, and from then on playback keeps it as they
+   left it. */
+var panelTouched=false;
+function showPanelForPlayback(){
+  panel.classList.add("open");
+  if(!panelTouched)panel.classList.add("mini");
+}
 function setStatus(s){statusEl.textContent=s;statusEl.title=s;}
 function escA(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function numA(v){return Number.isFinite(+v)?+v:0;}
@@ -8380,15 +8368,38 @@ function waitHours(s,now){
 }
 function cyclePriority(s,now){return waitHours(s,now)*cycleWeight(s);}
 function playableLibrary(){return library.filter(function(s){return validVideoId(s.youtubeId)&&!s.unplayable;});}
-function pickCycleSong(excludeId,now){
-  now=now||Date.now();
-  var pool=playableLibrary();
-  if(excludeId&&pool.length>1)pool=pool.filter(function(s){return s.youtubeId!==excludeId;});
-  if(!pool.length)return null;
-  return pool.slice().sort(function(a,b){
-    return (cyclePriority(b,now)-cyclePriority(a,now))||(tasteOf(b)-tasteOf(a))||
-      (waitHours(b,now)-waitHours(a,now))||String(a.youtubeId).localeCompare(String(b.youtubeId));
-  })[0];
+/* Office cycle order (Roman, Dec 18, 2026): SHUFFLE. The saved
+   songs play from a shuffled bag, so the board does not start on the
+   same song every launch and no song repeats until the whole pool
+   has cycled. When the bag empties it reshuffles, never opening with
+   the song that just played. This replaces the Dec 16 deterministic
+   priority rule below (kept only because older test tooling imports
+   it), which kept opening on the same song. Fresh requests still
+   jump the line in arrival order, and a tap on a song plays it now. */
+var cycleBag=[];
+function refillCycleBag(excludeId){
+  var ids=playableLibrary().map(function(s){return s.youtubeId;});
+  for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ids[i];ids[i]=ids[j];ids[j]=t;}
+  if(ids.length>1&&excludeId&&ids[0]===excludeId)ids.push(ids.shift());
+  cycleBag=ids;
+}
+function pickCycleSong(excludeId){
+  cycleBag=cycleBag.filter(function(id){var s=librarySong(id);return s&&validVideoId(s.youtubeId)&&!s.unplayable;});
+  if(!cycleBag.length)refillCycleBag(excludeId);
+  if(!cycleBag.length)return null;
+  var id=cycleBag.shift();
+  if(id===excludeId&&cycleBag.length){cycleBag.push(id);id=cycleBag.shift();}
+  return librarySong(id);
+}
+/* The reload opener (Dec 18, 2026): only a song somebody just
+   requested earns the first slot, newest first. With nothing fresh
+   waiting, the opener comes from the shuffle bag like everything
+   else, so a plain relaunch never starts on the same song twice.
+   This replaces the Dec 16 last-added-library opener rule. */
+function firstFreshSong(){
+  var waiting=freshWaiting().filter(function(r){var s=librarySong(r.id);return !s||!s.unplayable;});
+  if(!waiting.length)return null;
+  return waiting.slice().sort(function(a,b){return (songTime(b.createdAt)-songTime(a.createdAt))||(waiting.indexOf(b)-waiting.indexOf(a));})[0];
 }
 function lastAddedSong(){
   /* Roman Dec 16, 2026: a reload starts with the last song someone
@@ -8437,7 +8448,7 @@ function paintSongList(){
   var ul=$("vtrSongList"),meta=$("vtrListMeta");
   if(activeTab==="office"){
     meta.textContent=musicDown?"Music service is down. The board is fine, retrying every 5 seconds."
-      :library.length+" saved songs. Songs never disappear. Favorites first.";
+      :library.length+" saved songs. Songs never disappear. Saved songs play on shuffle.";
     if(!library.length){ul.innerHTML='<li class="vm-empty">No saved songs yet. Scan the QR or pick from a YouTube list.</li>';return;}
     var next=freshWaiting()[0]||null;
     var cycleNext=next?null:pickCycleSong(currentSong?currentSong.id:lastSongId);
@@ -8629,7 +8640,7 @@ function playSong(song,kind){
   reloadStartDone=true;
   mode="queue";currentSong=song;currentSong.kind=kind;currentSong.startedSent=false;retryKey="";
   beginAttempt();
-  panel.classList.add("open");
+  showPanelForPlayback();
   setStatus("♪ "+song.title+(kind==="cycle"?" · office playlist":""));
   paintMusic();
   loadAPI({type:"video",id:song.id});
@@ -8639,8 +8650,8 @@ function advance(){
   if(!ctx||muted||userPaused)return false; /* sound off never advances */
   if(!reloadStartDone){
     reloadStartDone=true;
-    var first=lastAddedSong();
-    if(first)return playSong(first,first.requestId?"fresh":"cycle");
+    var first=firstFreshSong();
+    if(first)return playSong(first,"fresh");
   }
   var waiting=freshWaiting();
   if(waiting.length)return playSong(waiting[0],"fresh");
@@ -8701,7 +8712,7 @@ function takeover(song){
   mode="queue";currentSong=song;currentSong.kind="fresh";currentSong.startedSent=false;
   blocked=true;intendedPlaying=false;
   panel.classList.add("open");panel.classList.remove("mini");
-  setStatus("▶ "+song.title+" is up. Tap Turn sound on to play it.");
+  setStatus("▶ "+song.title+" is up. Tap Sound on to play it.");
   paintPlayBtn();paintMusic();
   return true;
 }
@@ -8711,17 +8722,17 @@ function resumeIntended(){
   if(!ctx||muted||userPaused)return;
   if(mode==="queue"&&currentSong){
     intendedPlaying=true;blocked=false;watchdogRetried=false;paintPlayBtn();
-    panel.classList.add("open");
+    showPanelForPlayback();
     if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
     else loadAPI({type:"video",id:currentSong.id});
   }
   else if(mode==="playlist"&&currentSpec){
     intendedPlaying=true;blocked=false;watchdogRetried=false;paintPlayBtn();
-    panel.classList.add("open");
+    showPanelForPlayback();
     if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
     else loadAPI(currentSpec);
   }
-  else if(mode==="none"&&(freshWaiting().length||playableLibrary().length)){panel.classList.add("open");advance();}
+  else if(mode==="none"&&(freshWaiting().length||playableLibrary().length)){showPanelForPlayback();advance();}
 }
 function savePlaylistResume(nextIndex){
   var idx=nextIndex;
@@ -8829,7 +8840,7 @@ function addSong(body){
     return pollMusic();
   }).then(function(){
     if(mode==="none"&&ctx&&!muted&&!userPaused)advance();
-    else if(!ctx||muted)setStatus("Saved to the office playlist. Tap Turn sound on to play it.");
+    else if(!ctx||muted)setStatus("Saved to the office playlist. Tap Sound on to play it.");
     else if(mode!=="none")setStatus("Saved to the office playlist.");
     paintMusic();
     return true;
@@ -8850,10 +8861,11 @@ function duckMusic(ms){
     if(playerReady&&player)try{player.setVolume(effVol(state.volume));}catch(e){}},ms||2400);
 }
 $("vtrMusicBtn").addEventListener("click",function(){
-  if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();return;}
+  panelTouched=true;
+  if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();pubPanel();return;}
   panel.classList.add("open");panel.classList.remove("mini");preloadYouTubeAPI();
   if(Date.now()-playlistsAt>60000)loadPlaylists();
-  paintMusic();
+  paintMusic();pubPanel();
 });
 function shrinkPanel(){
   if(ytState===1||ytState===3)panel.classList.add("mini");
@@ -8874,7 +8886,9 @@ function paintMusicMin(){
 new MutationObserver(paintMusicMin).observe(panel,{attributes:true,attributeFilter:["class"]});
 paintMusicMin();
 $("vtrMusicMin").addEventListener("click",function(){
+  panelTouched=true;
   if(panel.classList.contains("mini"))panel.classList.remove("mini");else shrinkPanel();
+  pubPanel();
 });
 document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){
   b.addEventListener("click",function(){activeTab=b.dataset.tab;paintSongList();});
@@ -8941,6 +8955,7 @@ function paintMusicMute(){
 function unmuteMusicForPick(){
   if(!state.musicMuted)return;
   state.musicMuted=false;save();paintMusicMute();applyMusicLevel();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:false});
 }
 /* QR pick wake (Roman, Dec 17, 2026, 10:21 PM order): when a song
    is picked on the QR music page, the service stamps the pick
@@ -8969,58 +8984,15 @@ function applyQrPick(d){
 paintMusicMute();
 if(musicMuteBtn)musicMuteBtn.addEventListener("click",function(){
   state.musicMuted=!state.musicMuted;save();paintMusicMute();applyMusicLevel();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});
+});
+vol.addEventListener("change",function(){
+  if(window.__vtrControlPublish)window.__vtrControlPublish({musicVolume:state.volume});
 });
 vol.addEventListener("input",function(){
   state.volume=Number(vol.value);state.volumeFullV2=true;state.volumeFullV3=true;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
   if(playerReady)try{player.setVolume(effVol(state.volume));}catch(e){}
 });
-/* TV volume buttons (Roman, Dec 17, 2026, 10:21 PM order): the
-   office TV's OWN volume, not the music slider above. Casting put
-   the volume on the source, so the TV remote's volume keys do
-   nothing; the music service sends the same keys to the TV over
-   the network instead. The first press pairs: the TV asks Allow
-   on screen for "VTR Board" and the service waits for the tap, so
-   a first press can take a few seconds. Every outcome lands in the
-   small status next to the buttons, never silent. */
-var tvStatusEl=$("vtrTvStatus");
-function tvSay(msg){if(tvStatusEl)tvStatusEl.textContent=msg||"";}
-function tvVolume(action){
-  tvSay("Sending to the TV…");
-  return fetch(MUSIC_API+"/tv-volume",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:action})})
-    .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return{status:r.status,d:d};});})
-    .then(function(res){
-      var d=res.d||{};
-      if(d.ok)tvSay(action==="up"?"TV volume up.":action==="down"?"TV volume down.":"TV mute sent.");
-      else tvSay(d.message||("TV volume failed (HTTP "+res.status+")."));
-      return d;
-    })
-    .catch(function(){tvSay("TV volume failed: the music service did not answer.");return null;});
-}
-[["vtrTvUp","up"],["vtrTvDown","down"],["vtrTvMute","mute"]].forEach(function(pair){
-  var b=$(pair[0]);if(b)b.addEventListener("click",function(){tvVolume(pair[1]);});
-});
-/* Skip Ad (Roman, Dec 18, 2026, 1:34 AM order): the TV shows this
-   tab mirrored and cannot be clicked, so the music service presses
-   YouTube's Skip button inside this tab over the mini's browser
-   control channel. The service only accepts a press right after a
-   song starts, while an ad could actually be up (the embed API
-   cannot see ads), and every outcome, refused ones included, lands
-   in the small status next to the button, never silent. */
-var skipAdStatusEl=$("vtrSkipAdStatus");
-function skipAdSay(msg){if(skipAdStatusEl)skipAdStatusEl.textContent=msg||"";}
-function skipAd(){
-  skipAdSay("Pressing Skip Ad on the board…");
-  return fetch(MUSIC_API+"/skip-ad",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
-    .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return{status:r.status,d:d};});})
-    .then(function(res){
-      var d=res.d||{};
-      if(d.ok)skipAdSay("Skip Ad pressed on the board.");
-      else skipAdSay(d.message||("Skip Ad failed (HTTP "+res.status+")."));
-      return d;
-    })
-    .catch(function(){skipAdSay("Skip Ad failed: the music service did not answer.");return null;});
-}
-var skipAdBtn=$("vtrSkipAd");if(skipAdBtn)skipAdBtn.addEventListener("click",function(){skipAd();});
 paintMusic();paintSound(); /* YouTube loads only when music is opened or played */
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
 
@@ -9120,6 +9092,38 @@ setInterval(pollMusic,5000);
 
 /* Board hook. kind: "sale" real new sale, "replay" clicked picture.
    Anything else, including the first-load test view, stays silent. */
+/* Universal control setters (Roman, Dec 18, 2026). The shared-state
+   poller at the end of the page calls these when another screen
+   changed something. They move local state exactly like the matching
+   button would, but they never publish, so nothing echoes back. */
+function panelState(){
+  return !panel.classList.contains("open")?"closed"
+    :panel.classList.contains("mini")?"mini":"open";
+}
+function pubPanel(){
+  if(window.__vtrControlPublish)window.__vtrControlPublish({panel:panelState()});
+}
+function setSound(on){
+  if(on){soundWanted=true;enableSound();resumeIntended();}
+  else{soundWanted=false;muted=true;clearTimeout(watchdogTimer);paintSound();}
+}
+function setMusicMuted(b){
+  b=!!b;
+  if(state.musicMuted!==b){state.musicMuted=b;save();}
+  paintMusicMute();applyMusicLevel();
+}
+function setMusicVolume(v){
+  v=Math.max(0,Math.min(100,Math.round(+v)||0));
+  state.volume=v;state.volumeFullV2=true;state.volumeFullV3=true;
+  vol.value=v;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
+  if(playerReady)try{player.setVolume(effVol(v));}catch(e){}
+}
+function setPanel(mode){
+  if(mode==="closed")panel.classList.remove("open","mini");
+  else if(mode==="mini")panel.classList.add("open","mini");
+  else if(mode==="open")panel.classList.remove("mini"),panel.classList.add("open");
+  paintMusicMin();
+}
 window.VTR_AUDIO={
   onCelebration:function(kind,count,fnb){
     if(kind!=="sale"&&kind!=="replay")return;
@@ -9128,12 +9132,12 @@ window.VTR_AUDIO={
     if(playSaleSound(n,fnb===true))duckMusic(fnb?4300:2400+(n-1)*300);
   },
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
-  addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,tvVolume:tvVolume,skipAd:skipAd,
+  addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
   christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,
   pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
   pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
   setTab:function(k){activeTab=k;paintSongList();},
-  state:function(){return{soundOn:!!ctx,muted:muted,soundsPlayed:soundsPlayed,
+  state:function(){return{soundOn:!!ctx,soundWanted:soundWanted,muted:muted,soundsPlayed:soundsPlayed,
     ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,
     chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,
       duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,
@@ -9199,7 +9203,8 @@ btn.addEventListener("click",function(e){
   if(open){var cur=menu.querySelector('[aria-checked="true"]');if(cur)cur.focus();}
 });
 menu.querySelectorAll("[data-theme-pick]").forEach(function(b){
-  b.addEventListener("click",function(){applyTheme(b.dataset.themePick,true);closeMenu();btn.focus();});
+  b.addEventListener("click",function(){applyTheme(b.dataset.themePick,true);closeMenu();btn.focus();
+    if(window.__vtrControlPublish)window.__vtrControlPublish({theme:b.dataset.themePick});});
 });
 menu.addEventListener("keydown",function(e){
   var items=Array.prototype.slice.call(menu.querySelectorAll("button"));
@@ -9220,158 +9225,6 @@ window.__vtrTheme={apply:applyTheme,current:T.name,def:T.def,order:T.order.slice
 })();
 </script>
 
-<!-- In-board Cast button (Roman, Dec 16, 2026). Desktop Chrome
-     Presentation API: PresentationRequest(board URL).start() opens
-     Chrome's own Cast picker, Chrome renders this page and mirrors it
-     to an advertising Cast receiver. No Cast app registration.
-     Hard limit: it cannot find a TV whose Google Cast service is off
-     or hung. Dec 16 the office Samsung advertised zero _googlecast,
-     DIAL only, so the TV setting or a cold reboot still comes first.
-     NEVER set navigator.presentation.defaultRequest here. Proven
-     Dec 16 4:16 PM: it hijacked Chrome's own Cast menu away from
-     plain tab mirroring into an offscreen ?present=1 receiver, and
-     Chrome denied that receiver local network access to the mini,
-     so every board.json fetch failed and the TV sat blank at $0
-     while the mini tab was full. Chrome's menu must stay tab cast.
-     Only this button starts a Presentation, and the casting tab
-     relays the public board data to its receiver. -->
-<style>
-#vtrCastToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;max-width:min(680px,92vw);padding:14px 20px;border-radius:14px;background:rgba(10,10,14,.94);color:#fff;font:600 17px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5);display:none}
-#vtrCastBtn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
-#vtrCastBtnMini{display:inline-flex;align-items:center;justify-content:center;padding:2px 9px;line-height:0;flex:none}
-#vtrCastBtnMini[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:1px}
-</style>
-<div id="vtrCastToast" role="status" aria-live="polite"></div>
-<script>
-(function(){
-"use strict";
-var params=new URLSearchParams(location.search);
-var receiving=params.get("present")==="1"||!!(navigator.presentation&&navigator.presentation.receiver);
-function boardURL(){
-  var u=new URL(location.pathname,location.origin),q=u.searchParams;
-  q.set("present","1");
-  var theme=document.documentElement.dataset.theme;if(theme)q.set("theme",theme);
-  var scr=document.documentElement.dataset.screen;
-  /* Board stays implicit so empty-today opens Yesterday on the TV too. */
-  if(scr==="race"||scr==="metrics")q.set("screen",scr);
-  ["data","music"].forEach(function(k){if(params.get(k))q.set(k,params.get(k));});
-  return u.href;
-}
-window.__vtrCast={receiving:receiving,boardURL:boardURL,connection:null};
-if(receiving){
-  document.documentElement.dataset.present="1";
-  /* Data comes from the casting tab over the PresentationConnection.
-     This receiver cannot fetch the mini itself, Chrome denies it
-     local network access. A direct ?present=1 tab has no receiver
-     and just polls normally. */
-  try{
-    var recv=navigator.presentation&&navigator.presentation.receiver;
-    if(recv&&recv.connectionList)recv.connectionList.then(function(list){
-      function wire(c){
-        c.onmessage=function(e){
-          try{
-            if(window.__vtrReceiveBoard(JSON.parse(e.data))){
-              var t=document.getElementById("vtrCastToast");if(t)t.style.display="none";
-            }
-          }catch(err){}
-        };
-      }
-      (list.connections||[]).forEach(wire);
-      list.onconnectionavailable=function(e){wire(e.connection);};
-    }).catch(function(){});
-  }catch(e){}
-  /* Never a silent blank TV. */
-  setTimeout(function(){
-    if(!window.__vtrLastBoard){
-      var t=document.getElementById("vtrCastToast");
-      if(t){t.textContent="Waiting for board data from the casting tab. If this stays, stop Cast and use Chrome's Cast menu, Cast tab.";t.style.display="block";}
-    }
-  },6000);
-  /* Sensible sound attempt only. Chrome autoplay rules may still block
-     audio in the presented page; the sound button stays visible and
-     nothing here claims sound is on. */
-  setTimeout(function(){var b=document.getElementById("vtrSoundBtn");if(b)b.click();},1400);
-  return;
-}
-/* Chrome's own Cast menu stays plain tab mirroring, always. */
-try{if(navigator.presentation)navigator.presentation.defaultRequest=null;}catch(e){}
-if(!window.PresentationRequest||!window.isSecureContext)return;
-var row=document.querySelector(".switcher .row");if(!row)return;
-var btn=document.createElement("button");
-btn.type="button";btn.id="vtrCastBtn";btn.className="pill";
-btn.setAttribute("aria-pressed","false");btn.title="Cast this board to the TV";
-btn.textContent="📺 Cast";
-row.insertBefore(btn,row.querySelector(".hint"));
-var toast=document.getElementById("vtrCastToast"),toastTimer=null,conn=null;
-function say(msg,ms){
-  toast.textContent=msg;toast.style.display="block";
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.style.display="none";},ms||7000);
-}
-window.__vtrCast.say=say;
-var miniBtn=null;
-function paint(){
-  var on=!!(conn&&conn.state!=="closed"&&conn.state!=="terminated");
-  btn.setAttribute("aria-pressed",on?"true":"false");
-  btn.textContent=on?"📺 Casting":"📺 Cast";
-  if(miniBtn){
-    miniBtn.setAttribute("aria-pressed",on?"true":"false");
-    miniBtn.title=on?"Casting the board. Tap to stop":"Cast this board to the TV";
-  }
-}
-function request(){return new PresentationRequest([boardURL()]);}
-var pushTimer=null;
-function stopPush(){if(pushTimer){clearInterval(pushTimer);pushTimer=null;}}
-function pushData(){
-  if(!conn||conn.state!=="connected"||!window.__vtrLastBoard)return;
-  try{conn.send(JSON.stringify({board:window.__vtrLastBoard,metrics:window.__vtrLastMetrics||null}));}catch(e){}
-}
-function toggleCast(){
-  if(conn&&conn.state!=="closed"&&conn.state!=="terminated"){
-    stopPush();
-    try{conn.terminate();}catch(e){try{conn.close();}catch(e2){}}
-    conn=null;window.__vtrCast.connection=null;paint();say("Cast stopped.",3500);return;
-  }
-  var req;
-  try{req=request();}catch(e){say("Cast is not available in this browser.");return;}
-  req.start().then(function(c){
-    conn=c;window.__vtrCast.connection=c;paint();
-    say("Casting the board. Keep this tab open, it feeds the TV.",6000);
-    if(c.addEventListener)c.addEventListener("connect",pushData);
-    pushData();stopPush();pushTimer=setInterval(pushData,3000);
-    ["close","terminate"].forEach(function(ev){
-      if(c.addEventListener)c.addEventListener(ev,function(){stopPush();conn=null;window.__vtrCast.connection=null;paint();});
-    });
-  }).catch(function(e){
-    conn=null;paint();
-    var name=e&&e.name||"";
-    if(name==="AbortError")say("Cast cancelled.",3500);
-    else if(name==="NotFoundError")say("No Cast TV found. The TV Cast service is not advertising. On the TV: Settings, All Settings, Connections, Google Cast Settings, turn it on. Still missing, unplug the TV 60 seconds.",11000);
-    else if(name==="NotAllowedError"||name==="SecurityError")say("Chrome blocked Cast for this page. Check Chrome local network permission, then try again.",8000);
-    else say("Cast did not start ("+(name||"error")+"). Check the TV Google Cast Settings, then try again.",8000);
-  });
-}
-btn.addEventListener("click",toggleCast);
-window.__vtrCast.toggle=toggleCast;
-/* Small cast button inside the music player (Roman, Dec 17, 2026).
-   Icon only, sits in the player head next to the collapse button so
-   it is there at full and mini size. It runs the exact same
-   Presentation path as the switcher pill above through toggleCast:
-   only this button and the pill start a Presentation, the casting
-   tab relays board data to the receiver, and defaultRequest stays
-   null so Chrome's own Cast menu keeps plain tab casting. */
-var panelHead=document.querySelector("#vtrMusicPanel .vm-head");
-if(panelHead){
-  miniBtn=document.createElement("button");
-  miniBtn.type="button";miniBtn.id="vtrCastBtnMini";
-  miniBtn.setAttribute("aria-pressed","false");
-  miniBtn.setAttribute("aria-label","Cast this board to the TV");
-  miniBtn.title="Cast this board to the TV";
-  miniBtn.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>';
-  panelHead.insertBefore(miniBtn,document.getElementById("vtrMusicMin"));
-  miniBtn.addEventListener("click",function(){toggleCast();});
-}
-})();
-</script>
 <script>
 /* ===== Halloween and New Year's canvas scene (Roman, Dec 16, 2026) =====
    "make a Halloween theme. Very spooky and animated. and make the new
@@ -9409,7 +9262,7 @@ function lerp(a,b,t){return a+(b-a)*t;}
 function rng(seed){var n=seed>>>0;return function(){n=(n+0x6D2B79F5)>>>0;
   var t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);
   return ((t^(t>>>14))>>>0)/4294967296;};}
-function isStatic(){return root.dataset.lite==="1"||reduced.matches;}
+function isStatic(){return reduced.matches;}
 function safeX(){var v=parseFloat(getComputedStyle(root).getPropertyValue("--safe-x"));
   return isFinite(v)&&v>0?v:Math.min(W*.032,H*.055);}
 function caps(){var small=W<700;return {stars:small?90:CAPS.stars,
@@ -10430,8 +10283,8 @@ function loop(now){
 function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
 function apply(){
   /* fitLayout() restamps data-layout on board polls. Only a real
-     theme, Lite, layout, visibility or size change does any work. */
-  var sig=[root.dataset.theme,root.dataset.lite,root.dataset.layout,
+     theme, layout, visibility or size change does any work. */
+  var sig=[root.dataset.theme,root.dataset.layout,
     document.hidden,reduced.matches,window.innerWidth,window.innerHeight].join("|");
   if(sig===applied&&bg)return;
   applied=sig;
@@ -10468,7 +10321,7 @@ function init(){
   bx=bg.getContext("2d");fx=fg.getContext("2d");
   makeFogSprites();
   new MutationObserver(apply).observe(root,
-    {attributes:true,attributeFilter:["data-theme","data-lite","data-layout"]});
+    {attributes:true,attributeFilter:["data-theme","data-layout"]});
   document.addEventListener("visibilitychange",apply);
   if(reduced.addEventListener)reduced.addEventListener("change",apply);
   window.addEventListener("resize",function(){
@@ -10500,6 +10353,117 @@ if(document.body)init();
 else document.addEventListener("DOMContentLoaded",init);
 })();
 
+</script>
+<script>
+/* Universal board control (Roman, Dec 18, 2026): "when i tap on
+   something it should control all instances of the link. universal
+   control from anywhere. so if i do it on the computer, or someone
+   does it from their phone, or someone taps the tv, it all controls
+   the same thing."
+   The Mac mini board service is the always-on hub: it holds one
+   shared control object (GET/POST /control, last write wins, every
+   write bumps a version). Every board publishes its own taps through
+   __vtrControlPublish (hooked into the theme menu, the screen tabs,
+   the sound button, the music mute and volume, the player open and
+   collapse buttons, and the milestone replay tap), and polls the hub
+   every 2 seconds, applying anything another client changed. A
+   client never re-applies its own write: the poller tracks the hub
+   version and the writing client id, and every apply path here calls
+   the plain setters, which never publish. Local-only things stay
+   local on purpose: scroll position and each screen's own rendering.
+   The music queue itself was already shared through the music
+   service; its mute and volume ride this same state now. */
+(function(){
+"use strict";
+var CONTROL_URL=null;
+try{
+  var p=new URLSearchParams(location.search),q=p.get("control");
+  if(q){var u=new URL(q);
+    if(u.protocol==="https:"||(u.protocol==="http:"&&(u.hostname==="127.0.0.1"||u.hostname==="localhost")))
+      CONTROL_URL=u.href.replace(/\/+$/,"");}
+  if(!CONTROL_URL&&/^https?:\/\//i.test(window.DATA_URL||""))
+    CONTROL_URL=String(window.DATA_URL).replace(/[^/?#]*([?#].*)?$/,"")+"control";
+}catch(e){}
+if(!CONTROL_URL)return;
+var clientId="web-"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+try{
+  var savedId=sessionStorage.getItem("vtr-control-client");
+  if(savedId)clientId=savedId;
+  else sessionStorage.setItem("vtr-control-client",clientId);
+}catch(e){}
+var knownVersion=-1,lastEventSeq=0,etag=null,firstSync=true;
+function curPanel(){
+  var el=document.getElementById("vtrMusicPanel");if(!el)return null;
+  return !el.classList.contains("open")?"closed":el.classList.contains("mini")?"mini":"open";
+}
+function applyState(st){
+  if(!st)return;
+  try{
+    if(st.theme&&window.__vtrTheme&&window.__vtrTheme.current()!==st.theme)
+      window.__vtrTheme.apply(st.theme,true);
+    if(st.screen&&document.documentElement.dataset.screen!==st.screen&&
+       window.__vtrSetScreen)window.__vtrSetScreen(st.screen);
+    var A=window.VTR_AUDIO;
+    if(A){
+      var vst=A.state();
+      if(typeof st.soundOn==="boolean"&&A.setSound&&
+         (vst.soundWanted!==false&&!vst.muted)!==st.soundOn)A.setSound(st.soundOn);
+      if(typeof st.musicMuted==="boolean"&&A.setMusicMuted&&
+         vst.musicMuted!==st.musicMuted)A.setMusicMuted(st.musicMuted);
+      if(typeof st.musicVolume==="number"&&A.setMusicVolume&&
+         vst.volume!==st.musicVolume)A.setMusicVolume(st.musicVolume);
+      if(st.panel&&A.setPanel&&curPanel()!==st.panel)A.setPanel(st.panel);
+    }
+  }catch(e){}
+}
+function handle(d){
+  if(!d||typeof d.version!=="number")return;
+  if(firstSync){
+    firstSync=false;knownVersion=d.version;
+    lastEventSeq=typeof d.eventSeq==="number"?d.eventSeq:0;
+    if(d.updatedBy!==clientId)applyState(d.state);
+    return;
+  }
+  var events=Array.isArray(d.events)?d.events:[];
+  var fresh=events.filter(function(e){return e.seq>lastEventSeq&&e.by!==clientId;});
+  var changed=d.version!==knownVersion;
+  knownVersion=d.version;
+  if(typeof d.eventSeq==="number")lastEventSeq=Math.max(lastEventSeq,d.eventSeq);
+  if(changed&&d.updatedBy!==clientId)applyState(d.state);
+  fresh.forEach(function(e){
+    if(e.kind==="milestone-replay"&&window.__vtrMilestones)
+      window.__vtrMilestones.replay();
+  });
+}
+function poll(){
+  /* No hand-set If-None-Match: that header forces a CORS preflight
+     the service does not answer for it, and the poll dies silently
+     after the first success (found in the Dec 18 universal test).
+     The payload is a few hundred bytes; just read it every time. */
+  fetch(CONTROL_URL,{cache:"no-store"}).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(d){if(d)handle(d);}).catch(function(){});
+}
+window.__vtrControlPublish=function(patch,event){
+  var body={clientId:clientId};
+  if(patch)body.state=patch;
+  if(event)body.event=event;
+  return fetch(CONTROL_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      if(d){knownVersion=d.version;
+        if(typeof d.eventSeq==="number")lastEventSeq=Math.max(lastEventSeq,d.eventSeq);}
+      return d;})
+    .catch(function(){return null;});
+};
+window.__vtrControl={url:CONTROL_URL,clientId:clientId,
+  publish:window.__vtrControlPublish,
+  state:function(){return {knownVersion:knownVersion,lastEventSeq:lastEventSeq};}};
+poll();
+setInterval(poll,2000);
+})();
 </script>
 </body>
 </html>
