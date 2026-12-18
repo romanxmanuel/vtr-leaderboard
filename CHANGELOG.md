@@ -15,6 +15,62 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Every theme feels like its own world now, the music controls got
+  simpler, and the producers scroll glides. All fifteen themes have
+  an animated sky in the board's existing scene engine: Tron gets a
+  glowing grid with rising light motes, Street gets spray paint
+  glows and drifting speckles, Empire gets a damask lattice and
+  rising gold dust, Sleek gets aurora light and drifting motes,
+  Carbon gets a carbon weave and rising embers, and the quiet
+  themes (VTR, Black Tie, Luxe, Minimal, Marble, AP TV) get the
+  same system at a whisper, a few slow dim motes in their own
+  colors, so they stay quiet and still breathe. Halloween and New
+  Year's keep their painted scenes, Christmas and Thanksgiving
+  keep their snow and leaves, and celebrations burst in the active
+  theme's colors; the vivid themes also got their full color
+  palette on the falling confetti. Same frame budget as before,
+  Lite and reduced motion still draw one calm still frame.
+- The music player is real glass under every theme. A few theme
+  rules written for the older, heavier panel were still winning
+  over the glass tints (New Year's was), and Black Tie's no-shadow
+  rule stripped the glass highlight; the glass recipe is now
+  re-asserted for all fifteen themes, with the Lite solid fallback
+  still on top when Lite is on.
+- The Music on/off button moved out of the screen nav into the
+  sound dock, right beside the Sound on/off button, labels
+  unchanged. The old Test button in that dock is gone entirely,
+  button and wiring; the sale sound itself is untouched.
+- Music now starts muted. A fresh visitor lands on Music off and
+  has to turn the music on; the sale sounds still start on. Any
+  Music on or off choice already saved on a device still wins, so
+  a tab that saved Music on keeps starting with music on until
+  someone taps Music off once, and that tap sticks.
+- Queued songs start by themselves. The player now uses a real
+  mute when the music is off, so a song or playlist starts playing
+  on its own in whatever the music on/off state says, silent when
+  off, instead of sitting paused. If a browser still blocks
+  autoplay with sound before anyone has touched the page, the
+  existing one-tap Play unblock stays. YouTube ads cannot be
+  auto-skipped inside the embed, the player API has no ad skip;
+  the only real fix is YouTube Premium on the office account.
+- The music player's corner button is a plus and a minus now: plus
+  expands the mini player to full size, minus collapses it back,
+  and the sign follows the player size wherever it changes.
+- Milestone celebrations point at the next one. The gold takeover
+  now adds a line under the Milestone hit pill, like "Next
+  milestone: $50,000 · $10,572 to go", figured from the day total
+  on screen. At the $100,000 top step there is no next step, so it
+  reads "Top milestone reached" instead. Milestones, never goals.
+  Fits the phone width too.
+- The producers scroll is smooth. It used to advance on a 50ms
+  timer, about twenty visible steps a second; it now runs on
+  requestAnimationFrame with a fractional position, same speed,
+  same seamless wrap where the list repeats, and hands still win:
+  scrolling or dragging pauses the rotation for 8 seconds and the
+  rotation still waits until the whole list has been shown.
+  Fixtures: site/test/theme-life-20261217 (65 checks across three
+  suites, all passing). Rollback: restore index.html and
+  CHANGELOG.md from the previous commit in a new commit.
 - Tap the Today AP number and the milestone celebration plays again.
   The Office Today total up top, the Today card in the Top Closers
   rail, and the big Total AP Today number on the AP TV screen are

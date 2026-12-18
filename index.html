@@ -2943,6 +2943,26 @@ html[data-theme=newyear] :is(.confetti,.fw):nth-child(3n){background:#fff6da!imp
 html[data-theme=newyear] :is(.confetti,.fw):nth-child(4n){background:#d7dbe6!important;box-shadow:0 0 12px rgba(215,219,230,.85)!important}
 html[data-theme=newyear] :is(.confetti,.fw):nth-child(9n){background:#b3a6f7!important;box-shadow:0 0 12px rgba(179,166,247,.8)!important}
 html[data-theme=newyear] .fw{width:calc(var(--u,1px)*9.5);height:calc(var(--u,1px)*9.5)}
+/* Theme life (Roman, Dec 17, 2026): the vivid themes get their full
+   celebration palette on the falling confetti and firework dots, the
+   same treatment Halloween and New Year's already had. The quiet
+   themes keep the shared accent rule above. */
+html[data-theme=tron] :is(.confetti,.fw){background:#19d7f2!important;box-shadow:0 0 12px rgba(25,215,242,.85)!important}
+html[data-theme=tron] :is(.confetti,.fw):nth-child(3n){background:#5ee7f7!important;box-shadow:0 0 12px rgba(94,231,247,.85)!important}
+html[data-theme=tron] :is(.confetti,.fw):nth-child(4n){background:#ff8a1e!important;box-shadow:0 0 12px rgba(255,138,30,.8)!important}
+html[data-theme=street] :is(.confetti,.fw){background:#ff2e88!important;box-shadow:0 0 12px rgba(255,46,136,.8)!important}
+html[data-theme=street] :is(.confetti,.fw):nth-child(3n){background:#00c8ff!important;box-shadow:0 0 12px rgba(0,200,255,.8)!important}
+html[data-theme=street] :is(.confetti,.fw):nth-child(4n){background:#ffd21f!important;box-shadow:0 0 12px rgba(255,210,31,.8)!important}
+html[data-theme=street] :is(.confetti,.fw):nth-child(7n){background:#ff7a1a!important}
+html[data-theme=empire] :is(.confetti,.fw){background:#e8c476!important;box-shadow:0 0 12px rgba(232,196,118,.8)!important}
+html[data-theme=empire] :is(.confetti,.fw):nth-child(3n){background:#c94f5e!important;box-shadow:0 0 12px rgba(201,79,94,.8)!important}
+html[data-theme=empire] :is(.confetti,.fw):nth-child(4n){background:#fff0cf!important}
+html[data-theme=carbon] :is(.confetti,.fw){background:#ff6a2a!important;box-shadow:0 0 12px rgba(255,106,42,.8)!important}
+html[data-theme=carbon] :is(.confetti,.fw):nth-child(3n){background:#f2f3f5!important;box-shadow:0 0 12px rgba(242,243,245,.7)!important}
+html[data-theme=carbon] :is(.confetti,.fw):nth-child(4n){background:#b91c1c!important;box-shadow:0 0 12px rgba(185,28,28,.8)!important}
+html[data-theme=sleek] :is(.confetti,.fw){background:#38bdf8!important;box-shadow:0 0 12px rgba(56,189,248,.8)!important}
+html[data-theme=sleek] :is(.confetti,.fw):nth-child(3n){background:#818cf8!important;box-shadow:0 0 12px rgba(129,140,248,.8)!important}
+html[data-theme=sleek] :is(.confetti,.fw):nth-child(4n){background:#dbeafe!important}
 html[data-theme=halloween] .ctitle{text-shadow:0 2px 14px rgba(0,0,0,.6),0 0 30px rgba(240,125,24,.32)}
 html[data-theme=newyear] .ctitle{text-shadow:0 2px 14px rgba(0,0,0,.65),0 0 30px rgba(242,216,148,.30)}
 html:is([data-theme=halloween],[data-theme=newyear]) .vtr-celeb-glyph{position:absolute;top:-9vh;z-index:3;pointer-events:none;line-height:1;animation:vtrGlyphFall linear both;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
@@ -3576,6 +3596,9 @@ html[data-lite="1"] .milestone .ms-glass{background:linear-gradient(163deg,rgba(
 .ms-pill{align-self:flex-start;margin-top:4vh;background:#141007;color:#f7dc8e;border-radius:10px;
  padding:14px 28px;font-size:clamp(13px,1.15vw,21px);font-weight:850;letter-spacing:.18em;text-transform:uppercase;
  box-shadow:0 14px 34px rgba(90,62,8,.35)}
+.ms-next{margin-top:2.4vh;font-size:clamp(15px,1.45vw,27px);font-weight:700;
+ letter-spacing:-.01em;line-height:1.3;color:rgba(30,22,4,.85)}
+.ms-copy>*:nth-child(6){animation-delay:.6s}
 .ms-threshold{position:absolute;right:8.5vw;bottom:7vh;z-index:2;text-align:right;
  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.3em;
  font-size:clamp(11px,.95vw,17px);color:rgba(38,28,6,.66);text-transform:uppercase}
@@ -3748,7 +3771,6 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
-      <button type="button" class="auto" id="musicMuteBtn" aria-pressed="false" title="Office music only. Sale sounds keep playing.">Music on</button>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
     <div class="drainwrap" id="drainwrap" aria-hidden="true"></div>
@@ -6218,29 +6240,58 @@ function rollShownAll(){
   if(rollEl===sc&&rollDone)return true;
   return sc.scrollTop+sc.clientHeight>=sc.scrollHeight/2-2;
 }
-function driveRoll(){
+/* Smooth roll (Roman, Dec 17, 2026): the driver used to run on a
+   50ms interval, so the list advanced in about twenty visible steps
+   a second and clumped whenever the main thread was busy. It now
+   runs on requestAnimationFrame with a fractional position integrated
+   from the frame timestamps: same speed (one list length per rollMs,
+   read from the CSS duration exactly as before), same seamless wrap
+   at the duplicated halfway point, and hands still win. A hand
+   movement is adopted the moment the real scrollTop disagrees with
+   the driven position, the 8 second hold still pauses everything,
+   and rollDone still gates the rail rotation. When no roll is on
+   screen the loop parks itself and a slow watcher restarts it. */
+var rollPos=0,rollRaf=0,rollMiss=0,rollWatch=0;
+function driveRoll(now){
+  rollRaf=requestAnimationFrame(driveRoll);
   var sc=document.querySelector(".ap-scroll");
-  if(!sc){rollEl=null;return;}
-  var tr=sc.querySelector(".ap-track");
-  if(!tr||tr.classList.contains("static")){rollEl=null;return;}
-  var now=performance.now();
+  var tr=sc?sc.querySelector(".ap-track"):null;
+  if(!sc||!tr||tr.classList.contains("static")){
+    rollEl=null;
+    if(++rollMiss>90){
+      cancelAnimationFrame(rollRaf);rollRaf=0;
+      if(!rollWatch)rollWatch=setInterval(function(){
+        var s2=document.querySelector(".ap-scroll");
+        var t2=s2?s2.querySelector(".ap-track"):null;
+        if(t2&&!t2.classList.contains("static")){
+          clearInterval(rollWatch);rollWatch=0;rollMiss=0;
+          rollLastT=performance.now();rollRaf=requestAnimationFrame(driveRoll);
+        }
+      },500);
+    }
+    return;
+  }
+  rollMiss=0;
   if(rollEl!==sc){
     rollEl=sc;rollDone=false;rollLastT=now;
     var dur=parseFloat(getComputedStyle(tr).animationDuration)*1000;
     if(!(dur>0))dur=sc.closest(".month-rail")?9000:34000;
     sc.dataset.rollMs=dur;
     tr.style.setProperty("animation","none","important");
+    rollPos=sc.scrollTop;
+    return;
   }
   var half=sc.scrollHeight/2;
-  if(half<=sc.clientHeight+2){rollDone=true;rollLastT=now;return;}
+  if(half<=sc.clientHeight+2){rollDone=true;rollLastT=now;rollPos=sc.scrollTop;return;}
+  var dt=Math.min(100,now-rollLastT);rollLastT=now;
+  if(Math.abs(sc.scrollTop-rollPos)>0.75)rollPos=sc.scrollTop; /* a hand moved it: follow exactly */
   if(sc.scrollTop+sc.clientHeight>=half-2)rollDone=true;
-  var dt=Math.min(1000,now-rollLastT);rollLastT=now;
-  if(REDUCED||Date.now()<railHoldUntil)return;
-  var st=sc.scrollTop+half/(+sc.dataset.rollMs||9000)*dt;
-  if(st>=half){st-=half;rollDone=true;}
-  sc.scrollTop=st;
+  if(REDUCED||Date.now()<railHoldUntil){rollPos=sc.scrollTop;return;}
+  rollPos+=half/(+sc.dataset.rollMs||9000)*dt;
+  if(rollPos>=half){rollPos-=half;rollDone=true;}
+  if(Math.abs(rollPos-sc.scrollTop)>0.01)sc.scrollTop=rollPos;
 }
-setInterval(driveRoll,50);
+rollRaf=requestAnimationFrame(driveRoll);
 var rollDrag=null;
 document.addEventListener("pointerdown",function(ev){
   if(ev.target.closest&&ev.target.closest("#boardRail"))pokeRailHold();
@@ -7207,6 +7258,17 @@ function milestoneHTML(m){
   var when=isNaN(d)?m.date:d.toLocaleDateString("en-US",
     {weekday:"long",month:"long",day:"numeric"});
   var counts=[5,8,11,13,14,17,20,22,25,28,34,40,48],sparks="";
+  /* Next milestone (Roman, Dec 17, 2026): the takeover also names the
+     step above the one just hit and what is left to reach it, from
+     the day total on screen. A milestone to chase, never a goal. At
+     the top step there is no next step, so it says so instead. */
+  var nextAt=null;
+  for(var ni=0;ni<MILESTONE_AT.length;ni++)if(MILESTONE_AT[ni]>m.at){nextAt=MILESTONE_AT[ni];break;}
+  var nextHTML;
+  if(nextAt==null)nextHTML='<div class="ms-next">★ Top milestone reached. The ladder ends here, the day does not.</div>';
+  else{var togo=nextAt-m.total;
+    var togoTxt=(Math.round(togo*100)%100===0)?money(togo):moneyCents(togo);
+    nextHTML='<div class="ms-next">Next milestone: '+money(nextAt)+' · '+togoTxt+' to go</div>';}
   for(var i=0;i<counts[tier-1];i++)
     sparks+='<span class="ms-spark" aria-hidden="true" style="left:'+((i*37.7+5)%94)+
      '%;top:'+((i*23.3+6)%88)+'%;font-size:'+(13+(i%4)*8+tier*2)+
@@ -7220,7 +7282,7 @@ function milestoneHTML(m){
    '<div class="ms-amt">'+moneyCents(m.total)+'</div>'+
    '<p class="ms-sub">Submitted AP in VTR Winter Park today. '+dl(m.deals)+'. '+
      m.agents+' agents on the board. Every deal from here builds the day.</p>'+
-   '<span class="ms-pill">Milestone hit</span></div>'+
+   '<span class="ms-pill">Milestone hit</span>'+nextHTML+'</div>'+
    '<span class="ms-threshold">'+money(m.at)+' milestone</span></div>';
 }
 function startMilestone(m){
@@ -7765,7 +7827,6 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrAudioDock button:hover,#vtrMusicPanel button:hover{filter:brightness(1.25)}
 #vtrSoundBtn.needs-click,#vtrPlayPause.needs-click{background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fff;animation:vtrsoundpulse 1.6s ease-in-out infinite}
 @keyframes vtrsoundpulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 12px rgba(255,59,48,.5)}50%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 34px rgba(255,59,48,.95)}}
-#vtrTestBtn{display:none}
 #vtrMusicPanel{position:fixed;right:16px;bottom:64px;z-index:71;width:368px;max-width:calc(100vw - 24px);display:none;flex-direction:column;gap:9px;padding:12px;border-radius:18px;border:2px solid rgba(255,215,94,.8);background:linear-gradient(165deg,rgba(20,83,45,.97),rgba(4,23,13,.98) 55%,rgba(69,10,10,.97));color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 34px rgba(61,255,143,.3);font-family:inherit}
 #vtrMusicPanel.open{display:flex}
 #vtrMusicPanel .vm-head{display:flex;align-items:center;gap:8px}
@@ -7900,19 +7961,45 @@ html[data-theme=minimal] #vtrMusicPanel{background:linear-gradient(180deg,rgba(2
 html[data-theme=marble] #vtrMusicPanel{background:linear-gradient(180deg,rgba(253,250,243,0.33),rgba(240,230,210,0.39));text-shadow:0 1px 8px rgba(255,255,255,.9)}
 html:is([data-theme=minimal],[data-theme=marble]) :is(#vtrPanelQR,#vtrQueueList li,#vtrSongList li,#vtrMusicTabs){background:rgba(255,255,255,.30)}
 html:is([data-theme=minimal],[data-theme=marble]) #vtrMusicPanel button{background:rgba(255,255,255,0.37)}
+/* Glass under every theme (Roman, Dec 17, 2026): the music player
+   keeps the real glass recipe above no matter which theme is active.
+   A few theme rules written for the older, heavier panel carry an
+   extra body in their selector and would otherwise win over the
+   glass tints (New Year's did), and Black Tie's global no-shadow
+   rule strips the glass highlight. These body-level rules re-assert
+   the same translucent tints for all fifteen themes, plus the
+   shadow and highlight under Black Tie. Lite still wins over them: this block sits BEFORE the Lite rules
+   in the sheet, and at equal specificity the later rule wins. */
+html[data-theme=christmas] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(20,83,45,0.27),rgba(4,23,13,0.35) 55%,rgba(69,10,10,0.27))}
+html[data-theme=thanksgiving] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(111,61,24,0.27),rgba(46,23,9,0.36) 60%,rgba(85,38,12,0.27))}
+html[data-theme=newyear] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(35,40,96,0.27),rgba(12,16,48,0.36) 60%,rgba(36,28,78,0.27))}
+html[data-theme=halloween] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(40,24,78,0.29),rgba(13,7,30,0.37) 58%,rgba(62,32,8,0.29))}
+html[data-theme=vtr] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(24,35,54,0.29),rgba(17,26,41,0.37))}
+html[data-theme=tron] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(7,38,58,0.27),rgba(2,14,24,0.37) 62%)}
+html[data-theme=street] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(43,43,43,0.27),rgba(20,20,20,0.37) 62%,rgba(42,16,32,0.27))}
+html[data-theme=luxe] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(29,26,20,0.29),rgba(14,12,10,0.37) 62%)}
+html[data-theme=sleek] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(29,36,47,0.27),rgba(15,20,28,0.37) 62%)}
+html[data-theme=empire] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(72,22,39,0.27),rgba(32,8,16,0.37) 62%)}
+html[data-theme=carbon] body #vtrMusicPanel{background:linear-gradient(165deg,rgba(28,29,34,0.29),rgba(13,14,17,0.37) 62%)}
+html[data-theme=aptv] body #vtrMusicPanel{background:rgba(22,22,28,0.31)}
+html[data-theme=blacktie] body #vtrMusicPanel{background:rgba(18,18,20,0.33);
+ box-shadow:0 14px 44px rgba(0,0,0,0.27),inset 0 1px 0 rgba(255,255,255,0.34)!important;
+ text-shadow:0 1px 8px rgba(0,0,0,.8)!important}
+html[data-theme=minimal] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(255,255,255,0.33),rgba(244,246,249,0.39))}
+html[data-theme=marble] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(253,250,243,0.33),rgba(240,230,210,0.39))}
 html[data-lite="1"] body #vtrMusicPanel{background:rgba(10,13,15,.78)}
 html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicPanel{background:rgba(252,250,246,.82)}
 @media(max-width:560px){#vtrMusicPanel{width:calc(100vw - 20px)}}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
-  <button type="button" id="vtrTestBtn" title="Play the sale sound once">Test</button>
+  <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">Music off</button>
   <button type="button" id="vtrMusicBtn">🎵 Music</button>
 </div>
 <div id="vtrMusicPanel" aria-label="Office music">
   <div class="vm-head">
     <span class="vm-title">🎄 VTR OFFICE MUSIC</span>
-    <button type="button" id="vtrMusicMin" title="Shrink the player">–</button>
+    <button type="button" id="vtrMusicMin" title="Collapse the player" aria-label="Collapse the player">−</button>
   </div>
   <div id="vtrPlayerWrap"><div id="vtrPlayer"></div></div>
   <div class="vm-body">
@@ -7964,13 +8051,13 @@ var $=function(id){return document.getElementById(id);};
 /* This browser keeps volume only. An old local queue, current song
    included, is held once as legacy until it merges into the server
    library, then dropped. The server owns every song after that. */
-var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:false}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. */
+var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:true}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. */
 var volumeMigrated=false;
 try{
   var saved=JSON.parse(localStorage.getItem(STORE)||"null");
   if(saved){
     if(Number.isFinite(+saved.volume))state.volume=Math.max(0,Math.min(100,+saved.volume));
-    if(saved.musicMuted===true)state.musicMuted=true; /* Music off choice sticks, same store as the volume */
+    if(typeof saved.musicMuted==="boolean")state.musicMuted=saved.musicMuted; /* A saved Music on or off choice wins over the muted default (Roman, Dec 17, 2026), same store as the volume */
     /* One time V3 migration, Dec 16, 2026: any prior saved level
        becomes 100 once. The V2 pass only caught exact 70, so a casting
        browser with any other saved slider stayed soft on the TV.
@@ -8002,7 +8089,16 @@ if(volumeMigrated)save();
    through here, so the cha-ching keeps ringing over muted music. */
 function effVol(v){return state.musicMuted?0:v;}
 function applyMusicLevel(){
-  if(playerReady&&player)try{player.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));}catch(e){}
+  if(!playerReady||!player)return;
+  /* Music off is a real player mute, not just volume 0 (Roman,
+     Dec 17, 2026): Chrome's autoplay policy treats a muted player
+     as muted, so a queued song still starts on its own, silently,
+     and turning the music on unmutes and restores the slider level
+     through effVol. */
+  try{
+    if(state.musicMuted)player.mute();
+    else{player.unMute();player.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));}
+  }catch(e){}
 }
 
 /* ---------- sale sound, Roman's cha-ching file, synth fallback ---------- */
@@ -8148,11 +8244,11 @@ function playSynthSaleSound(count,fnb){
   lastSaleSound={source:"synth",count:n,fnb:fnb===true,plays:1,quiet:quiet,coins:coins,theme:theme,at:Date.now()};
   return true;
 }
-var soundBtn=$("vtrSoundBtn"),testBtn=$("vtrTestBtn");
+var soundBtn=$("vtrSoundBtn");
 function paintSound(){
-  if(!ctx){soundBtn.textContent="🔔 Turn sound on";soundBtn.classList.add("needs-click");testBtn.style.display="none";}
-  else if(muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
-  else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");testBtn.style.display="inline-block";}
+  if(!ctx){soundBtn.textContent="🔔 Turn sound on";soundBtn.classList.add("needs-click");}
+  else if(muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");}
+  else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");}
 }
 function enableSound(){
   ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();
@@ -8171,7 +8267,7 @@ soundBtn.addEventListener("click",function(){
   else if(muted){enableSound();resumeIntended();}
   else{muted=true;clearTimeout(watchdogTimer);paintSound();}
 });
-testBtn.addEventListener("click",function(){if(playSaleSound())duckMusic();});
+/* The dock Test button was removed (Roman, Dec 17, 2026). playSaleSound stays: the sound button and every sale celebration call it. */
 
 /* ---------- YouTube player, fresh requests and the office playlist ----------
    The server library is the source of truth and songs never disappear.
@@ -8416,7 +8512,7 @@ function applySpec(spec){
   }
   else return;
   currentSpec=spec;playerErrored=false;hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
-  player.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));
+  applyMusicLevel();
   tryPlay();
   armWatchdog();
 }
@@ -8424,10 +8520,12 @@ function createPlayer(){
   if(player||!apiReady||!pendingSpec)return;
   var first=pendingSpec;
   var vars={autoplay:1,playsinline:1,rel:0,enablejsapi:1};
+  if(state.musicMuted)vars.mute=1; /* music off: start truly muted so autoplay is allowed and the song still starts by itself */
   if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
   var opts={width:640,height:360,playerVars:vars,
     events:{onReady:function(e){
-        playerReady=true;ensureIframeAllow();e.target.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));
+        playerReady=true;ensureIframeAllow();
+        try{if(state.musicMuted)e.target.mute();else{e.target.unMute();e.target.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));}}catch(x){}
         var a=pendingSpec;pendingSpec=null;
         if(a&&specKey(a)!==specKey(initialSpec))applySpec(a);
         else{currentSpec=initialSpec;tryPlay();armWatchdog();}
@@ -8725,6 +8823,20 @@ function shrinkPanel(){
   if(ytState===1||ytState===3)panel.classList.add("mini");
   else panel.classList.remove("open");
 }
+/* Corner toggle (Roman, Dec 17, 2026): a plus while the player is
+   collapsed to mini, a minus while it is full size. The glyph follows
+   the panel class wherever it changes (the dock Music button, the
+   blocked-autoplay expand, this toggle), watched here so it can
+   never drift out of sync. */
+function paintMusicMin(){
+  var b=$("vtrMusicMin");if(!b)return;
+  var mini=panel.classList.contains("mini");
+  b.textContent=mini?"+":"−";
+  b.title=mini?"Expand the player":"Collapse the player";
+  b.setAttribute("aria-label",b.title);
+}
+new MutationObserver(paintMusicMin).observe(panel,{attributes:true,attributeFilter:["class"]});
+paintMusicMin();
 $("vtrMusicMin").addEventListener("click",function(){
   if(panel.classList.contains("mini"))panel.classList.remove("mini");else shrinkPanel();
 });
@@ -8783,12 +8895,15 @@ panel.addEventListener("keydown",function(e){e.stopPropagation();});
 var vol=$("vtrMusicVol");vol.value=state.volume;
 function paintVolPct(){var el=$("vtrMusicVolPct");if(el)el.textContent=state.volume+"%";}
 paintVolPct();
-/* Music on/off button in the board nav (Roman, Dec 17, 2026). Label
-   is exactly "Music on" or "Music off". It flips state.musicMuted in
-   the same local store as the volume, applies the level to the
-   player right away, and touches nothing else: the sale sound chain
-   (vtrSoundBtn, playSaleSound, the cha-ching) is separate and keeps
-   playing over muted music. Fresh visitors start unmuted. */
+/* Music on/off button in the audio dock, right beside the sound
+   button (Roman, Dec 17, 2026). Label is exactly "Music on" or
+   "Music off". It flips state.musicMuted in the same local store as
+   the volume, applies the level to the player right away, and
+   touches nothing else: the sale sound chain (vtrSoundBtn,
+   playSaleSound, the cha-ching) is separate and keeps playing over
+   muted music. Fresh visitors start MUTED (Roman, Dec 17, 2026,
+   later order): the button reads Music off until someone turns the
+   music on, and a saved choice in the store wins either way. */
 var musicMuteBtn=$("musicMuteBtn");
 function paintMusicMute(){
   if(!musicMuteBtn)return;
@@ -9780,6 +9895,13 @@ function newScene(){
       for(var q=0;q<age;q+=.05){p.age+=.05;var d=Math.exp(-p.drag*.05);
         p.vx*=d;p.vy=p.vy*d+p.grav*.05;p.x+=p.vx*.05;p.y+=p.vy*.05;}});
   }
+  if(GSCENES[theme]){
+    var gr=rng(4200+theme.length*131+theme.charCodeAt(0)*7),gn=GSCENES[theme].n;
+    if(W<700)gn=Math.round(gn*.55);
+    s.gp=[];s.gm=[];s.gburst=[];
+    for(i=0;i<gn;i++)s.gp.push(gparticle(gr,false));
+    for(i=0;i<Math.min(16,gn);i++)s.gm.push(gparticle(gr,true));
+  }
   return s;
 }
 function launchRocket(boost){
@@ -9934,6 +10056,209 @@ function drawNewyear(t,dt,stillFrame){
   }
 }
 
+/* ---------- every other theme gets a sky too (Roman, Dec 17, 2026) ----
+   "the other themes barely have any animations or style specific
+   details or style specific effects"
+   Same engine, same rails as the two painted scenes above: a still
+   painted once per theme and size (its own sky, pattern and light
+   sources), one capped family of slow particles in the theme's own
+   colors and motion, a sparse echo of them clipped to the side
+   margins, and a celebration burst in the theme palette when
+   celebrationFx calls boost(). The quiet themes (VTR, Black Tie,
+   Luxe, Minimal, Marble, AP TV) run the same system at a whisper:
+   fewer, slower, dimmer motes, so they stay quiet and still breathe.
+   Lite and reduced motion draw one calm static frame, exactly like
+   Halloween and New Year's. No board data, no network, no images. */
+var GSCENES={
+ tron:{sky:["#04121e","#020812","#01050c"],decor:"grid",n:54,v0:9,v1:20,mode:"rise",shape:"mote",alpha:.85,
+   cols:["#5ee7f7","#19d7f2","#d9fbff","#5ee7f7","#ff8a1e"]},
+ street:{sky:["#262626","#171717","#101010"],decor:"spray",n:64,v0:10,v1:22,mode:"drift",shape:"spray",alpha:.9,
+   cols:["#ff2e88","#ffd21f","#00c8ff","#ff7a1a"]},
+ empire:{sky:["#3d1020","#2a0a14","#1c060d"],decor:"damask",n:46,v0:6,v1:13,mode:"rise",shape:"dust",alpha:.8,
+   cols:["#e8c476","#fff0cf","#e8c476","#c94f5e"]},
+ sleek:{sky:["#171c25","#10141b","#0b0e14"],decor:"aurora",n:50,v0:9,v1:18,mode:"drift",shape:"mote",alpha:.75,
+   cols:["#56c8f5","#818cf8","#dbeafe"]},
+ carbon:{sky:["#141519","#0d0e11","#08090b"],decor:"weave",n:52,v0:16,v1:30,mode:"rise",shape:"ember",alpha:.95,
+   cols:["#ff7a3c","#ff6a2a","#ffb37a","#f2f3f5"]},
+ luxe:{sky:["#171410","#100f0d","#0a0908"],decor:"pinstripe",n:30,v0:4,v1:9,mode:"rise",shape:"dust",alpha:.55,
+   cols:["#e6c98a","#fff3d6","#c9a45c"]},
+ minimal:{sky:["#f7f8fa","#eef0f4","#e9ecf1"],decor:"dotgrid",light:1,n:28,v0:5,v1:10,mode:"rise",shape:"mote",alpha:.5,
+   cols:["#2451c6","#9db6ec","#68707d"]},
+ marble:{sky:["#f4edde","#eae0cd","#e2d5bd"],decor:"veins",light:1,n:28,v0:4,v1:9,mode:"rise",shape:"dust",alpha:.5,
+   cols:["#c8a15c","#8a5a1d","#e4d2a8"]},
+ vtr:{sky:["#141d2e","#0e1522","#0b111c"],decor:"sheen",n:24,v0:3,v1:8,mode:"rise",shape:"dust",alpha:.45,
+   cols:["#d6bd8d","#7d8ea6","#e7ecf3"]},
+ blacktie:{sky:["#101012","#0c0c0e","#09090b"],decor:"bokeh",n:22,v0:3,v1:7,mode:"rise",shape:"dust",alpha:.5,
+   cols:["#c8a96a","#ece7dd","#e3cf9f"]},
+ aptv:{sky:["#0b0b10","#08080c","#040407"],decor:"scan",n:32,v0:5,v1:11,mode:"rise",shape:"dust",alpha:.6,
+   cols:["#e6e7ec","#9aa3b2","#e6e7ec","#f5d27a"]}
+};
+function gparticle(r,margin){
+  var G=GSCENES[theme],mgn=safeX(),x,y,side=-1;
+  if(margin){side=r()<.5?0:1;var bw=Math.max(6,mgn-10);
+    x=side?W-mgn+5+r()*bw:5+r()*bw;y=r()*H;}
+  else{x=r()*W;y=r()*H;}
+  return {x:x,y:y,s:.8+r()*2.1,v:G.v0+r()*G.v1,ph:r()*20,mg:side,
+    col:G.cols[Math.floor(r()*G.cols.length)],sw:3+r()*9};
+}
+function gmarginX(p){
+  var mgn=safeX(),bw=Math.max(6,mgn-10);
+  return p.mg?W-mgn+5+Math.random()*bw:5+Math.random()*bw;
+}
+function paintGeneric(c){
+  var G=GSCENES[theme],r=rng(1900+theme.length*131+theme.charCodeAt(0)*17),meta={glows:[]};
+  var g=c.createLinearGradient(0,0,0,H),x,y,i;
+  g.addColorStop(0,G.sky[0]);g.addColorStop(.55,G.sky[1]);g.addColorStop(1,G.sky[2]);
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(G.decor==="grid"){
+    c.strokeStyle="rgba(25,215,242,.13)";c.lineWidth=1.5;c.beginPath();
+    for(x=0;x<=W;x+=56){c.moveTo(x,0);c.lineTo(x,H);}
+    for(y=0;y<=H;y+=56){c.moveTo(0,y);c.lineTo(W,y);}
+    c.stroke();
+    glow(c,W*.5,-H*.06,W*.42,"rgba(25,215,242,A)",.20);
+    glow(c,W*.96,H*1.02,W*.30,"rgba(255,138,30,A)",.10);
+    stars(c,r,80,"#5ee7f7");
+    meta.glows=[{x:W*.5,y:H*.02,r:W*.30,col:"rgba(25,215,242,A)",a:.10,ph:0},
+      {x:W*.08,y:H*.9,r:W*.16,col:"rgba(255,138,30,A)",a:.07,ph:2.1}];
+  }else if(G.decor==="spray"){
+    glow(c,W*.12,H*.20,W*.30,"rgba(255,46,136,A)",.26);
+    glow(c,W*.87,H*.15,W*.26,"rgba(0,200,255,A)",.20);
+    glow(c,W*.68,H*.9,W*.24,"rgba(255,210,31,A)",.16);
+    c.strokeStyle="rgba(255,255,255,.05)";c.lineWidth=2;c.beginPath();
+    for(y=0;y<=H;y+=44){c.moveTo(0,y);c.lineTo(W,y);}
+    for(x=0;x<=W;x+=118){c.moveTo(x,0);c.lineTo(x,H);}
+    c.stroke();
+    for(i=0;i<150;i++){c.globalAlpha=.25+r()*.5;c.fillStyle=G.cols[i%4];
+      c.fillRect(r()*W,r()*H,2.4,2.4);}
+    c.globalAlpha=1;
+    meta.glows=[{x:W*.12,y:H*.2,r:W*.22,col:"rgba(255,46,136,A)",a:.12,ph:0},
+      {x:W*.87,y:H*.15,r:W*.19,col:"rgba(0,200,255,A)",a:.10,ph:1.4}];
+  }else if(G.decor==="damask"){
+    c.strokeStyle="rgba(232,196,118,.05)";c.lineWidth=1;c.beginPath();
+    for(i=-H;i<W+H;i+=32){c.moveTo(i,0);c.lineTo(i+H,H);c.moveTo(i+H,0);c.lineTo(i,H);}
+    c.stroke();
+    glow(c,W*.5,-H*.05,W*.4,"rgba(232,196,118,A)",.15);
+    glow(c,W*.03,H*1.02,W*.3,"rgba(142,36,56,A)",.20);
+    glow(c,W*.97,H*1.02,W*.3,"rgba(142,36,56,A)",.17);
+    stars(c,r,54,"#e8c476");
+    meta.glows=[{x:W*.5,y:H*.03,r:W*.28,col:"rgba(232,196,118,A)",a:.09,ph:0},
+      {x:W*.9,y:H*.92,r:W*.18,col:"rgba(201,79,94,A)",a:.08,ph:2.6}];
+  }else if(G.decor==="aurora"){
+    glow(c,W*.16,-H*.04,W*.4,"rgba(56,189,248,A)",.15);
+    glow(c,W*.88,H*1.04,W*.38,"rgba(129,140,248,A)",.14);
+    glow(c,W*.55,H*.4,W*.3,"rgba(56,189,248,A)",.05);
+    stars(c,r,44,"#56c8f5");
+    meta.glows=[{x:W*.16,y:H*.02,r:W*.3,col:"rgba(56,189,248,A)",a:.09,ph:0},
+      {x:W*.88,y:H*.98,r:W*.28,col:"rgba(129,140,248,A)",a:.09,ph:1.8}];
+  }else if(G.decor==="weave"){
+    c.strokeStyle="rgba(255,255,255,.045)";c.lineWidth=1;c.beginPath();
+    for(i=-H;i<W+H;i+=8){c.moveTo(i,0);c.lineTo(i+H,H);}
+    c.stroke();
+    c.strokeStyle="rgba(255,255,255,.032)";c.beginPath();
+    for(i=0;i<W+2*H;i+=8){c.moveTo(i,0);c.lineTo(i-H,H);}
+    c.stroke();
+    glow(c,W*.5,-H*.05,W*.42,"rgba(255,106,42,A)",.14);
+    glow(c,W*.5,H*1.03,W*.36,"rgba(255,106,42,A)",.10);
+    meta.glows=[{x:W*.5,y:H*.02,r:W*.3,col:"rgba(255,106,42,A)",a:.08,ph:0},
+      {x:W*.14,y:H*.95,r:W*.16,col:"rgba(255,106,42,A)",a:.07,ph:2.2}];
+  }else if(G.decor==="pinstripe"){
+    glow(c,W*.5,-H*.06,W*.44,"rgba(212,175,105,A)",.13);
+    c.strokeStyle="rgba(230,201,138,.045)";c.lineWidth=1;c.beginPath();
+    for(i=-H;i<W+H;i+=46){c.moveTo(i,0);c.lineTo(i+H,H);}
+    c.stroke();
+    meta.glows=[{x:W*.5,y:H*.02,r:W*.32,col:"rgba(212,175,105,A)",a:.07,ph:0}];
+  }else if(G.decor==="dotgrid"){
+    c.fillStyle="rgba(20,24,32,.06)";
+    for(x=13;x<W;x+=26)for(y=13;y<H;y+=26){c.beginPath();c.arc(x,y,1.3,0,7);c.fill();}
+    glow(c,W*.5,-H*.05,W*.4,"rgba(36,81,198,A)",.06);
+    meta.glows=[{x:W*.5,y:H*.02,r:W*.3,col:"rgba(36,81,198,A)",a:.04,ph:0}];
+  }else if(G.decor==="veins"){
+    c.strokeStyle="rgba(138,110,70,.13)";c.lineCap="round";
+    for(i=0;i<5;i++){var vx=r()*W*.5;c.lineWidth=.8+r()*.9;c.beginPath();c.moveTo(vx,-20);
+      c.bezierCurveTo(vx+W*(.1+r()*.16),H*.33,vx-W*(.02+r()*.1),H*.62,vx+W*(.12+r()*.2),H+20);c.stroke();}
+    for(i=0;i<42;i++){c.globalAlpha=.12+r()*.2;c.fillStyle="#c8a15c";
+      c.fillRect(r()*W,r()*H,2.2,1.4);}
+    c.globalAlpha=1;
+    glow(c,W*.5,-H*.05,W*.4,"rgba(200,161,92,A)",.12);
+    meta.glows=[{x:W*.5,y:H*.02,r:W*.3,col:"rgba(200,161,92,A)",a:.06,ph:0}];
+  }else if(G.decor==="sheen"){
+    c.save();c.translate(W/2,H/2);c.rotate(-.42);c.fillStyle="rgba(255,255,255,.028)";
+    c.fillRect(-W,-H*.30,W*2,H*.13);c.fillRect(-W,H*.16,W*2,H*.08);c.restore();
+    glow(c,W*.5,-H*.05,W*.4,"rgba(125,142,166,A)",.10);
+    glow(c,W*.06,H*.1,W*.2,"rgba(214,189,141,A)",.05);
+    meta.glows=[{x:W*.5,y:H*.02,r:W*.3,col:"rgba(125,142,166,A)",a:.05,ph:0}];
+  }else if(G.decor==="bokeh"){
+    for(i=0;i<8;i++)glow(c,r()*W,r()*H,50+r()*130,"rgba(200,169,106,A)",.04+r()*.05);
+    var lg=c.createLinearGradient(0,0,W,0);
+    lg.addColorStop(0,"rgba(200,169,106,0)");lg.addColorStop(.5,"rgba(200,169,106,.35)");
+    lg.addColorStop(1,"rgba(200,169,106,0)");
+    c.fillStyle=lg;c.fillRect(0,H*.055,W,1);
+    meta.glows=[{x:W*.24,y:H*.3,r:W*.16,col:"rgba(200,169,106,A)",a:.05,ph:0},
+      {x:W*.8,y:H*.66,r:W*.14,col:"rgba(200,169,106,A)",a:.045,ph:1.9}];
+  }else{ /* scan, AP TV */
+    c.fillStyle="rgba(255,255,255,.028)";
+    for(y=0;y<H;y+=4)c.fillRect(0,y,W,1);
+    glow(c,W*.12,H*.06,W*.34,"rgba(220,222,230,A)",.11);
+    glow(c,W*.88,H*.94,W*.3,"rgba(200,204,214,A)",.09);
+    c.save();c.translate(W/2,H/2);c.rotate(-.42);c.fillStyle="rgba(255,255,255,.045)";
+    c.fillRect(-W,-H*.42,W*2,H*.05);c.fillRect(-W,H*.3,W*2,H*.035);c.restore();
+    meta.glows=[{x:W*.12,y:H*.06,r:W*.24,col:"rgba(220,222,230,A)",a:.06,ph:0},
+      {x:W*.88,y:H*.94,r:W*.2,col:"rgba(200,204,214,A)",a:.05,ph:2.4}];
+  }
+  return meta;
+}
+function gburstAt(list,x,y,scale){
+  var G=GSCENES[theme];if(!G)return;
+  var n=Math.min(60,caps().particles-list.length);if(n<16)return;
+  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=(120+Math.random()*300)*scale;
+    list.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,age:0,
+      life:1.3+Math.random()*.8,col:G.cols[i%G.cols.length],grav:120,drag:.6,
+      trail:.08,w:Math.random()<.25?2.4:1.7,crackle:false,seed:Math.random()*20});}
+}
+function drawGenericField(ctx,list,t,dt,stillFrame,boosting,riseOnly){
+  var G=GSCENES[theme],mode=riseOnly?"rise":G.mode;
+  ctx.save();if(!G.light)ctx.globalCompositeOperation="lighter";
+  list.forEach(function(p,i){
+    if(!stillFrame){
+      if(mode==="drift"){p.x+=p.v*dt*(boosting?1.7:1);
+        if(p.x>W+12){p.x=-12;p.y=Math.random()*H;}}
+      else{p.y-=p.v*dt*(boosting?1.8:1);
+        if(p.y<-12){p.y=H+12;p.x=p.mg>=0?gmarginX(p):Math.random()*W;}}
+    }
+    var x=p.x+(mode==="drift"?0:Math.sin(t*.7+p.ph)*p.sw*.4),
+        y=p.y+(mode==="drift"?Math.sin(t*.6+p.ph)*p.sw*.8:0);
+    var tw=.45+.55*Math.abs(Math.sin(t*(.6+p.s*.22)+p.ph));
+    var a=G.alpha*tw*(boosting?1.35:1);if(a>1)a=1;
+    ctx.globalAlpha=a;ctx.fillStyle=p.col;
+    if(G.shape==="ember"){
+      ctx.globalAlpha=a*.20;ctx.beginPath();ctx.arc(x,y,p.s*3,0,7);ctx.fill();
+      ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,p.s,0,7);ctx.fill();
+    }else{
+      ctx.beginPath();ctx.arc(x,y,p.s,0,7);ctx.fill();
+      if(i%9===0){var d=p.s*3.4;ctx.globalAlpha=a*.85;ctx.strokeStyle=p.col;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(x-d,y);ctx.lineTo(x+d,y);
+        ctx.moveTo(x,y-d);ctx.lineTo(x,y+d);ctx.stroke();}
+    }
+    ctx.globalAlpha=1;
+  });
+  ctx.restore();
+}
+function drawGeneric(t,dt,stillFrame){
+  var m=scene.meta||{},boosting=t<flareUntil;
+  (m.glows||[]).forEach(function(s){
+    glow(bx,s.x,s.y,s.r,s.col,s.a*(0.75+0.25*Math.sin(t*.7+s.ph))*(boosting?1.8:1));});
+  if(scene.gburst&&scene.gburst.length){
+    if(!stillFrame)stepParticles(scene.gburst,dt,caps().particles);
+    drawParticles(bx,scene.gburst,t);}
+  drawGenericField(bx,scene.gp||[],t,dt,stillFrame,boosting,false);
+  var mgn=safeX();
+  if(mgn>=36&&scene.gm&&scene.gm.length){
+    fx.save();fx.beginPath();fx.rect(0,0,mgn,H);fx.rect(W-mgn,0,mgn,H);fx.clip();
+    drawGenericField(fx,scene.gm,t,dt,stillFrame,boosting,true);
+    fx.restore();
+  }
+}
+
 /* ---------- engine ---------- */
 function makeCanvas(id,z){
   var c=document.createElement("canvas");c.id=id;c.setAttribute("aria-hidden","true");
@@ -9950,7 +10275,7 @@ function size(){
   still=document.createElement("canvas");
   still.width=Math.round(W*DPR);still.height=Math.round(H*DPR);
   var c=still.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);
-  var meta=theme==="halloween"?paintHalloween(c):paintNewyear(c);
+  var meta=theme==="halloween"?paintHalloween(c):theme==="newyear"?paintNewyear(c):paintGeneric(c);
   var keep=scene;scene=newScene();scene.meta=meta;
   if(keep&&keep.particles&&keep.particles.length)scene.particles=keep.particles;
 }
@@ -9958,7 +10283,8 @@ function frame(t,dt,stillFrame){
   bx.clearRect(0,0,W,H);fx.clearRect(0,0,W,H);
   bx.drawImage(still,0,0,W,H);
   if(theme==="halloween")drawHalloween(t,dt,stillFrame);
-  else drawNewyear(t,dt,stillFrame);
+  else if(theme==="newyear")drawNewyear(t,dt,stillFrame);
+  else drawGeneric(t,dt,stillFrame);
   frames++;
 }
 function loop(now){
@@ -9979,7 +10305,7 @@ function apply(){
   if(sig===applied&&bg)return;
   applied=sig;
   var next=root.dataset.theme||"";
-  if(next!=="halloween"&&next!=="newyear"){
+  if(next!=="halloween"&&next!=="newyear"&&!GSCENES[next]){
     theme="";stop();if(bg){bg.style.display="none";fg.style.display="none";}return;
   }
   var changed=next!==theme;theme=next;
@@ -9996,10 +10322,13 @@ function boost(seconds){
   if(!theme||isStatic())return false;
   var n=seconds||4;
   if(theme==="halloween"){flareUntil=elapsed+n;}
-  else{boostUntil=elapsed+n;
+  else if(theme==="newyear"){boostUntil=elapsed+n;
     burstAt(scene.particles,W*.22,H*.20,clamp(H/1080,.6,1.15)*1.1,caps().particles,"double");
     burstAt(scene.particles,W*.78,H*.16,clamp(H/1080,.6,1.15)*1.1,caps().particles,"peony");
     launchRocket(true);launchRocket(true);}
+  else{flareUntil=elapsed+n;
+    if(scene&&scene.gburst){gburstAt(scene.gburst,W*.25,H*.22,clamp(H/1080,.6,1.15));
+      gburstAt(scene.gburst,W*.75,H*.18,clamp(H/1080,.6,1.15));}}
   return true;
 }
 function init(){
@@ -10026,7 +10355,7 @@ window.__vtrThemeFx={
         fog:scene.fog.length,rockets:scene.rockets.length,
         particles:scene.particles.length,
         marginParticles:scene.marginParticles.length,
-        dust:scene.dust.length}:null,
+        dust:scene.dust.length,gp:scene.gp?scene.gp.length:0,gburst:scene.gburst?scene.gburst.length:0}:null,
       ball:theme==="newyear"?ballPhase(elapsed):null,
       ballCycleSeconds:CYCLE,
       countdownTarget:target?target.toString():null,
