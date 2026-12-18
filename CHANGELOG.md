@@ -15,6 +15,25 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Rotation now leaves the Board: after the rail shows Team Race,
+  Top Closers and Month (10 seconds each), the whole board rotates
+  to the Team Race screen for one interval so the office sees the
+  prizes, then comes back to the Board and starts the rail over,
+  back and forth. The screen switch rides the shared screen state,
+  so every screen moves together; the screen that starts the visit
+  drives the return and re-syncs every screen's rail to the first
+  view on the way back. A manual screen tap cancels a pending
+  return, a celebration or a hand on the rail pauses the cycle as
+  before, and the auto-rotate toggle still freezes everything.
+  Multi-deal celebrations no longer crop faces: the batch photo
+  boxes are wide or tall slivers and used a cover fit, which
+  sliced the sides or tops off people's photos. Batch blocks now
+  use the hero treatment, a blurred copy of the photo filling the
+  box with the whole photo contain-fit in front, so every face in
+  a multi-deal post is fully visible. Single celebrations are
+  unchanged. Two-client rotation test 10/10, previous shared-tap
+  suite 12/12, batch proof shots in
+  site/test/rotate-multideal-20261218/.
 - Roos's photo shows up, the no-photo shield fits whole, Santa's
   Table breathes on laptops, team logos are sharp, the Month to
   date total throws its own golden celebration, and every tap

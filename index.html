@@ -2209,7 +2209,9 @@ html:is([data-theme=minimal],[data-theme=marble]) .cbatch-title{text-shadow:none
 .cblock{position:relative;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--cc-card);border:1.5px solid var(--cc-line);border-radius:var(--cc-radius);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 50px var(--cc-glow),inset 0 1px 0 rgba(255,255,255,.14);color:var(--cc-cream);animation:ccardin .6s cubic-bezier(.18,1.18,.32,1) both}
 .cblock:nth-child(2){animation-delay:.1s}.cblock:nth-child(3){animation-delay:.2s}.cblock:nth-child(4){animation-delay:.3s}
 .cb-photo{position:relative;min-height:calc(var(--cu)*170);overflow:hidden;background:#101820}
-.cb-photo>img.full,.cb-photo img.medal{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}
+.cb-photo>img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.cb-photo img.cb-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%;filter:blur(16px) brightness(.52) saturate(1.1);transform:scale(1.15);opacity:.85}
+.cb-photo img.medal{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}
 .cb-photo .medal.logoface{position:absolute;inset:0;width:100%;height:100%}
 .cb-photo:after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.42));pointer-events:none}
 .cb-photo .cstar{right:calc(var(--cu)*20);bottom:calc(var(--cu)*18);width:calc(var(--cu)*64);height:calc(var(--cu)*64);font-size:calc(var(--cu)*33);border-width:calc(var(--cu)*3)}
@@ -2727,6 +2729,7 @@ html[data-theme=blacktie] :is(.card,.lane,.top5-card){background:#161618;border:
 html[data-theme=blacktie] .top5-card.r1{border-color:#c8a96a}
 html[data-theme=blacktie] .top5-photo img{filter:saturate(.88) contrast(1.03)}
 html[data-theme=blacktie] .top5-photo img.top5-bg{filter:blur(16px) brightness(.5) saturate(.9)}
+html[data-theme=blacktie] .cb-photo img.cb-bg{filter:blur(16px) brightness(.5) saturate(.9)}
 html[data-theme=blacktie] .top5-rank{background:#0c0c0e;border-color:#c8a96a;color:#e3cf9f;border-radius:2px}
 html[data-theme=blacktie] :is(.stat .l,.music-kicker,.top5-kick){letter-spacing:.26em;text-transform:uppercase}
 html[data-theme=blacktie] :is(.bar i,.goalfill,.share i){background:#c8a96a!important}
@@ -6192,9 +6195,12 @@ function pollMetrics(){
   }).then(function(){metricsFetching=false;});
 }
 
-/* No full-screen auto rotation (Roman, Dec 16, 2026): we just use the
-   Board tab. Team Race, Calls and Yesterday stay tappable by hand.
-   Auto-rotate now only swaps the Board right half, see rail timer. */
+/* Screen rotation (Roman, Dec 16, 2026; extended Dec 18, 2026):
+   the Board rail cycles its views on its own timer, and when the
+   rail cycle completes, rotation takes the whole board to the
+   Team Race screen for one interval, then back to the Board, back
+   and forth. Calls and Yesterday stay tappable by hand. See the
+   rail timer below for the full cycle. */
 var ORDER=["board","race","metrics"];
 var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
     /* Phones start paused: a board that swaps screens mid scroll fights
@@ -6259,7 +6265,49 @@ function setRail(state){
   }
   arm();
 }
+function railOrder(){
+  /* 10 seconds each (Roman, Dec 17, 2026): Team Race, Top Closers,
+     Month. A month with no ranked rows yet is skipped, never shown
+     empty. */
+  return ["race","closers"].concat(MONTHRANKED.length?["month"]:[]);
+}
+/* Full rotation cycle (Roman, Dec 18, 2026, 5:23 PM): after the
+   Board rail has shown all its views, rotation takes the whole
+   board to the Team Race screen for one interval so the office
+   sees the prizes (Andrew's Office Incentives live on that
+   screen), then returns to the Board and starts the rail over.
+   Back and forth, same 10 second beat as the rail steps.
+   The screen switch rides the shared screen state, so every
+   screen moves together. The screen whose timer starts the visit
+   drives the return and re-syncs every screen's rail to the
+   first view on the way back. The dwell only ever acts while
+   this screen is still on Team Race, so a manual screen tap
+   anywhere cancels a pending return instead of fighting the
+   person, and toggling auto-rotate off freezes the cycle
+   wherever it stands. */
+var raceDwellSince=0;
+function enterRaceRotation(){
+  raceDwellSince=Date.now();
+  screen="race";view="live";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"race"});
+}
+function leaveRaceRotation(){
+  raceDwellSince=0;
+  var first=railOrder()[0];
+  RAIL_STATE=first;railSince=Date.now();
+  screen="board";view="live";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"board",rail:first});
+}
 setInterval(function(){
+  if(raceDwellSince){
+    if(!auto||view!=="live"||screen!=="race"){raceDwellSince=0;railSince=Date.now();return;}
+    if(document.getElementById("celebrate").classList.contains("on")){raceDwellSince+=500;return;}
+    /* Hands win on the race screen too: a hold pushes the return
+       out the same way it pushes a rail step out. */
+    if(Date.now()<railHoldUntil){raceDwellSince+=500;return;}
+    if(Date.now()-raceDwellSince>=RAIL_MS)leaveRaceRotation();
+    return;
+  }
   if(!railRotates()){railSince=Date.now();return;}
   if(document.getElementById("celebrate").classList.contains("on")){railSince+=500;return;}
   /* Hands win (Roman, Dec 17, 2026): someone reading the rail holds
@@ -6268,10 +6316,11 @@ setInterval(function(){
   if(Date.now()<railHoldUntil)return;
   if(RAIL_STATE==="month"&&!rollShownAll())return;
   if(Date.now()-railSince>=RAIL_MS){
-    /* 10 seconds each (Roman, Dec 17, 2026): Team Race, Top Closers, Month.
-       A month with no ranked rows yet is skipped, never shown empty. */
-    var order=["race","closers"].concat(MONTHRANKED.length?["month"]:[]);
-    setRail(order[(order.indexOf(RAIL_STATE)+1)%order.length]||"race");
+    var order=railOrder(),idx=order.indexOf(RAIL_STATE);
+    /* Last rail view shown: the cycle leaves the Board for one
+       interval on the Team Race screen, then starts over. */
+    if(idx===order.length-1)enterRaceRotation();
+    else setRail(order[idx+1]||"race");
   }
 },500);
 document.addEventListener("click",function(ev){
@@ -6952,11 +7001,19 @@ function noteHTML(card,side){
 function fnbStampHTML(card){
   return card.fnb?'<div class="fnb-stamp" role="img" aria-label="FNB, First New Business"><span class="fnb-big">FNB</span><span class="fnb-sub">First New Business</span></div>':"";
 }
-function celebrationPhoto(card){
+function celebrationPhoto(card,batch){
   var name=card.name;
   var photo;
   if(card.isTeam) photo='<img class="medal" src="'+crestSrc(name)+'" alt="'+esc(name)+' emblem" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">';
-  else if(PHOTO_URLS[name]) photo='<img class="full" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" onerror="photoErr(this)">';
+  else if(PHOTO_URLS[name]) photo=batch
+    /* Multi-deal blocks (Roman, Dec 18, 2026): the batch photo boxes
+       are wide or tall slivers, so a cover fit sliced faces off.
+       Same treatment as the hero cards: a blurred copy of the photo
+       fills the box and the whole photo sits contain-fit in front,
+       so every face in the block is fully visible. */
+    ?'<img class="cb-bg" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="" aria-hidden="true" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'">'
+     +'<img class="full" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" onerror="photoErr(this)">'
+    :'<img class="full" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" onerror="photoErr(this)">';
   else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield-tight.svg" alt="VTR logo" style="width:100%;height:100%;object-fit:contain"></span>';
   return photo;
 }
@@ -7193,7 +7250,7 @@ function singleCelebrationHTML(card){
 }
 function blockCelebrationHTML(card){
   return '<section class="cblock'+(card.fnb?" is-fnb":"")+'" aria-label="'+esc(card.name)+', '+money(card.alp)+' AP'+(card.fnb?", FNB, First New Business":"")+'">'+
-   '<div class="cb-photo">'+celebrationPhoto(card)+'<span class="cshade" aria-hidden="true"></span>'+
+   '<div class="cb-photo">'+celebrationPhoto(card,true)+'<span class="cshade" aria-hidden="true"></span>'+
    fnbStampHTML(card)+noteHTML(card,false)+'</div>'+
    '<span class="cb-divider" aria-hidden="true"></span>'+
    '<div class="cb-info"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
