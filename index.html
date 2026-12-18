@@ -2672,8 +2672,14 @@ html[data-lite="1"] .drain{animation:drain linear forwards!important}
 .top5-grid{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:calc(var(--u,1px)*10);flex:1;min-height:0}
 .top5-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;background:var(--th-card);border:1px solid var(--th-line);border-radius:var(--th-radius);color:var(--cream)}
 .top5-card.r1{border-color:var(--th-accent);box-shadow:0 0 26px var(--th-glow)}
-.top5-photo{position:relative;display:block;flex:1;min-height:0;background:rgba(0,0,0,.28)}
-.top5-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block}
+.top5-photo{position:relative;display:block;flex:1;min-height:0;background:rgba(0,0,0,.28);overflow:hidden}
+.top5-photo img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Blur fill (Dec 18, 2026): a lone wide hero card cover-cropped tight
+   face photos into a giant slice of one eye. The same photo now sits
+   blurred and darkened behind itself as the backdrop, and the real
+   photo shows whole in front, never cropped. */
+.top5-photo img.top5-bg{object-fit:cover;object-position:50% 16%;filter:blur(16px) brightness(.52) saturate(1.1);transform:scale(1.15);opacity:.85}
+.top5-photo img.top5-fg{object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
 .top5-init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--th-font);font-size:calc(var(--u,1px)*56);color:var(--th-accent)}
 .top5-rank{position:absolute;left:8px;top:8px;min-width:calc(var(--u,1px)*34);height:calc(var(--u,1px)*34);padding:0 6px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(8,8,10,.82);color:#fff;font-family:var(--th-font);font-weight:700;font-size:calc(var(--u,1px)*20);border:1px solid var(--th-accent)}
 .top5-cap{display:flex;flex-direction:column;gap:1px;padding:calc(var(--u,1px)*7) calc(var(--u,1px)*10) calc(var(--u,1px)*9)}
@@ -2713,6 +2719,7 @@ html[data-theme=blacktie] .motto .fd{letter-spacing:.34em;font-size:calc(var(--u
 html[data-theme=blacktie] :is(.card,.lane,.top5-card){background:#161618;border:1px solid rgba(236,231,221,.12);border-radius:4px}
 html[data-theme=blacktie] .top5-card.r1{border-color:#c8a96a}
 html[data-theme=blacktie] .top5-photo img{filter:saturate(.88) contrast(1.03)}
+html[data-theme=blacktie] .top5-photo img.top5-bg{filter:blur(16px) brightness(.5) saturate(.9)}
 html[data-theme=blacktie] .top5-rank{background:#0c0c0e;border-color:#c8a96a;color:#e3cf9f;border-radius:2px}
 html[data-theme=blacktie] :is(.stat .l,.music-kicker,.top5-kick){letter-spacing:.26em;text-transform:uppercase}
 html[data-theme=blacktie] :is(.bar i,.goalfill,.share i){background:#c8a96a!important}
@@ -5742,7 +5749,8 @@ function top5HTML(){
   '<div class="top5-grid" style="--n:'+Math.min(5,Math.max(1,TODAY.length))+'">'+
   TODAY.slice(0,5).map(function(e,i){
     var photo=PHOTO_URLS[e.name]
-      ?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="photoErr(this)">'
+      ?'<img class="top5-bg" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="" aria-hidden="true" decoding="async" onerror="photoErr(this)">'
+      +'<img class="top5-fg" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="photoErr(this)">'
       :'<span class="top5-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:52%;height:52%;object-fit:contain"></span>';
     return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
     '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
