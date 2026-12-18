@@ -8159,8 +8159,8 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel input[type=text]::placeholder{color:rgba(255,255,255,.55)}
 #vtrMusicPanel input[type=range]{flex:1;accent-color:#3dff8f}
 #vtrMusicVolPct{flex:none;min-width:44px;text-align:right;font-size:13px;font-weight:900}
-#vtrQueueList .vm-art{position:relative;width:34px;height:34px;border-radius:7px;flex:none;overflow:hidden;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px;color:rgba(255,255,255,.75)}
-#vtrQueueList .vm-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#vtrMusicPanel .vm-art{position:relative;width:34px;height:34px;border-radius:7px;flex:none;overflow:hidden;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px;color:rgba(255,255,255,.75)}
+#vtrMusicPanel .vm-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #vtrQueueList{list-style:none;margin:0;padding:0;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:5px}
 #vtrQueueList li{display:flex;gap:7px;align-items:center;background:rgba(0,0,0,.42);border:1px solid rgba(255,215,94,.35);border-radius:10px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
 #vtrQueueList .vm-qtitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -8770,7 +8770,7 @@ function paintSongList(){
     }).map(function(s){
       var now=currentSong&&currentSong.id===s.youtubeId;
       var up=(next&&next.id===s.youtubeId)||(cycleNext&&cycleNext.youtubeId===s.youtubeId);
-      return '<li class="'+(now?"vm-now ":"")+(s.unplayable?"vm-dead":"")+'"><span class="vm-song"><b>'+escA(songTitle(s))+'</b><span>'+
+      return '<li class="'+(now?"vm-now ":"")+(s.unplayable?"vm-dead":"")+'">'+artTile(queueArt(s))+'<span class="vm-song"><b>'+escA(songTitle(s))+'</b><span>'+
         escA([s.artist,now?"playing now":up?"up next":"",s.unplayable?"":""].filter(Boolean).join(" · "))+
         (s.unplayable?' <em class="vm-dead-tag">unplayable here</em>':"")+'</span></span>'+
         '<span class="vm-counts"><b>'+numA(s.requestCount)+'</b> req<br><b>'+numA(s.playCount)+'</b> plays'+
@@ -8791,7 +8791,7 @@ function paintSongList(){
     return;
   }
   ul.innerHTML=songs.map(function(s,i){
-    return '<li><span class="vm-song"><b>'+escA(songTitle(s))+'</b>'+(s.artist?'<span>'+escA(s.artist)+'</span>':"")+'</span>'+
+    return '<li>'+artTile(queueArt(s))+'<span class="vm-song"><b>'+escA(songTitle(s))+'</b>'+(s.artist?'<span>'+escA(s.artist)+'</span>':"")+'</span>'+
       '<button type="button" data-listed="'+i+'" title="Save it and play it in line">▶</button></li>';
   }).join("");
   ul.querySelectorAll("[data-listed]").forEach(function(b){b.addEventListener("click",function(){
@@ -8799,10 +8799,12 @@ function paintSongList(){
     if(s)addSong({youtubeId:s.youtubeId,title:s.title||undefined,artist:s.artist||undefined,source:"playlist",fresh:true});
   });});
 }
-/* Queue row art (Roman, Dec 18, 2026): the artwork the service
+/* Song row art (Roman, Dec 18, 2026): the artwork the service
    holds for the song when it sent one, else the YouTube video
    thumbnail. A tile with a note sits underneath either way, so a
-   missing or failed image leaves a neat square, never a broken row. */
+   missing or failed image leaves a neat square, never a broken row.
+   Started on the queue rows; Roman extended it the same evening to
+   every song row in the panel, library and playlist tabs alike. */
 function queueArt(it){
   if(it&&it.cover)return it.cover;
   var id=it&&(it.youtubeId||it.id);

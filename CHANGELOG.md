@@ -15,6 +15,23 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Album art now shows on every song row, not just Up Next
+  (Roman, Dec 18, 2026, 6:31 PM). The saved library list and
+  both playlist tabs in the board music panel render the same
+  34px art tile the queue rows already had: the cover the
+  service holds when there is one, else the YouTube thumbnail,
+  with the music note tile underneath if an image is missing
+  or fails. The art comes from data the page already has (the
+  service cover when present, else the song's YouTube id), so
+  the music service did not change. On the phone page
+  (music.html), a Coming Up row with no cover and no YouTube id
+  now gets the same note tile instead of a blank gap; its
+  search rows and Coming Up rows already showed covers.
+  Proof: site/test/list-art-20261218/ (seeded local services,
+  live library and playlist data; every row audited for an art
+  tile: library 32 of 32, Christmas 76 of 76, VTR 3 of 3,
+  phone page 3 of 3). Rollback: restore index.html and
+  music.html from the commit before this one.
 - Rotation now includes the Calls screen, auto-rotate is always
   on, Kid's Table names fit, and the rail header can no longer
   push its tabs off the panel. The cycle runs the Board rail
