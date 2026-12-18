@@ -15,6 +15,25 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Picking a song turns the music on, and the music buttons say what
+  they do. The board still opens with sound effects on and music
+  muted, and queued songs still start playing by themselves,
+  silently. Now, when a person picks a song, on the board or on
+  the QR music page, the music unmutes on that person's own screen
+  at that moment: the button flips to Music on and the player
+  unmutes. A song picked on someone else's phone never unmutes
+  this board. The Music on/off button carries a ⏯️ icon, and the
+  button that opens the player is renamed "🎵 Music Queue".
+  Tests: new fixture suite site/test/pick-unmute-20261217, 11/11
+  pass (fresh defaults, labels, muted autoplay, pick unmutes with
+  store flip and player unMute, QR arrival stays muted, music
+  page pick unmutes). The Dec 17 controls suite passes 17/18; the
+  one miss is the roll frame-step steadiness check, which fails
+  identically on the pre-change backup file in this environment
+  (headless frame pacing), so it is not a regression from this
+  change. Rollback: restore index.html and music.html from
+  site/index.html.bak-20261217-pre-pick-unmute and
+  site/music.html.bak-20261217-pre-pick-unmute in a new commit.
 - Every theme feels like its own world now, the music controls got
   simpler, and the producers scroll glides. All fifteen themes have
   an animated sky in the board's existing scene engine: Tron gets a

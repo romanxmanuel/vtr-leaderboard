@@ -217,6 +217,18 @@ function loadNow() {
         "The music service did not answer. Try again in a minute.";
     });
 }
+function unmuteMusicStore() {
+  /* Picking a song here unmutes the music on this device (Roman,
+     Dec 17, 2026): the board audio store lives on this same origin,
+     so a successful pick writes musicMuted off into it and a saved
+     Music on choice wins the next time the board opens here. Only
+     this selecting client changes; no other tab or TV is touched. */
+  try {
+    var s = JSON.parse(localStorage.getItem("vtr-board-audio-v1") || "null") || {};
+    s.musicMuted = false;
+    localStorage.setItem("vtr-board-audio-v1", JSON.stringify(s));
+  } catch (e) {}
+}
 function addSong(song, btn) {
   btn.disabled = true;
   btn.textContent = "Adding";
@@ -232,6 +244,7 @@ function addSong(song, btn) {
     .then(function (out) {
       var d = out.d;
       if (d.ok) {
+        unmuteMusicStore();
         btn.textContent = d.duplicate ? "In line" : "Added";
         showMsg((d.duplicate ? "Already in line. " : "") + statusText(d.request), "good");
         loadNow();

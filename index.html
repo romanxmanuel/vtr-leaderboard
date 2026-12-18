@@ -7993,8 +7993,8 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
-  <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">Music off</button>
-  <button type="button" id="vtrMusicBtn">🎵 Music</button>
+  <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">⏯️ Music off</button>
+  <button type="button" id="vtrMusicBtn">🎵 Music Queue</button>
 </div>
 <div id="vtrMusicPanel" aria-label="Office music">
   <div class="vm-head">
@@ -8775,6 +8775,7 @@ function parseLink(raw){
 function addSong(body){
   if(!validVideoId(body.youtubeId)){setStatus("Bad YouTube video ID. Song not saved.");return Promise.resolve(false);}
   return apiPost("/library/add",body).then(function(){
+    unmuteMusicForPick(); /* the picker on this client hears their pick */
     return pollMusic();
   }).then(function(){
     if(mode==="none"&&ctx&&!muted&&!userPaused)advance();
@@ -8896,8 +8897,9 @@ var vol=$("vtrMusicVol");vol.value=state.volume;
 function paintVolPct(){var el=$("vtrMusicVolPct");if(el)el.textContent=state.volume+"%";}
 paintVolPct();
 /* Music on/off button in the audio dock, right beside the sound
-   button (Roman, Dec 17, 2026). Label is exactly "Music on" or
-   "Music off". It flips state.musicMuted in the same local store as
+   button (Roman, Dec 17, 2026). Label is "⏯️ Music on" or
+   "⏯️ Music off" (Roman, Dec 17, 2026: the button carries the
+   ⏯️ icon). It flips state.musicMuted in the same local store as
    the volume, applies the level to the player right away, and
    touches nothing else: the sale sound chain (vtrSoundBtn,
    playSaleSound, the cha-ching) is separate and keeps playing over
@@ -8907,8 +8909,20 @@ paintVolPct();
 var musicMuteBtn=$("musicMuteBtn");
 function paintMusicMute(){
   if(!musicMuteBtn)return;
-  musicMuteBtn.textContent=state.musicMuted?"Music off":"Music on";
+  musicMuteBtn.textContent=state.musicMuted?"⏯️ Music off":"⏯️ Music on";
   musicMuteBtn.setAttribute("aria-pressed",state.musicMuted?"true":"false");
+}
+/* Picking a song unmutes the music (Roman, Dec 17, 2026, later
+   order): a person who just chose a song on THIS client wants to
+   hear it, so a successful addSong here flips musicMuted off in
+   the store, repaints the dock button, and unmutes the player
+   right away. Songs that arrive from other clients (a QR pick on
+   a phone, seen by pollMusic and takeover) never call this: each
+   tab keeps its own music choice, and this board is not
+   force-unmuted by someone else's pick. */
+function unmuteMusicForPick(){
+  if(!state.musicMuted)return;
+  state.musicMuted=false;save();paintMusicMute();applyMusicLevel();
 }
 paintMusicMute();
 if(musicMuteBtn)musicMuteBtn.addEventListener("click",function(){
