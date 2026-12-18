@@ -15,6 +15,26 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Photo upload page: you can zoom all the way out now. Roman:
+  "the zoom sucks in pic select. cant fully zoom out." The old
+  cropper could only ever show a square cut from the photo's
+  short side, so the ends of a wide or tall picture were
+  unreachable. Now the bottom of the zoom range fits the WHOLE
+  photo inside the frame with dark bars on the short side
+  (letterbox), and the top of the range is the same tightest
+  crop as before. The slider's top end now moves with the
+  photo's shape (533 for a 16:9 picture, 300 for a square one).
+  Pinch to zoom and the mouse wheel work too, zooming around
+  your fingers or cursor, and dragging still pans, with the
+  frame kept inside the photo whenever the photo covers it.
+  The preview and the sent file are drawn by one shared
+  painter now, so the picture Roman gets is exactly the one
+  you framed, letterbox included. Tests:
+  site/test/photo-zoom-20261218/ (26 checks: wide and tall
+  marked photos at full zoom-out, mid zoom, drag, wheel,
+  pinch, pan clamping, and a submit that pixel-matches the
+  preview). Rollback: restore photo.html from the commit
+  before this one, or copy site/photo.html.bak-20261218-pre-zoom-fit.
 - Every theme is see-through like Halloween now. Roman: most
   themes were opaque tiles hiding their own backgrounds, and
   Halloween is the one that looks right. Measured Halloween's

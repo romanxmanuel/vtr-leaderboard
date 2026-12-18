@@ -110,7 +110,8 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
         <label for="zoom">Zoom</label>
         <input id="zoom" type="range" min="100" max="300" value="100" step="1">
       </div>
-      <p class="hint">Drag the picture to move it. Use the slider to zoom.</p>
+      <p class="hint">Drag the picture to move it. Zoom with the slider, a pinch,
+      or the mouse wheel. Zoom all the way out to fit the whole photo.</p>
     </div>
   </section>
 
@@ -147,7 +148,7 @@ var submitEl = document.getElementById("submit");
 var msgEl = document.getElementById("msg");
 var roster = [];
 var img = null;          // decoded source photo
-var view = {zoom: 1, cx: 0.5, cy: 0.5};  // crop center, 0 to 1 of the photo
+var view = {zoom: 1, cx: 0.5, cy: 0.5};  // zoom 1 = whole photo fits in the frame; cx/cy = frame center, 0 to 1 of the photo
 var sending = false;
 
 function deviceId() {
@@ -225,22 +226,66 @@ fetch(API + "/photo-roster.json")
 
 // Square crop. The source is drawn to canvas, which also drops the
 // photo location and camera data before anything is sent.
+// view.zoom 1 means the WHOLE photo fits inside the square frame,
+// letterboxed on the short side. Zooming in shrinks the frame
+// toward the closest crop this page has always allowed: a square a
+// third as tall as the photo's short side.
+function fitSide() { return Math.max(img.naturalWidth, img.naturalHeight); }
+function maxZoom() {
+  return fitSide() / (Math.min(img.naturalWidth, img.naturalHeight) / 3);
+}
+function clampCenter(c, side, len) {
+  // Where the frame is smaller than the photo on an axis, keep the
+  // frame inside the photo so empty space can never be dragged in.
+  // Where the frame is bigger (zoomed out toward fit), center it:
+  // the empty space there is the letterbox and it stays even.
+  if (side >= len) return len / 2;
+  return Math.min(Math.max(c, side / 2), len - side / 2);
+}
 function cropRect() {
-  var side = Math.min(img.naturalWidth, img.naturalHeight) / view.zoom;
-  var x = Math.min(Math.max(view.cx * img.naturalWidth - side / 2, 0),
-                   img.naturalWidth - side);
-  var y = Math.min(Math.max(view.cy * img.naturalHeight - side / 2, 0),
-                   img.naturalHeight - side);
-  return {x: x, y: y, side: side};
+  var side = fitSide() / view.zoom;
+  var cx = clampCenter(view.cx * img.naturalWidth, side, img.naturalWidth);
+  var cy = clampCenter(view.cy * img.naturalHeight, side, img.naturalHeight);
+  return {x: cx - side / 2, y: cy - side / 2, side: side, cx: cx, cy: cy};
+}
+// One painter for the preview and for the file that gets sent, so
+// what you frame is exactly what is submitted. The frame is filled
+// with the crop box's dark backdrop first, then the part of the
+// frame that lands on the photo is drawn over it. At full zoom-out
+// the rest of the frame is the letterbox, in the preview and in
+// the sent file alike.
+function paint(ctx, out, r) {
+  ctx.fillStyle = "#0a0908";
+  ctx.fillRect(0, 0, out, out);
+  var sx = Math.max(0, r.x), sy = Math.max(0, r.y);
+  var ex = Math.min(img.naturalWidth, r.x + r.side);
+  var ey = Math.min(img.naturalHeight, r.y + r.side);
+  if (ex <= sx || ey <= sy) return;
+  var k = out / r.side;
+  ctx.drawImage(img, sx, sy, ex - sx, ey - sy,
+                (sx - r.x) * k, (sy - r.y) * k,
+                (ex - sx) * k, (ey - sy) * k);
 }
 function draw() {
   if (!img) return;
   var r = cropRect();
-  view.cx = (r.x + r.side / 2) / img.naturalWidth;
-  view.cy = (r.y + r.side / 2) / img.naturalHeight;
-  var ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, r.x, r.y, r.side, r.side, 0, 0, canvas.width, canvas.height);
+  view.cx = r.cx / img.naturalWidth;
+  view.cy = r.cy / img.naturalHeight;
+  paint(canvas.getContext("2d"), canvas.width, r);
+}
+// Zoom around the frame point (fx, fy), each 0 to 1, so the bit of
+// photo under the slider, your fingers, or the cursor stays put.
+function setZoom(nz, fx, fy) {
+  if (!img) return;
+  nz = Math.min(Math.max(nz, 1), maxZoom());
+  var r = cropRect();
+  var side = fitSide() / nz;
+  var px = r.x + fx * r.side, py = r.y + fy * r.side;
+  view.zoom = nz;
+  view.cx = (px - fx * side + side / 2) / img.naturalWidth;
+  view.cy = (py - fy * side + side / 2) / img.naturalHeight;
+  zoomEl.value = String(Math.round(nz * 100));
+  draw();
 }
 fileEl.addEventListener("change", function () {
   var file = fileEl.files && fileEl.files[0];
@@ -259,8 +304,13 @@ fileEl.addEventListener("change", function () {
       return;
     }
     img = next;
-    view = {zoom: 1, cx: 0.5, cy: 0.42};
-    zoomEl.value = "100";
+    // Open at the framing this page has always opened with (frame
+    // filled by the photo's short side, face a touch high). Zooming
+    // out from here now reaches the whole photo.
+    view = {zoom: fitSide() / Math.min(next.naturalWidth, next.naturalHeight),
+            cx: 0.5, cy: 0.42};
+    zoomEl.max = String(Math.round(maxZoom() * 100));
+    zoomEl.value = String(Math.round(view.zoom * 100));
     cropWrap.hidden = false;
     document.getElementById("fileBtn").textContent = "Use a different photo";
     draw();
@@ -273,24 +323,79 @@ fileEl.addEventListener("change", function () {
   next.src = url;
 });
 zoomEl.addEventListener("input", function () {
-  view.zoom = Number(zoomEl.value) / 100;
-  draw();
+  setZoom(Number(zoomEl.value) / 100, 0.5, 0.5);
 });
-var drag = null;
+cropEl.addEventListener("wheel", function (e) {
+  if (!img) return;
+  e.preventDefault();
+  var box = cropEl.getBoundingClientRect();
+  var step = Math.exp(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.002);
+  setZoom(view.zoom * step,
+          (e.clientX - box.left) / box.width,
+          (e.clientY - box.top) / box.height);
+}, {passive: false});
+// One finger or the mouse drags to pan. Two fingers pinch: spread
+// or squeeze to zoom around the pinch point, move both to pan.
+var pointers = new Map();
+var drag = null, pinch = null;
 cropEl.addEventListener("pointerdown", function (e) {
   if (!img) return;
-  drag = {x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy,
-          box: cropEl.getBoundingClientRect().width, side: cropRect().side};
-  cropEl.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  try { cropEl.setPointerCapture(e.pointerId); } catch (err) {}
+  var r = cropRect();
+  if (pointers.size === 1) {
+    drag = {cx: r.cx, cy: r.cy, x: e.clientX, y: e.clientY,
+            box: cropEl.getBoundingClientRect().width, side: r.side};
+    pinch = null;
+  } else if (pointers.size === 2) {
+    var pts = Array.from(pointers.values());
+    pinch = {mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2,
+             d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)};
+    drag = null;
+  }
 });
 cropEl.addEventListener("pointermove", function (e) {
-  if (!drag || !img) return;
-  view.cx = drag.cx - (e.clientX - drag.x) / drag.box * drag.side / img.naturalWidth;
-  view.cy = drag.cy - (e.clientY - drag.y) / drag.box * drag.side / img.naturalHeight;
-  draw();
+  if (!img || !pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinch && pointers.size === 2) {
+    var pts = Array.from(pointers.values());
+    var box = cropEl.getBoundingClientRect();
+    var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+    var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    var r = cropRect();
+    view.cx = (r.cx - (mx - pinch.mx) / box.width * r.side) / img.naturalWidth;
+    view.cy = (r.cy - (my - pinch.my) / box.height * r.side) / img.naturalHeight;
+    pinch.mx = mx; pinch.my = my;
+    if (pinch.d > 0 && d > 0) {
+      var nz = view.zoom * d / pinch.d;
+      pinch.d = d;
+      setZoom(nz, (mx - box.left) / box.width, (my - box.top) / box.height);
+    } else {
+      pinch.d = d;
+      draw();
+    }
+  } else if (drag) {
+    view.cx = (drag.cx - (e.clientX - drag.x) / drag.box * drag.side) / img.naturalWidth;
+    view.cy = (drag.cy - (e.clientY - drag.y) / drag.box * drag.side) / img.naturalHeight;
+    draw();
+  }
 });
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  pinch = null;
+  if (pointers.size === 1 && img) {
+    // One finger left after a pinch: keep panning from where it
+    // sits, with no jump.
+    var p = Array.from(pointers.values())[0];
+    var r = cropRect();
+    drag = {cx: r.cx, cy: r.cy, x: p.x, y: p.y,
+            box: cropEl.getBoundingClientRect().width, side: r.side};
+  } else if (pointers.size === 0) {
+    drag = null;
+  }
+}
 ["pointerup", "pointercancel"].forEach(function (kind) {
-  cropEl.addEventListener(kind, function () { drag = null; });
+  cropEl.addEventListener(kind, endPointer);
 });
 
 submitEl.addEventListener("click", function () {
@@ -305,7 +410,7 @@ submitEl.addEventListener("click", function () {
   var out = document.createElement("canvas");
   out.width = size;
   out.height = size;
-  out.getContext("2d").drawImage(img, r.x, r.y, r.side, r.side, 0, 0, size, size);
+  paint(out.getContext("2d"), size, r);
   sending = true;
   submitEl.textContent = "Sending...";
   refresh();
