@@ -15,6 +15,37 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Rotation now includes the Calls screen, auto-rotate is always
+  on, Kid's Table names fit, and the rail header can no longer
+  push its tabs off the panel. The cycle runs the Board rail
+  views (Team Race, Top Closers, Month) at 10 seconds each, then
+  the Team Race screen for 10 seconds, then the Calls screen for
+  10 seconds, then back to the Board. Auto-rotate re-asserts
+  itself on every fresh load, so a saved off never survives a
+  reload; the toggle still pauses it for the moment, and scroll
+  holds still pause it the same as before. Kid's Table rows now
+  stack the name over the amount and go single column at laptop
+  widths, so full names fit at every size: before this fix the
+  name box measured 37px wide on the TV (one name needed 103px)
+  and 0px at laptop and narrow widths, which is why the board
+  showed "Chi", "L...", "J...". Santa's Table names were checked
+  at the same widths and were never truncated, so Santa's rows
+  are untouched. In the rail header the title and the three tabs
+  (Team Race, Closers, Month) now keep their space first; the
+  gold leader pill takes what is left, the team name shortens
+  inside the pill, and the dollar margin always stays whole. The
+  same protection covers the Closers header and the Month header
+  (the "Top Producers" title and the AP pill stay whole, the
+  month name shortens). Tests: rotation two-client suite 15 of
+  15 (order Board rail views, Team Race screen, Calls screen,
+  back to Board, on both screens, and a client loading with auto
+  saved off comes up on), shared-tap suite 12 of 12, and a
+  rendered probe at 1920, 1500, 1100, 800 and portrait widths
+  showing every Kid's Table name whole and all three rail tabs
+  inside the panel. The long universal regression suite was
+  started but did not finish inside this session's time budget;
+  the checks it completed showed no failures. Proof screenshots
+  and probe output: site/test/rotation-kids-header-20261218/.
 - Rotation now leaves the Board: after the rail shows Team Race,
   Top Closers and Month (10 seconds each), the whole board rotates
   to the Team Race screen for one interval so the office sees the

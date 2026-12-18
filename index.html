@@ -1563,6 +1563,45 @@ html[data-layout=stage] .tablesplit{grid-template-columns:minmax(0,1.35fr) minma
 html[data-layout=stage][data-table-density=dense] .bt .card{padding:calc(var(--u)*4) calc(var(--u)*8)}
 html[data-layout=stage][data-table-density=dense] .bt .card .facewrap{width:calc(var(--u)*40);height:calc(var(--u)*40);margin-top:calc(var(--u)*3)}
 }
+/* Kid's Table names and rail headers (Roman, Dec 18, 2026,
+   5:31-5:32 PM). One squeeze, two places: a row whose parts all
+   refuse to shrink crushes whatever sits last. In the two-column
+   Kid's Table the name box measured 37px on the TV and 0px at
+   laptop widths, so names showed as "Chi", "L...", "J..."; in the
+   rail header the leader pill pushed the Month tab off the panel.
+   Kid's Table: below 1700px the two-column layout goes single
+   column, full panel width per row, so a name gets the whole row;
+   the TV keeps its two columns but stacks the name over the
+   amount inside the card text, so the name gets the whole text
+   width there too. The dense generic card sizes (19u names, 24u
+   amounts) also yield to the Kid's Table's own sizes (17.5u,
+   20u): in a 100px card those few units are whole letters.
+   Rail headers: the title and the tabs are flex:none and can
+   never be pushed out; the leader pill is a flex row whose team
+   name ellipsizes (min-width:0) while "leads by $..." stays
+   whole, and the Month header's month name ellipsizes the same
+   way. Santa's Table needed none of this (its names measured
+   whole at every width) and is untouched. */
+html[data-layout=stage] .kids-many .card{gap:calc(var(--u)*5);padding:calc(var(--u)*2) calc(var(--u)*5)}
+html[data-layout=stage] .kids-many .card .cardtext{flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(var(--u)*1)}
+html[data-layout=stage] .kids-many .card .nm{flex:none;width:100%}
+html[data-layout=stage] .kids-many .card .ap{flex:none}
+html[data-layout=stage][data-table-density=dense] .kids-many .card .nm{font-size:calc(var(--u)*17.5)}
+html[data-layout=stage][data-table-density=dense] .kids-many .card .ap{font-size:calc(var(--u)*20)}
+.racehead h2{flex:none}
+.racehead .callout{display:flex;align-items:center;gap:.5em;min-width:0}
+.racehead .callout .co-team{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.racehead .callout .co-margin{flex:none;white-space:nowrap}
+.ap-phead h2{flex:none}
+.ap-phead .ap-period{flex:none}
+.ap-phead .ap-month{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:760px) and (max-width:1700px){
+html[data-layout=stage] .kids-many .tablegrid{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+html[data-layout=stage] .kids-many .card .cardtext{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--u)*9)}
+html[data-layout=stage] .kids-many .card .nm{flex:1;width:auto}
+html[data-layout=stage] .kids-many .card .facewrap{width:calc(var(--u)*30);height:calc(var(--u)*30)}
+html[data-layout=stage][data-table-density=dense] .kids-many .card .facewrap{width:calc(var(--u)*30);height:calc(var(--u)*30);margin-top:calc(var(--u)*2)}
+}
 </style>
 <style>
 /* ===== Celebration card (Dec 15, 2026) =====
@@ -5678,7 +5717,7 @@ function railTabsHTML(active){
 }
 function raceRailHTML(withId){
   return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race today"><div class="racehead"><h2 class="fd">'+window.__vtrThemeDef().race+'</h2>'+
-  '<p class="callout fd" role="status">🏁 '+esc(TEAMS[0].name)+' leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</p>'+railTabsHTML("race")+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
+  '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(TEAMS[0].name)+'</span><span class="co-margin">leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></p>'+railTabsHTML("race")+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
   '<p class="notranked">'+(UNASSIGNED.deals?"Not ranked: "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals)+" · "+UNASSIGNED.agents+" agents with no team yet.":"Every agent has a team today.")+'</p></section>';
 }
@@ -6198,9 +6237,10 @@ function pollMetrics(){
 /* Screen rotation (Roman, Dec 16, 2026; extended Dec 18, 2026):
    the Board rail cycles its views on its own timer, and when the
    rail cycle completes, rotation takes the whole board to the
-   Team Race screen for one interval, then back to the Board, back
-   and forth. Calls and Yesterday stay tappable by hand. See the
-   rail timer below for the full cycle. */
+   Team Race screen for one interval, then to the Calls screen
+   for one interval, then back to the Board, back and forth.
+   Yesterday stays tappable by hand. See the rail timer below for
+   the full cycle. */
 var ORDER=["board","race","metrics"];
 var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
     /* Phones start paused: a board that swaps screens mid scroll fights
@@ -6271,41 +6311,47 @@ function railOrder(){
      empty. */
   return ["race","closers"].concat(MONTHRANKED.length?["month"]:[]);
 }
-/* Full rotation cycle (Roman, Dec 18, 2026, 5:23 PM): after the
-   Board rail has shown all its views, rotation takes the whole
-   board to the Team Race screen for one interval so the office
-   sees the prizes (Andrew's Office Incentives live on that
-   screen), then returns to the Board and starts the rail over.
-   Back and forth, same 10 second beat as the rail steps.
+/* Full rotation cycle (Roman, Dec 18, 2026, 5:23 PM; Calls added
+   5:31 PM): after the Board rail has shown all its views, rotation
+   takes the whole board to the Team Race screen for one interval
+   so the office sees the prizes (Andrew's Office Incentives live
+   on that screen), then to the Calls screen for one interval,
+   then returns to the Board and starts the rail over. Back and
+   forth, same 10 second beat as the rail steps.
    The screen switch rides the shared screen state, so every
-   screen moves together. The screen whose timer starts the visit
-   drives the return and re-syncs every screen's rail to the
-   first view on the way back. The dwell only ever acts while
-   this screen is still on Team Race, so a manual screen tap
-   anywhere cancels a pending return instead of fighting the
-   person, and toggling auto-rotate off freezes the cycle
-   wherever it stands. */
-var raceDwellSince=0;
-function enterRaceRotation(){
-  raceDwellSince=Date.now();
-  screen="race";view="live";render();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"race"});
+   screen moves together. The screen whose timer starts a visit
+   drives the whole visit chain and re-syncs every screen's rail
+   to the first view on the way back. A visit only ever acts while
+   this screen is still on the visited screen, so a manual screen
+   tap anywhere cancels a pending move instead of fighting the
+   person, and toggling auto-rotate off freezes the cycle wherever
+   it stands. */
+var visitScreen=null,visitSince=0;
+function enterVisit(name){
+  visitScreen=name;visitSince=Date.now();
+  screen=name;view="live";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:name});
 }
-function leaveRaceRotation(){
-  raceDwellSince=0;
+function leaveVisits(){
+  visitScreen=null;visitSince=0;
   var first=railOrder()[0];
   RAIL_STATE=first;railSince=Date.now();
   screen="board";view="live";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"board",rail:first});
 }
 setInterval(function(){
-  if(raceDwellSince){
-    if(!auto||view!=="live"||screen!=="race"){raceDwellSince=0;railSince=Date.now();return;}
-    if(document.getElementById("celebrate").classList.contains("on")){raceDwellSince+=500;return;}
-    /* Hands win on the race screen too: a hold pushes the return
-       out the same way it pushes a rail step out. */
-    if(Date.now()<railHoldUntil){raceDwellSince+=500;return;}
-    if(Date.now()-raceDwellSince>=RAIL_MS)leaveRaceRotation();
+  if(visitScreen){
+    if(!auto||view!=="live"||screen!==visitScreen){visitScreen=null;visitSince=0;railSince=Date.now();return;}
+    if(document.getElementById("celebrate").classList.contains("on")){visitSince+=500;return;}
+    /* Hands win on a visited screen too: a hold pushes the next
+       move out the same way it pushes a rail step out. */
+    if(Date.now()<railHoldUntil){visitSince+=500;return;}
+    if(Date.now()-visitSince>=RAIL_MS){
+      /* Team Race gets its interval, then Calls gets one, then
+         the cycle goes home to the Board. */
+      if(visitScreen==="race")enterVisit("metrics");
+      else leaveVisits();
+    }
     return;
   }
   if(!railRotates()){railSince=Date.now();return;}
@@ -6318,8 +6364,9 @@ setInterval(function(){
   if(Date.now()-railSince>=RAIL_MS){
     var order=railOrder(),idx=order.indexOf(RAIL_STATE);
     /* Last rail view shown: the cycle leaves the Board for one
-       interval on the Team Race screen, then starts over. */
-    if(idx===order.length-1)enterRaceRotation();
+       interval on the Team Race screen, then one on Calls, then
+       starts over. */
+    if(idx===order.length-1)enterVisit("race");
     else setRail(order[idx+1]||"race");
   }
 },500);
@@ -10921,6 +10968,17 @@ function handle(d){
        the hub, never the other way around. Applying never publishes
        (the setters are plain), so adopting cannot echo. */
     applyState(d.state);
+    /* Auto-rotate is always on (Roman, Dec 18, 2026, 5:31 PM): an
+       off saved on the hub never survives a load. The toggle still
+       works for the moment on a live screen, but every fresh load
+       re-asserts rotation on and tells the hub, so no screen can
+       quietly sit out the cycle. This publish is the one deliberate
+       exception to the no-publish-on-apply rule above, and it only
+       fires when the adopted state actually left rotation off. */
+    if(window.__vtrAuto&&!window.__vtrAuto.get()){
+      window.__vtrAuto.set(true);
+      window.__vtrControlPublish({auto:true});
+    }
     return;
   }
   var events=Array.isArray(d.events)?d.events:[];
