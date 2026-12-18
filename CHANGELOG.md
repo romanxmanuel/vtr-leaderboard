@@ -15,6 +15,22 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Stop one screen from muting every other screen. Shared audio
+  (sound on/off, music mute, music volume) now reaches the shared
+  control hub only from a tap on the Sound button, the Music
+  button, or the volume slider. A song pick still unmutes the
+  board it was picked for, but no longer tells every other screen
+  to unmute, and nothing about loading the page, switching theme
+  or screen, or opening the player carries a screen's own audio
+  settings into the hub. On load the hub wins: a screen that opens
+  with an old saved Music off takes the hub's audio state instead
+  of the other way around. On the service side, a write now only
+  ever changes the fields it names (it always merged that way for
+  the normal shape, and the flat shape works now too), and an
+  empty write changes nothing and no longer pretends to be a real
+  one. Universal suite 27/27 including the new stomp checks.
+  Backups: site/index.html.bak-20261218-pre-stomp-fix,
+  service/board_service.py.bak-20261218-pre-stomp-fix.
 - One board, controlled from anywhere, music only. Casting is
   gone completely: no Cast button, no cast receiver mode, every
   screen just opens the board link in its own browser. The music

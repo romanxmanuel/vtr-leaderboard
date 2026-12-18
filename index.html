@@ -8955,7 +8955,11 @@ function paintMusicMute(){
 function unmuteMusicForPick(){
   if(!state.musicMuted)return;
   state.musicMuted=false;save();paintMusicMute();applyMusicLevel();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:false});
+  /* Local only, never published (Dec 18, 2026, universal control
+     stomp fix): a pick unmutes THIS board, the one the pick was
+     aimed at. Audio fields reach the shared hub only from a tap
+     on the Music or Sound button or the volume slider, so a poll
+     landing here can no longer flip every other screen's music. */
 }
 /* QR pick wake (Roman, Dec 17, 2026, 10:21 PM order): when a song
    is picked on the QR music page, the service stamps the pick
@@ -10372,7 +10376,18 @@ else document.addEventListener("DOMContentLoaded",init);
    the plain setters, which never publish. Local-only things stay
    local on purpose: scroll position and each screen's own rendering.
    The music queue itself was already shared through the music
-   service; its mute and volume ride this same state now. */
+   service; its mute and volume ride this same state now.
+   Audio publish discipline (Dec 18, 2026, stomp fix): the audio
+   fields (soundOn, musicMuted, musicVolume) are published ONLY by
+   the tap handlers on the Sound button, the Music button and the
+   volume slider, each carrying just its own field. Nothing else
+   publishes audio: not page load, not theme or screen switches,
+   not panel open/close, not celebration replays, and not the song
+   pick unmute (unmuteMusicForPick is local to the board the pick
+   was aimed at). On load the hub wins: the first poll applies the
+   hub's shared fields over this browser's local store, so a stale
+   saved Music off or a low slider on one screen can no longer mute
+   or quiet every other screen. */
 (function(){
 "use strict";
 var CONTROL_URL=null;
@@ -10421,7 +10436,14 @@ function handle(d){
   if(firstSync){
     firstSync=false;knownVersion=d.version;
     lastEventSeq=typeof d.eventSeq==="number"?d.eventSeq:0;
-    if(d.updatedBy!==clientId)applyState(d.state);
+    /* First sync always adopts, even when this same client id was
+       the hub's last writer (Dec 18, 2026, stomp fix): the hub wins
+       over this browser's local store for every shared field, audio
+       included. A local store can drift from the hub (a saved Music
+       off, a slider left low), and a load must heal that drift from
+       the hub, never the other way around. Applying never publishes
+       (the setters are plain), so adopting cannot echo. */
+    applyState(d.state);
     return;
   }
   var events=Array.isArray(d.events)?d.events:[];
