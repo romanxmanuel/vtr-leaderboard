@@ -360,7 +360,11 @@ h1{margin:2px 0;color:var(--cream);font-size:clamp(1.55rem,2.4vw,2.4rem);text-sh
 .agent-hat{width:90%;left:12%;top:-50%;transform:rotate(var(--hr,8deg));transform-origin:50% 92%;animation:hatbob 3.4s ease-in-out infinite;animation-delay:var(--hd,0s)}
 @keyframes hatbob{0%,100%{transform:rotate(var(--hr,8deg)) translateY(0)}50%{transform:rotate(calc(var(--hr,8deg) - 4deg)) translateY(-2.5%)}}
 .logoface{display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
-.logoface img{height:84%;width:auto;object-fit:contain}
+.logoface img{height:100%;width:100%;object-fit:cover}
+/* A photo that failed over to the shield fills its circle edge to
+   edge with the shield art, the way a photo fills it (Roman,
+   Dec 18, 2026: "it should be full"). */
+.face[data-logo="1"]{object-fit:cover}
 .crest{border-radius:50%;object-fit:cover;flex:none;border:2.5px solid rgba(244,205,109,.98);background:#0a2114;box-shadow:0 0 14px rgba(255,215,94,.8),0 0 30px rgba(255,59,48,.4),0 5px 12px rgba(0,0,0,.5)}
 /* podium arena */
 .arena{position:relative;overflow:hidden;border:2px solid rgba(255,215,94,.8);border-radius:16px;box-shadow:var(--shadow),0 0 40px rgba(56,132,255,.45),0 0 70px rgba(255,215,94,.22),inset 0 0 70px rgba(2,8,30,.55);background:radial-gradient(620px 280px at 16% 0%,rgba(255,205,70,.42),transparent 62%),radial-gradient(760px 340px at 80% -6%,rgba(56,189,248,.42),transparent 60%),radial-gradient(520px 260px at 55% 6%,rgba(192,132,252,.26),transparent 62%),radial-gradient(960px 380px at 50% 118%,rgba(34,197,94,.5),transparent 62%),linear-gradient(180deg,rgba(13,58,134,.38) 0%,rgba(8,42,104,.41) 34%,rgba(7,36,82,.43) 58%,rgba(5,58,48,.46) 100%)}
@@ -465,17 +469,17 @@ h2{margin:0;font-size:clamp(22px,1.9vw,31px);color:var(--goldb);text-shadow:0 0 
 @keyframes crownbob{0%,100%{transform:translateX(-50%) rotate(-9deg) translateY(0)}50%{transform:translateX(-50%) rotate(4deg) translateY(-6px)}}
 .lanemain{flex:1;min-width:0}
 .lanetop{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
-.lanename{font-family:Georgia,serif;font-weight:700;font-size:clamp(28px,2.4vw,42px);line-height:1.05;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.65),0 0 24px color-mix(in srgb,var(--tc) 75%,transparent)}
+.lanename{font-family:Georgia,serif;font-weight:700;font-size:clamp(28px,2.4vw,42px);line-height:1.05;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.65),0 0 24px color-mix(in srgb,var(--tc) 75%,transparent);min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lanename b{color:var(--goldb);font-style:italic;margin-right:8px;text-shadow:0 0 18px rgba(253,230,138,.95)}
-.laneap{margin-left:auto;font-family:Georgia,serif;font-weight:700;font-size:clamp(42px,3.7vw,66px);line-height:1;white-space:nowrap;color:var(--tc);text-shadow:0 0 26px color-mix(in srgb,var(--tc) 95%,transparent),0 0 58px color-mix(in srgb,var(--tc) 60%,transparent),0 3px 10px rgba(0,0,0,.6);animation:apglow 2.7s ease-in-out infinite;animation-delay:var(--bd,0s)}
+.laneap{margin-left:auto;flex:none;font-family:Georgia,serif;font-weight:700;font-size:clamp(42px,3.7vw,66px);line-height:1;white-space:nowrap;color:var(--tc);text-shadow:0 0 26px color-mix(in srgb,var(--tc) 95%,transparent),0 0 58px color-mix(in srgb,var(--tc) 60%,transparent),0 3px 10px rgba(0,0,0,.6);animation:apglow 2.7s ease-in-out infinite;animation-delay:var(--bd,0s)}
 .lane.first .laneap{color:var(--goldb)}
 .gapchip{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:900;letter-spacing:.07em;background:rgba(0,0,0,.55);border:1.5px solid color-mix(in srgb,var(--tc) 80%,#fff);color:#fff;box-shadow:0 0 15px color-mix(in srgb,var(--tc) 60%,transparent);white-space:nowrap}
 .gapchip.lead{background:linear-gradient(180deg,#ffe08a,#b8860b);color:#2a1d03;border-color:#fff3c4;box-shadow:0 0 22px rgba(244,205,109,1)}
 .mvp{display:flex;align-items:center;gap:9px;margin-top:21px;min-width:0;color:var(--sage);font-size:15px;font-weight:700;flex-wrap:wrap}
 .mvp .facewrap{width:48px;height:48px}
 .mvp .face{border:2.5px solid var(--goldb);box-shadow:0 0 16px rgba(244,205,109,.8)}
-.mvp .who{color:#fff}
-.mvp .n{margin-left:auto;white-space:nowrap;color:var(--sage)}
+.mvp .who{color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvp .n{margin-left:auto;white-space:nowrap;color:var(--sage);flex:none}
 .bar{position:relative;height:27px;border-radius:999px;margin-top:12px;background:rgba(0,0,0,.58);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 2px 7px rgba(0,0,0,.85),0 0 16px color-mix(in srgb,var(--tc,#f4cd6d) 35%,transparent)}
 .bar:before{content:"";position:absolute;inset:0;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.16) 46px 48px)}
 .bar i{display:block;height:100%;border-radius:999px;position:relative;background-color:var(--tc,#f4cd6d);background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 46%,rgba(0,0,0,.28)),repeating-linear-gradient(45deg,rgba(255,255,255,.34) 0 12px,transparent 12px 24px);animation:barber .75s linear infinite,bargrow 1.5s cubic-bezier(.2,.9,.25,1) both;animation-delay:0s,var(--gd,0ms);box-shadow:0 0 24px color-mix(in srgb,var(--tc,#f4cd6d) 95%,transparent),0 0 52px color-mix(in srgb,var(--tc,#f4cd6d) 55%,transparent)}
@@ -541,7 +545,7 @@ h3{color:var(--goldb);font-size:21px;margin:20px 0 0;text-shadow:0 0 16px rgba(2
 .closers .face{border:2.5px solid var(--gold)}
 .closers .rk{font-weight:800;width:18px;color:var(--inksoft);font-size:14px;flex:none}
 .closers .nm{flex:1;min-width:0;font-weight:800;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.closers .ap{font-weight:900;font-size:16.5px;white-space:nowrap}
+.closers .ap{font-weight:900;font-size:16.5px;white-space:nowrap;flex:none}
 .closers .d{font-size:12.5px;color:var(--inksoft);font-weight:700;width:24px;text-align:right}
 .totalrow{display:flex;align-items:baseline;justify-content:space-between;border-top:2px solid rgba(34,51,42,.2);padding-top:10px;margin-top:7px;gap:10px}
 .totalrow .l{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--inksoft);font-weight:800}
@@ -859,15 +863,16 @@ html[data-layout=stage] .bthead{padding:0 calc(var(--u)*2) calc(var(--u)*7);flex
 html[data-layout=stage] .bt h2{font-size:calc(var(--u)*23);white-space:nowrap}
 html[data-layout=stage] .countpill{font-size:calc(var(--u)*12);padding:calc(var(--u)*5) calc(var(--u)*12);white-space:nowrap}
 html[data-layout=stage] .bt .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--producer-cols),minmax(0,1fr));grid-template-rows:repeat(var(--producer-rows),minmax(0,1fr));gap:calc(var(--u)*6)}
-html[data-layout=stage] .bt .card{min-height:0;padding:calc(var(--u)*3) calc(var(--u)*10);flex-direction:row;text-align:left;gap:calc(var(--u)*9);justify-content:flex-start;align-items:center;border-radius:calc(var(--u)*12);border-width:calc(var(--u)*2);overflow:visible}
+html[data-layout=stage] .bt .card{min-height:0;padding:calc(var(--u)*5) calc(var(--u)*10);flex-direction:row;text-align:left;gap:calc(var(--u)*9);justify-content:flex-start;align-items:center;border-radius:calc(var(--u)*12);border-width:calc(var(--u)*2);overflow:visible}
 html[data-layout=stage] .card:after{border-radius:inherit}
 html[data-layout=stage] .bt .card:before{height:calc(var(--u)*6);border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0}
 html[data-layout=stage] .bt .card .rk{position:static;width:calc(var(--u)*29);height:calc(var(--u)*29);font-size:calc(var(--u)*15);flex:none}
 html[data-layout=stage] .bt .card .cr{display:none}
-html[data-layout=stage] .bt .card .facewrap{width:calc(var(--u)*33);height:calc(var(--u)*33);margin-top:calc(var(--u)*6)}
+html[data-layout=stage] .bt .card .facewrap{width:calc(var(--u)*44);height:calc(var(--u)*44);margin-top:calc(var(--u)*6)}
+html[data-layout=stage] .bt .card .face{object-position:50% 18%}
 html[data-layout=stage] .bt .card .cardtext{display:flex;align-items:center;gap:calc(var(--u)*9);flex:1;min-width:0}
-html[data-layout=stage] .bt .card .nm{flex:1;min-width:0;width:auto;font-size:calc(var(--u)*22);line-height:1.05;margin:0;min-height:0}
-html[data-layout=stage] .bt .card .ap{font-size:calc(var(--u)*29);flex:none}
+html[data-layout=stage] .bt .card .nm{flex:1;min-width:0;width:auto;font-size:calc(var(--u)*22);line-height:1.05;margin:0;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-layout=stage] .bt .card .ap{font-size:calc(var(--u)*29);flex:none;white-space:nowrap}
 html[data-layout=stage] .bt .card .mt{display:none}
 html[data-layout=stage][data-producer-cols="3"] .bt .card{gap:calc(var(--u)*7);padding:calc(var(--u)*3) calc(var(--u)*8)}
 html[data-layout=stage][data-producer-cols="3"] .bt .card .rk{width:calc(var(--u)*26);height:calc(var(--u)*26);font-size:calc(var(--u)*13.5)}
@@ -901,9 +906,9 @@ html[data-layout=stage][data-table-density=dense] .tablecol h3{margin-bottom:cal
 html[data-layout=stage][data-table-density=dense] .santa-table h3{font-size:calc(var(--u)*21.5)}
 html[data-layout=stage][data-table-density=dense] .kids-table h3{font-size:calc(var(--u)*18)}
 html[data-layout=stage][data-table-density=dense] .bt .tablegrid{gap:calc(var(--u)*4)}
-html[data-layout=stage][data-table-density=dense] .bt .card{gap:calc(var(--u)*7);padding:calc(var(--u)*2) calc(var(--u)*8)}
+html[data-layout=stage][data-table-density=dense] .bt .card{gap:calc(var(--u)*7);padding:calc(var(--u)*3) calc(var(--u)*8)}
 html[data-layout=stage][data-table-density=dense] .bt .card .rk{width:calc(var(--u)*24);height:calc(var(--u)*24);font-size:calc(var(--u)*12.5)}
-html[data-layout=stage][data-table-density=dense] .bt .card .facewrap{width:calc(var(--u)*26);height:calc(var(--u)*26);margin-top:calc(var(--u)*4)}
+html[data-layout=stage][data-table-density=dense] .bt .card .facewrap{width:calc(var(--u)*38);height:calc(var(--u)*38);margin-top:calc(var(--u)*4)}
 html[data-layout=stage][data-table-density=dense] .bt .card .cardtext{gap:calc(var(--u)*7)}
 html[data-layout=stage][data-table-density=dense] .bt .card .nm{font-size:calc(var(--u)*18);line-height:1.02}
 html[data-layout=stage][data-table-density=dense] .bt .card .ap{font-size:calc(var(--u)*23)}
@@ -929,7 +934,7 @@ html[data-layout=stage][data-density=compact][data-table-density=dense] .pillar{
 html[data-layout=stage][data-density=compact][data-table-density=dense] .plaque{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6)}
 html[data-layout=stage][data-table-density=dense] .bthead{display:none}
 html[data-layout=stage][data-table-density=dense] .bt .card:before{height:calc(var(--u)*5)}
-html[data-layout=stage][data-table-density=dense] .bt .card .facewrap{width:calc(var(--u)*28);height:calc(var(--u)*28);margin-top:calc(var(--u)*2)}
+html[data-layout=stage][data-table-density=dense] .bt .card .facewrap{width:calc(var(--u)*33);height:calc(var(--u)*33);margin-top:calc(var(--u)*2)}
 html[data-layout=stage][data-table-density=dense] .bt .card .nm{font-size:calc(var(--u)*19)}
 html[data-layout=stage][data-table-density=dense] .bt .card .ap{font-size:calc(var(--u)*24)}
 html[data-layout=stage][data-table-density=dense] .santa-table .card .nm{font-size:calc(var(--u)*20)}
@@ -1540,10 +1545,11 @@ html[data-layout=stage] .kids-many .card .rk{width:calc(var(--u)*24);height:calc
    column kids layout, which is why the Kids Table had no faces on
    the TV whenever more than 8 kids were on the board. The face now
    shrinks to rank chip size instead of disappearing. */
-html[data-layout=stage] .kids-many .card .facewrap{width:calc(var(--u)*24);height:calc(var(--u)*24)}
+html[data-layout=stage] .kids-many .card .facewrap{width:calc(var(--u)*26);height:calc(var(--u)*26)}
+html[data-layout=stage] .kids-many .card .nm{font-size:calc(var(--u)*17.5)}
 html[data-layout=stage] .kids-many .card .nm{font-size:calc(var(--u)*17.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-layout=stage] .kids-many .card .ap{font-size:calc(var(--u)*20)}
-html[data-layout=stage] .tablesplit{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+html[data-layout=stage] .tablesplit{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
 </style>
 <style>
 /* ===== Celebration card (Dec 15, 2026) =====
@@ -2660,6 +2666,13 @@ html[data-layout=phone] .j-pol{font-size:13px;letter-spacing:.06em;white-space:n
 .top5-photo img.top5-bg{object-fit:cover;object-position:50% 16%;filter:blur(16px) brightness(.52) saturate(1.1);transform:scale(1.15);opacity:.85}
 .top5-photo img.top5-fg{object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
 .top5-init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--th-font);font-size:calc(var(--u,1px)*56);color:var(--th-accent)}
+/* No-photo hero cards fill the whole photo frame with the shield
+   art, edge to edge (Roman, Dec 18, 2026: "get rid of the small VTR
+   profile pics. it should be full."). The fallback uses the
+   shield-only asset, whose art already fills its canvas, with a
+   cover fit like a real photo. Real photos keep the contain fit. */
+.top5-init img{width:100%;height:100%;object-fit:cover}
+.top5-photo img.top5-fg[data-logo="1"]{object-fit:cover}
 .top5-rank{position:absolute;left:8px;top:8px;min-width:calc(var(--u,1px)*34);height:calc(var(--u,1px)*34);padding:0 6px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(8,8,10,.82);color:#fff;font-family:var(--th-font);font-weight:700;font-size:calc(var(--u,1px)*20);border:1px solid var(--th-accent)}
 .top5-cap{display:flex;flex-direction:column;gap:1px;padding:calc(var(--u,1px)*7) calc(var(--u,1px)*10) calc(var(--u,1px)*9)}
 .top5-name{font-weight:700;font-size:calc(var(--u,1px)*19);line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5235,8 +5248,11 @@ function fitLayout(){
     rows=Math.max(1,Math.min(10,producerCount),kidCount>8?Math.ceil(kidCount/2):kidCount);
     raceCols=2;
     closerCols=4;
-    root.style.setProperty("--podium-fr",(rows<=4?1.12:rows===5?1.06:rows===6?1.0:rows===7?.98:rows===8?.94:rows===9?.88:rows===10?.84:.80)+"fr");
-    root.style.setProperty("--table-fr",(rows<=4?.88:rows===5?.94:rows===6?1.0:rows===7?1.02:rows===8?1.06:rows===9?1.12:rows===10?1.16:1.20)+"fr");
+    /* Dec 18, 2026: the table side takes a bigger share at high row
+       counts so Santa's Table rows have real height for their faces;
+       the podium keeps the rest. */
+    root.style.setProperty("--podium-fr",(rows<=4?1.12:rows===5?1.06:rows===6?1.0:rows===7?.90:rows===8?.82:rows===9?.70:rows===10?.66:.62)+"fr");
+    root.style.setProperty("--table-fr",(rows<=4?.88:rows===5?.94:rows===6?1.0:rows===7?1.10:rows===8?1.18:rows===9?1.30:rows===10?1.34:1.38)+"fr");
   }else if(mode==="phone"){
     safeX=Math.max(8,w*.025);safeY=0;
     u=Math.max(.78,(w-safeX*2)/370);
@@ -5586,13 +5602,20 @@ function bigTableHTML(){
      to the end, nobody dropped. Same in every theme. */
   var leftCount=Math.min(10,TODAY.length);
   var santa=TODAY.slice(0,leftCount),kids=TODAY.slice(leftCount);
+  /* Dec 18, 2026: the split follows the crowd. A Kid's Table with a
+     name or two does not take half the row from Santa's Table; with
+     no kids at all Santa's Table takes the whole width. */
+  var splitStyle=kids.length===0?""
+    :kids.length<=2?' style="grid-template-columns:minmax(0,1.55fr) minmax(0,.45fr)"'
+    :kids.length<=5?' style="grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)"'
+    :"";
   return '<section class="panel snowcap bt" aria-label="Today\'s producers, '+window.__vtrThemeDef().left+" and "+window.__vtrThemeDef().right+'"><div class="bthead"><h2 class="fd">🏆 Today\'s Producers</h2>'+
   '<span class="countpill">'+TOT.agents+' on the board · '+TOT.deals+' policies</span></div>'+
-  '<div class="tablesplit">'+
+  '<div class="tablesplit"'+splitStyle+'>'+
   '<div class="tablecol santa-table"><h3 class="fd">'+window.__vtrThemeDef().left+'</h3><div class="tablegrid" id="btgrid" style="--trows:'+Math.max(1,santa.length)+'">'+
   santa.map(function(e,i){return producerCardHTML(e,i+1,i);}).join("")+'</div></div>'+
-  '<div class="tablecol kids-table'+(kids.length>8?" kids-many":"")+'"><h3 class="fd">'+window.__vtrThemeDef().right+'</h3><div class="tablegrid" style="--trows:'+Math.max(1,Math.ceil(kids.length/(kids.length>8?2:1)))+'">'+
-  kids.map(function(e,i){return producerCardHTML(e,leftCount+i+1,leftCount+i);}).join("")+'</div></div>'+
+  (kids.length?'<div class="tablecol kids-table'+(kids.length>8?" kids-many":"")+'"><h3 class="fd">'+window.__vtrThemeDef().right+'</h3><div class="tablegrid" style="--trows:'+Math.max(1,Math.ceil(kids.length/(kids.length>8?2:1)))+'">'+
+  kids.map(function(e,i){return producerCardHTML(e,leftCount+i+1,leftCount+i);}).join("")+'</div></div>':"")+
   '</div></section>';
 }
 function laneHTML(t,i,big){
@@ -5722,7 +5745,7 @@ function top5HTML(){
     var photo=PHOTO_URLS[e.name]
       ?'<img class="top5-bg" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="" aria-hidden="true" decoding="async" onerror="photoErr(this)">'
       +'<img class="top5-fg" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="photoErr(this)">'
-      :'<span class="top5-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:52%;height:52%;object-fit:contain"></span>';
+      :'<span class="top5-init"><img src="assets/vtr-shield.svg" alt="VTR shield"></span>';
     return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
     '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
     '<span class="top5-cap"><span class="top5-name">'+esc(e.name)+'</span>'+
@@ -5848,12 +5871,12 @@ function initialsOf(name){
 function apPhoto(e){
   return PHOTO_URLS[e.name]
     ?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" onerror="photoErr(this)">'
-    :'<span class="ap-initials"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:56%;height:56%;object-fit:contain"></span>';
+    :'<span class="ap-initials"><img src="assets/vtr-shield.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:cover"></span>';
 }
 function apFace(e){
   return PHOTO_URLS[e.name]
     ?'<img class="ap-face" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="" onerror="photoErr(this)">'
-    :'<span class="ap-face ap-face-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:72%;height:72%;object-fit:contain"></span>';
+    :'<span class="ap-face ap-face-init"><img src="assets/vtr-shield.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:cover"></span>';
 }
 function apBtn(e,period,cls,inner,label){
   return '<button type="button" class="'+cls+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+
@@ -5993,7 +6016,7 @@ function jeanneHTML(){
     return '<div class="j-agent r'+(i+1)+'">'+(i===0?'<span class="j-crown" aria-hidden="true">👑</span>':"")+
      '<div class="j-ring"><span class="j-badge">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+
      (PHOTO_URLS[e.name]?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" onerror="photoErr(this)">'
-                        :'<span class="j-init"><img src="assets/vtr-logo.svg" alt="VTR logo" style="width:62%;height:62%;object-fit:contain"></span>')+'</div>'+
+                        :'<span class="j-init"><img src="assets/vtr-shield.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:cover"></span>')+'</div>'+
      '<div class="j-name">'+esc(e.name)+'</div>'+
      '<div class="j-pol">'+e.deals+(e.deals===1?" POLICY":" POLICIES")+'</div>'+
      '<div class="j-ap j-chrome">'+money(e.alp)+'</div></div>';
@@ -6890,7 +6913,7 @@ function celebrationPhoto(card){
   var photo;
   if(card.isTeam) photo='<img class="medal" src="'+crestSrc(name)+'" alt="'+esc(name)+' emblem" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">';
   else if(PHOTO_URLS[name]) photo='<img class="full" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" onerror="photoErr(this)">';
-  else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield.svg" alt="VTR logo" style="height:82%"></span>';
+  else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield.svg" alt="VTR logo" style="width:100%;height:100%;object-fit:cover"></span>';
   return photo;
 }
 function celebrationFx(hasFnb){
@@ -7411,9 +7434,20 @@ function renderCelebration(){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitCelebrationText(el);});
   startCelebrationMotion(el);
   clearTimeout(timer);   /* board rotation waits for the celebration */
-  document.getElementById("cclose").addEventListener("click",finishCelebration);
+  document.getElementById("cclose").addEventListener("click",dismissCelebration);
   document.getElementById("cclose").focus();
-  el.onclick=function(ev){if(ev.target===el)finishCelebration();};
+  el.onclick=function(ev){if(ev.target===el)dismissCelebration();};
+}
+/* A person dismissing a tap card closes it on every screen, not
+   just this one (Dec 18, 2026). Only manual tap cards sync their
+   dismissal; sale and milestone celebrations end on their own
+   timers everywhere already. The timer path keeps calling
+   finishCelebration directly and never publishes. */
+function dismissCelebration(){
+  if(celebState&&celebState.kind==="manual"&&window.__vtrControlPublish){
+    window.__vtrControlPublish({card:null},{kind:"celebrate-close"});
+  }
+  finishCelebration();
 }
 function scheduleCelebration(count,hasFnb){
   var ms=CELEB_MS[Math.max(1,Math.min(CELEB_MAX,count))]+(hasFnb?CELEB_FNB_EXTRA_MS:0);
@@ -7529,42 +7563,87 @@ if(BOARD_PARAMS.get("celebrationTest")==="1"){
     var el=document.getElementById("celebrate");el.classList.remove("on");el.innerHTML="";
   };
 }
+/* The card a tap on an agent builds. Replay the agent's latest real
+   deal when recentSales has one for today. Otherwise the ranked list
+   only knows totals, so the card says total and shows no single-deal
+   fields. */
+function agentTapCard(d){
+  var sale=null;
+  if(d.period==="today"){
+    sale=RECENT.filter(function(x){return x&&x.name===d.celebrate;})
+      .sort(function(a,b2){return num(b2.tsMs||Date.parse(b2.ts))-num(a.tsMs||Date.parse(a.ts));})[0]||null;
+  }
+  /* No real sale card: the period total may still carry the
+     ranked FNB flag. A real sale card is never reflagged, so a
+     later non FNB deal does not borrow an earlier FNB stamp. */
+  var rankedFnb=false;
+  if(!sale){
+    var lists={"today":TODAY,"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
+      "this month":MONTHRANKED};
+    var row=(lists[d.period]||[]).filter(function(e){return e.name===d.celebrate;})[0];
+    rankedFnb=!!(row&&row.fnb===true);
+  }
+  return sale?saleCard(sale,true)
+    :totalsCard(d.celebrate,Number(d.alp),Number(d.deals),d.team,d.period,rankedFnb);
+}
+/* Fire an agent tap by name, for a tap that happened on ANOTHER
+   screen and arrived through the control hub. Prefer this screen's
+   own rendered button for the agent, so the card is built from the
+   exact same values a local tap would use; fall back to the ranked
+   lists when the agent is not rendered on this screen. Never
+   publishes: the hub already carries the tap. */
+function fireAgentTap(name,period){
+  var btn=null;
+  document.querySelectorAll("[data-celebrate]").forEach(function(b){
+    if(!btn&&b.dataset.celebrate===name&&b.dataset.period===period)btn=b;
+  });
+  if(btn){celebrate(agentTapCard(btn.dataset),"replay");return;}
+  var lists={"today":TODAY,"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
+    "this month":MONTHRANKED};
+  var row=((lists[period]||[]).filter(function(e){return e.name===name;})[0])||{};
+  celebrate(agentTapCard({celebrate:name,period:period,alp:row.alp||0,
+    deals:row.deals||0,team:row.team||""}),"replay");
+}
+function fireTeamTap(name){
+  var t=TEAMS.filter(function(x){return x.name===name;})[0];
+  if(t)celebrate(teamCard(t),"replay");
+}
+/* The hub's hands for celebrations fired elsewhere. close() only
+   lands on a manual tap card; a sale or milestone celebration on
+   this screen is never cut short by another screen's dismissal. */
+window.__vtrAgentTap={
+  fireAgent:fireAgentTap,
+  fireTeam:fireTeamTap,
+  close:function(){
+    if(celebState&&celebState.kind==="manual")finishCelebration();
+  }
+};
 function bindCelebrations(root){
   (root||document).querySelectorAll("[data-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
-      var d=b.dataset;
-      /* Replay the agent's latest real deal when recentSales has one
-         for today. Otherwise the ranked list only knows totals, so the
-         card says total and shows no single-deal fields. */
-      var sale=null;
-      if(d.period==="today"){
-        sale=RECENT.filter(function(x){return x&&x.name===d.celebrate;})
-          .sort(function(a,b2){return num(b2.tsMs||Date.parse(b2.ts))-num(a.tsMs||Date.parse(a.ts));})[0]||null;
-      }
-      /* No real sale card: the period total may still carry the
-         ranked FNB flag. A real sale card is never reflagged, so a
-         later non FNB deal does not borrow an earlier FNB stamp. */
-      var rankedFnb=false;
-      if(!sale){
-        var lists={"today":TODAY,"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
-          "this month":MONTHRANKED};
-        var row=(lists[d.period]||[]).filter(function(e){return e.name===d.celebrate;})[0];
-        rankedFnb=!!(row&&row.fnb===true);
-      }
-      celebrate(sale?saleCard(sale,true)
-        :totalsCard(d.celebrate,Number(d.alp),Number(d.deals),d.team,d.period,rankedFnb),"replay");
+      celebrate(agentTapCard(b.dataset),"replay");
+      /* Every screen on the link runs the same tap (Dec 18, 2026):
+         the card rides the hub state and the tap rides as an event,
+         so screens that were already looking elsewhere still fire
+         it exactly once. */
+      if(window.__vtrControlPublish)window.__vtrControlPublish(
+        {card:{kind:"agent",name:b.dataset.celebrate,period:b.dataset.period,at:Date.now()}},
+        {kind:"agent-tap",name:b.dataset.celebrate,period:b.dataset.period});
     });
   });
   (root||document).querySelectorAll("[data-team-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=TEAMS.filter(function(x){return x.name===b.dataset.teamCelebrate;})[0];
       if(t)celebrate(teamCard(t),"replay");
+      if(window.__vtrControlPublish)window.__vtrControlPublish(
+        {card:{kind:"team",name:b.dataset.teamCelebrate,at:Date.now()}},
+        {kind:"team-tap",name:b.dataset.teamCelebrate});
     });
   });
 }
 document.addEventListener("keydown",function(ev){
   var el=document.getElementById("celebrate");
-  if(ev.key==="Escape"&&el.classList.contains("on")){finishCelebration();return;}
+  if(ev.key==="Escape"&&el.classList.contains("on")){dismissCelebration();return;}
   if(!isTV())return;
   if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"].indexOf(ev.key)<0)return;
   ev.preventDefault();
@@ -7629,7 +7708,15 @@ function photoErr(img){
   if(!img||img.__peDone)return;
   var alt=img.getAttribute("data-alt");
   if(alt&&!img.__peTried){img.__peTried=1;img.src=alt;return;}
-  img.__peDone=1;img.onerror=null;img.src="assets/vtr-logo.svg";
+  img.__peDone=1;img.onerror=null;
+  /* Profile pictures fall back to the shield-only asset, whose art
+     fills its canvas, so the fallback fills the frame or circle
+     edge to edge. Anything else falls back to the full logo. */
+  var photoImg=img.classList&&(img.classList.contains("face")||
+    img.classList.contains("top5-fg")||img.classList.contains("top5-bg")||
+    img.classList.contains("full"));
+  img.src=photoImg?"assets/vtr-shield.svg":"assets/vtr-logo.svg";
+  img.setAttribute("data-logo","1");
 }
 window.photoErr=photoErr;
 function safePhoto(u){
@@ -8634,6 +8721,91 @@ function loadAPI(spec){
   if(apiReady)createPlayer();
   else preloadYouTubeAPI();
 }
+/* ---------- shared playback (Dec 18, 2026) ----------
+   Every screen on the link plays the same song at the same spot.
+   A local clock stamps each track start; starts, pauses and
+   resumes publish the stamp to the control hub, and every other
+   screen loads or aligns the same track from it. Position comes
+   from the stamps, never from polling the player, so screens sit
+   within a couple of seconds of each other. A song this screen
+   adopted from the hub never re-publishes its own start. */
+var playClock=null; /* {id, base (seconds at stamp), since (ms), playing} */
+var pendingPauseSeek=null; /* {id, pos}: an adopted paused state to land on */
+function playPosNow(){
+  if(!playClock)return 0;
+  return playClock.playing
+    ?Math.max(0,playClock.base+(Date.now()-playClock.since)/1000)
+    :playClock.base;
+}
+function currentTrackId(){
+  if(mode==="queue"&&currentSong)return currentSong.id;
+  if(mode==="playlist")return playlistTrackId||null;
+  return null;
+}
+function pubPlayback(){
+  if(!playClock||!window.__vtrControlPublish)return;
+  var pos=playPosNow();
+  window.__vtrControlPublish({playback:{id:playClock.id,playing:playClock.playing,
+    at:Date.now()-Math.round(pos*1000),pos:Math.round(pos*10)/10}});
+}
+function noteTrackStart(id,publish,keepPos){
+  if(keepPos&&playClock&&playClock.id===id){
+    playClock.playing=true;playClock.since=Date.now();
+    if(playClock.base>3&&playerReady&&player&&player.seekTo){
+      try{player.seekTo(playClock.base,true);}catch(x){}
+    }
+  }else{
+    playClock={id:id,base:0,since:Date.now(),playing:true};
+  }
+  if(publish)pubPlayback();
+}
+/* Adopt the hub's playback if the hub has one. Used where this
+   screen would otherwise start a song of its own from idle, so a
+   screen that joins late joins the office song instead of
+   starting a different one. */
+function adoptHubPlayback(){
+  var C=window.__vtrControl;
+  if(!C||!C.playback)return false;
+  var pb=C.playback();
+  if(!pb||!pb.id)return false;
+  applyPlayback(pb);
+  return true;
+}
+function applyPlayback(pb){
+  if(!pb||!validVideoId(pb.id))return;
+  var hubPos=pb.playing
+    ?Math.max(0,(Date.now()-numA(pb.at))/1000)
+    :(typeof pb.pos==="number"?pb.pos:0);
+  if(currentTrackId()!==pb.id){
+    if(!pb.playing)pendingPauseSeek={id:pb.id,pos:hubPos};
+    playSong({id:pb.id,youtubeId:pb.id,title:"Shared song",artist:"",hubAdopted:true},"cycle");
+    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:!!pb.playing};
+    return;
+  }
+  /* Same track: match play or pause, then align the position. */
+  if(pb.playing&&playClock&&!playClock.playing){
+    userPaused=false;blocked=false;intendedPlaying=true;
+    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:true};
+    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
+    else if(mode==="queue"&&currentSong)loadAPI({type:"video",id:currentSong.id});
+    paintPlayBtn();
+  }
+  else if(!pb.playing&&playClock&&playClock.playing){
+    userPaused=true;intendedPlaying=false;
+    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:false};
+    clearTimeout(watchdogTimer);watchdogTimer=null;
+    if(playerReady)try{player.pauseVideo();}catch(x){}
+    paintPlayBtn();
+  }
+  else if(pb.playing&&Math.abs(hubPos-playPosNow())>3){
+    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:true};
+    if(playerReady&&player&&player.seekTo)try{player.seekTo(hubPos,true);}catch(x){}
+  }
+  else if(!pb.playing&&typeof pb.pos==="number"&&Math.abs(pb.pos-playPosNow())>2){
+    playClock={id:pb.id,base:pb.pos,since:Date.now(),playing:false};
+    if(playerReady&&player&&player.seekTo)try{player.seekTo(pb.pos,true);}catch(x){}
+  }
+}
 /* ---------- playback order ---------- */
 function playSong(song,kind){
   if(!song||!validVideoId(song.id)){setStatus("Bad YouTube video ID. Song not played.");return false;}
@@ -8732,7 +8904,9 @@ function resumeIntended(){
     if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
     else loadAPI(currentSpec);
   }
-  else if(mode==="none"&&(freshWaiting().length||playableLibrary().length)){showPanelForPlayback();advance();}
+  else if(mode==="none"&&(freshWaiting().length||playableLibrary().length)){
+    if(!adoptHubPlayback()){showPanelForPlayback();advance();}
+  }
 }
 function savePlaylistResume(nextIndex){
   var idx=nextIndex;
@@ -8743,6 +8917,17 @@ function savePlaylistResume(nextIndex){
 function onYTState(e){
   ytState=e.data;
   if(e.data===1){ /* playing */
+    if(pendingPauseSeek&&pendingPauseSeek.id===currentTrackId()){
+      /* This start is an adopted paused song: land on the shared
+         position and stay paused. */
+      var pps=pendingPauseSeek;pendingPauseSeek=null;
+      if(player&&player.seekTo)try{player.seekTo(pps.pos,true);}catch(x){}
+      userPaused=true;intendedPlaying=false;
+      try{player.pauseVideo();}catch(x){}
+      applyMusicLevel();paintPlayBtn();
+      return;
+    }
+    if(pendingPauseSeek)pendingPauseSeek=null;
     hasPlayedCurrent=true;blocked=false;userPaused=false;intendedPlaying=true;
     if(!ducked)try{player.setVolume(effVol(state.volume));}catch(x){} /* never inherit a duck or YouTube remembered level */
     clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();
@@ -8755,7 +8940,10 @@ function onYTState(e){
         savePlaylistResume(null);
         if(advance())return;
       }
-      if(d.video_id)playlistTrackId=d.video_id;
+      if(d.video_id&&d.video_id!==playlistTrackId){
+        playlistTrackId=d.video_id;
+        noteTrackStart(d.video_id,true,false);
+      }
     }
     if(mode==="queue"&&currentSong){
       if(d.title)currentSong.title=d.title;
@@ -8765,6 +8953,7 @@ function onYTState(e){
         touchLibrary(id,function(s){s.playCount=numA(s.playCount)+1;s.lastPlayedAt=new Date(Date.now()).toISOString();
           if(d.title)s.title=d.title;});
         apiPost("/library/event",{youtubeId:id,event:"started"}).catch(function(){});
+        noteTrackStart(id,!currentSong.hubAdopted,!!currentSong.hubAdopted);
         paintMusic();
       }
     }
@@ -8775,6 +8964,9 @@ function onYTState(e){
     if(intendedPlaying&&!userPaused&&!muted&&!blocked){tryPlay();armWatchdog();}
   }
   else if(e.data===2){ /* paused */
+    if(playClock&&playClock.playing&&(!currentTrackId()||currentTrackId()===playClock.id)){
+      playClock.base=playPosNow();playClock.playing=false;playClock.since=Date.now();
+    }
     if(userPaused){clearTimeout(watchdogTimer);watchdogTimer=null;}
     else if(hasPlayedCurrent){
       userPaused=true;intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;
@@ -8899,6 +9091,9 @@ $("vtrPlayPause").addEventListener("click",function(){
   if(playerReady&&(ytState===1||ytState===3)&&!blocked){
     userPaused=true;intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;
     try{player.pauseVideo();}catch(e){}
+    /* The pause lands on every screen: freeze the shared clock at
+       this spot and publish it. */
+    if(playClock){playClock.base=playPosNow();playClock.playing=false;playClock.since=Date.now();pubPlayback();}
     setStatus("⏸ Paused. Tap ▶ Play to resume.");paintPlayBtn();return;
   }
   enableSound();
@@ -8914,6 +9109,11 @@ $("vtrPlayPause").addEventListener("click",function(){
     else{playerErrored=false;loadAPI(currentSpec);}
   }
   else if(!advance())playPlaylist();
+  /* Resuming publishes the resumed stamp so every screen resumes
+     together. A brand new song started by advance() already
+     published its own start; this just re-stamps the same clock. */
+  if(playClock&&!playClock.playing){playClock.since=Date.now();playClock.playing=true;}
+  pubPlayback();
 });
 function skipSong(){
   enableSound();userPaused=false;blocked=false;
@@ -9050,7 +9250,7 @@ function pollMusic(){
         return true;
       }
       if(mode==="none"&&ctx&&!muted&&!userPaused&&(freshWaiting().length||playableLibrary().length)){
-        panel.classList.add("open");advance();
+        if(!adoptHubPlayback()){panel.classList.add("open");advance();}
       }
       else if(freshWaiting().length>before){
         setStatus("📱 Fresh song queued: "+freshWaiting()[freshWaiting().length-1].title+
@@ -9137,6 +9337,7 @@ window.VTR_AUDIO={
   },
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
+  applyPlayback:applyPlayback,
   christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,
   pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
   pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
@@ -9148,6 +9349,7 @@ window.VTR_AUDIO={
     queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),
     playlists:playlists,current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,lastPickSeq:state.lastPickSeq||0,ducked:ducked,musicDown:musicDown,
     lastSongId:lastSongId,playlistResume:playlistResume,activeTab:activeTab,
+    playPos:playPosNow(),playId:currentTrackId(),
     intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,apiReady:apiReady};}
 };
 })();
@@ -10373,10 +10575,23 @@ else document.addEventListener("DOMContentLoaded",init);
    every 2 seconds, applying anything another client changed. A
    client never re-applies its own write: the poller tracks the hub
    version and the writing client id, and every apply path here calls
-   the plain setters, which never publish. Local-only things stay
-   local on purpose: scroll position and each screen's own rendering.
-   The music queue itself was already shared through the music
-   service; its mute and volume ride this same state now.
+   the plain setters, which never publish. The music queue itself was
+   already shared through the music service; its mute and volume ride
+   this same state now.
+   Full shared state (Dec 18, 2026, later): "why cant all of it be a
+   shared state? everything." The hub is now the single source of
+   truth for ALL interactive board state: theme, screen, panel,
+   sound, music mute and volume, the open agent or team tap card
+   (taps and dismissals ride the event channel, the card itself
+   rides the state), music playback (which song, playing or paused,
+   and the position stamp), and the roll position as a fraction of
+   the scrollable height. Every publish carries ONLY the field the
+   gesture changed, never a full-state re-assert, so no screen can
+   stomp another screen's field with a stale local copy. On load
+   the hub wins wholesale; a local store is a cache, never an
+   override. What stays per-device, because no state can move it:
+   the viewport size and how this screen renders, the browser's
+   autoplay gesture unlock, and photo decode and fallbacks.
    Audio publish discipline (Dec 18, 2026, stomp fix): the audio
    fields (soundOn, musicMuted, musicVolume) are published ONLY by
    the tap handlers on the Sound button, the Music button and the
@@ -10407,9 +10622,77 @@ try{
   else sessionStorage.setItem("vtr-control-client",clientId);
 }catch(e){}
 var knownVersion=-1,lastEventSeq=0,etag=null,firstSync=true;
+var lastState=null,lastCardKey="",lastScrollSeen;
 function curPanel(){
   var el=document.getElementById("vtrMusicPanel");if(!el)return null;
   return !el.classList.contains("open")?"closed":el.classList.contains("mini")?"mini":"open";
+}
+/* One funnel for firing a tap card, from the state or from an
+   event: the same card never fires twice in a row on this screen,
+   however many channels carry it. */
+function fireCard(kind,name,period){
+  var k=kind+"|"+name+"|"+(period||"");
+  if(k===lastCardKey)return;
+  lastCardKey=k;
+  if(!window.__vtrAgentTap)return;
+  if(kind==="team")window.__vtrAgentTap.fireTeam(name);
+  else window.__vtrAgentTap.fireAgent(name,period||"today");
+}
+function applyCardState(c){
+  if(!c){lastCardKey="";return;}
+  /* State is the catch-up channel: a screen that connects while a
+     card is up joins it, but only while the card is fresh. The
+     event channel is what fires taps in real time; a card older
+     than this window is a leftover, not news. */
+  if(typeof c.at!=="number"||Date.now()-c.at>25000||c.at>Date.now()+5000)return;
+  fireCard(c.kind,c.name,c.period);
+}
+/* Scroll position travels as a fraction of the scrollable height:
+   screens are different sizes, so pixels cannot be shared, but the
+   fraction lands every screen at the same point of the roll. A
+   hand on a screen holds that screen for the same 8 seconds the
+   roll itself honors, and while it is held the hub cannot move it.
+   Publishes are throttled and settle on release, so two screens
+   cannot fight over the fraction. */
+var scrollEl=null,scrollHandUntil=0,scrollPubAt=0,scrollLastSent=null,scrollSettleTimer=null;
+function findScroller(){
+  var el=document.querySelector(".ap-scroll");
+  if(el!==scrollEl)scrollEl=el;
+  return scrollEl;
+}
+function scrollFrac(){
+  var el=findScroller();if(!el)return null;
+  var range=el.scrollHeight-el.clientHeight;
+  if(range<1)return null;
+  return Math.min(1,Math.max(0,el.scrollTop/range));
+}
+function publishScroll(force){
+  var f=scrollFrac();if(f==null)return;
+  var now=Date.now();
+  if(!force&&now-scrollPubAt<350)return;
+  if(scrollLastSent!=null&&Math.abs(f-scrollLastSent)<0.002)return;
+  scrollPubAt=now;scrollLastSent=f;
+  window.__vtrControlPublish({scroll:Math.round(f*10000)/10000});
+}
+function noteScrollHand(){
+  scrollHandUntil=Date.now()+8000;
+  publishScroll(false);
+  clearTimeout(scrollSettleTimer);
+  scrollSettleTimer=setTimeout(function(){publishScroll(true);},450);
+}
+["pointerdown","wheel","touchstart","touchmove"].forEach(function(t){
+  document.addEventListener(t,function(e){
+    if(e.target&&e.target.closest&&e.target.closest(".ap-scroll"))noteScrollHand();
+  },{capture:true,passive:true});
+});
+function applyScrollFrac(f){
+  if(typeof f!=="number")return;
+  if(Date.now()<scrollHandUntil)return; /* this screen is being held */
+  var el=findScroller();if(!el)return;
+  var range=el.scrollHeight-el.clientHeight;
+  if(range<1)return;
+  var target=f*range;
+  if(Math.abs(el.scrollTop-target)>Math.max(2,range*0.004))el.scrollTop=target;
 }
 function applyState(st){
   if(!st)return;
@@ -10428,11 +10711,15 @@ function applyState(st){
       if(typeof st.musicVolume==="number"&&A.setMusicVolume&&
          vst.volume!==st.musicVolume)A.setMusicVolume(st.musicVolume);
       if(st.panel&&A.setPanel&&curPanel()!==st.panel)A.setPanel(st.panel);
+      if(st.playback&&A.applyPlayback)A.applyPlayback(st.playback);
     }
+    if("card" in st)applyCardState(st.card);
+    if(st.scroll!==lastScrollSeen){lastScrollSeen=st.scroll;applyScrollFrac(st.scroll);}
   }catch(e){}
 }
 function handle(d){
   if(!d||typeof d.version!=="number")return;
+  lastState=d.state||null;
   if(firstSync){
     firstSync=false;knownVersion=d.version;
     lastEventSeq=typeof d.eventSeq==="number"?d.eventSeq:0;
@@ -10455,6 +10742,14 @@ function handle(d){
   fresh.forEach(function(e){
     if(e.kind==="milestone-replay"&&window.__vtrMilestones)
       window.__vtrMilestones.replay();
+    else if(e.kind==="agent-tap"&&e.name)
+      fireCard("agent",e.name,e.period);
+    else if(e.kind==="team-tap"&&e.name)
+      fireCard("team",e.name);
+    else if(e.kind==="celebrate-close"){
+      lastCardKey="";
+      if(window.__vtrAgentTap)window.__vtrAgentTap.close();
+    }
   });
 }
 function poll(){
@@ -10482,6 +10777,8 @@ window.__vtrControlPublish=function(patch,event){
 };
 window.__vtrControl={url:CONTROL_URL,clientId:clientId,
   publish:window.__vtrControlPublish,
+  playback:function(){return lastState?lastState.playback||null:null;},
+  hubState:function(){return lastState;},
   state:function(){return {knownVersion:knownVersion,lastEventSeq:lastEventSeq};}};
 poll();
 setInterval(poll,2000);

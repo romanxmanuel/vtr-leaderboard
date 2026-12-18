@@ -15,6 +15,33 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Everything on the board is shared now, and the small logo pics are
+  full size. Roman: "why cant all of it be a shared state?
+  everything." and "get rid of the small VTR profile pics. it
+  should be full." The mini hub is now the single source of truth
+  for every interactive thing on the board: theme, screen, player
+  panel, sound, music mute and volume, the song itself (which song,
+  playing or paused, and where it is, so every screen sits within a
+  couple of seconds of the others), the agent card you open by
+  tapping a face (it opens on every screen at the same moment, and
+  closing it anywhere closes it everywhere), and the scroll
+  position, shared as a fraction of the page so different size
+  screens land at the same spot. Each screen only ever sends the
+  one thing its own tap changed, so screens cannot overwrite each
+  other with stale settings anymore. What stays per screen: its
+  size and layout, the one tap a browser demands before it will
+  make sound, and photo loading. Tapping an agent now travels as a
+  hub event (agent-tap, team-tap, celebrate-close) plus the open
+  card in the shared state. Also in this pass: the no-photo
+  fallback is the shield picture filling its whole frame or circle
+  edge to edge (heroes and list avatars alike; real photos
+  untouched), and Santa's Table got real breathing room: taller
+  rows, bigger faces, names that end with ... instead of pushing
+  into the money, and a bigger share of the row than the Kid's
+  Table when the Kid's Table is nearly empty. Two-client test
+  suite: 42 checks green, photos on mobile 7 green. Board service
+  gained the card, playback and scroll fields with strict
+  cleaning; old saved hub state loads unchanged underneath them.
 - Photo upload page: you can zoom all the way out now. Roman:
   "the zoom sucks in pic select. cant fully zoom out." The old
   cropper could only ever show a square cut from the photo's
