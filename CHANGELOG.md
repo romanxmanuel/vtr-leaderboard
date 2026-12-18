@@ -15,6 +15,20 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- The phone view got fixed, and the music player got a cast
+  button. On phones the sound dock was wider than the screen, so
+  the Sound button fell off the left edge and Music Queue off the
+  right; it now wraps to two tidy rows that fit. Names and team
+  names in the Top 5 and the standings wrap in full instead of
+  cutting off with dots, the Top Producers header keeps its dates
+  and total inside the panel, the music status line wraps instead
+  of cutting mid sentence, and a Top 5 card with no photo no
+  longer shows a tall empty black box. Desktop and TV look exactly
+  as before. The music player also has a small cast icon button
+  next to its collapse button: it starts the same board cast as
+  the Cast pill, the tab still feeds the TV, and Chrome's own
+  Cast menu still does plain tab casting, so the blank TV problem
+  from Dec 16 cannot come back through it.
 - A QR song pick now turns the sound up on the TV board too, and
   the music player carries real TV volume buttons. Before, a song
   picked on the QR music page unmuted only the phone that picked

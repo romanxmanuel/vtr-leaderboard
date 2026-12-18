@@ -2086,6 +2086,34 @@ html[data-layout=phone] body #vtrMusicPanel input[type=text]{min-height:44px;fon
 html[data-layout=phone] body #vtrPanelQRCode{width:88px;height:88px}
 html[data-layout=phone] body #vtrSongList{height:170px}
 html[data-layout=phone] body #vtrSongList button,html[data-layout=phone] body #vtrQueueList button{min-height:38px}
+/* Mobile repair (Roman, Dec 17, 2026: "the mobile view sucks").
+   Audit at 390px and 360px found: the sound dock measured 469px
+   wide, so the Sound button fell off the left edge of the phone and
+   Music Queue off the right; Top 5 names and team names cut off
+   with dots ("Erick Orellana ...", "Breakw..."); standings rows cut
+   their "3 policies · Virtual Reality" line the same way; the Top
+   Producers roll header is one nowrap row 693px wide inside a 362px
+   panel, so its dates and total sat off the panel; the music status
+   line cut mid sentence; and a Top 5 card with no photo showed a
+   250px tall mostly empty black box. Fixes, phone layout only:
+   the dock wraps to two centered rows and the page and music panel
+   reserve room for the taller dock, names and meta lines wrap in
+   full, the roll header wraps, the status line wraps, and the
+   no-photo Top 5 box shrinks. Desktop and TV never see these. */
+html[data-layout=phone] body{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+html[data-layout=phone] body #vtrAudioDock{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px);max-width:calc(100vw - 20px);border-radius:26px}
+html[data-layout=phone] body #vtrAudioDock button{padding:8px 13px}
+html[data-layout=phone] body #vtrMusicPanel{bottom:calc(140px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 156px)}
+html[data-layout=phone] body #vtrMusicStatus{white-space:normal;overflow:visible;text-overflow:clip}
+html[data-layout=phone] .top5-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+html[data-layout=phone] .top5-meta{white-space:normal;overflow:visible;text-overflow:clip}
+html[data-layout=phone] .top5-meta .tm{overflow:visible;text-overflow:clip}
+html[data-layout=phone] .top5-photo:has(.top5-init){min-height:132px}
+html[data-layout=phone] .top5-card.r1 .top5-photo:has(.top5-init){min-height:150px}
+html[data-layout=phone] .bt .card .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+html[data-layout=phone] .bt .card .mt{white-space:normal;overflow:visible;text-overflow:clip}
+html[data-layout=phone] .ap-rhead{flex-wrap:wrap;row-gap:calc(var(--u)*2)}
+html[data-layout=phone] #vtrCastToast{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 /* celebration fits the phone it is on */
 @media (max-width:700px){
  .ccard{width:min(440px,100%);padding:50px 22px 22px;gap:18px}
@@ -9206,6 +9234,8 @@ window.__vtrTheme={apply:applyTheme,current:T.name,def:T.def,order:T.order.slice
 <style>
 #vtrCastToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;max-width:min(680px,92vw);padding:14px 20px;border-radius:14px;background:rgba(10,10,14,.94);color:#fff;font:600 17px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5);display:none}
 #vtrCastBtn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+#vtrCastBtnMini{display:inline-flex;align-items:center;justify-content:center;padding:2px 9px;line-height:0;flex:none}
+#vtrCastBtnMini[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:1px}
 </style>
 <div id="vtrCastToast" role="status" aria-live="polite"></div>
 <script>
@@ -9274,10 +9304,15 @@ function say(msg,ms){
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.style.display="none";},ms||7000);
 }
 window.__vtrCast.say=say;
+var miniBtn=null;
 function paint(){
   var on=!!(conn&&conn.state!=="closed"&&conn.state!=="terminated");
   btn.setAttribute("aria-pressed",on?"true":"false");
   btn.textContent=on?"📺 Casting":"📺 Cast";
+  if(miniBtn){
+    miniBtn.setAttribute("aria-pressed",on?"true":"false");
+    miniBtn.title=on?"Casting the board. Tap to stop":"Cast this board to the TV";
+  }
 }
 function request(){return new PresentationRequest([boardURL()]);}
 var pushTimer=null;
@@ -9286,7 +9321,7 @@ function pushData(){
   if(!conn||conn.state!=="connected"||!window.__vtrLastBoard)return;
   try{conn.send(JSON.stringify({board:window.__vtrLastBoard,metrics:window.__vtrLastMetrics||null}));}catch(e){}
 }
-btn.addEventListener("click",function(){
+function toggleCast(){
   if(conn&&conn.state!=="closed"&&conn.state!=="terminated"){
     stopPush();
     try{conn.terminate();}catch(e){try{conn.close();}catch(e2){}}
@@ -9310,7 +9345,27 @@ btn.addEventListener("click",function(){
     else if(name==="NotAllowedError"||name==="SecurityError")say("Chrome blocked Cast for this page. Check Chrome local network permission, then try again.",8000);
     else say("Cast did not start ("+(name||"error")+"). Check the TV Google Cast Settings, then try again.",8000);
   });
-});
+}
+btn.addEventListener("click",toggleCast);
+window.__vtrCast.toggle=toggleCast;
+/* Small cast button inside the music player (Roman, Dec 17, 2026).
+   Icon only, sits in the player head next to the collapse button so
+   it is there at full and mini size. It runs the exact same
+   Presentation path as the switcher pill above through toggleCast:
+   only this button and the pill start a Presentation, the casting
+   tab relays board data to the receiver, and defaultRequest stays
+   null so Chrome's own Cast menu keeps plain tab casting. */
+var panelHead=document.querySelector("#vtrMusicPanel .vm-head");
+if(panelHead){
+  miniBtn=document.createElement("button");
+  miniBtn.type="button";miniBtn.id="vtrCastBtnMini";
+  miniBtn.setAttribute("aria-pressed","false");
+  miniBtn.setAttribute("aria-label","Cast this board to the TV");
+  miniBtn.title="Cast this board to the TV";
+  miniBtn.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>';
+  panelHead.insertBefore(miniBtn,document.getElementById("vtrMusicMin"));
+  miniBtn.addEventListener("click",function(){toggleCast();});
+}
 })();
 </script>
 <script>
