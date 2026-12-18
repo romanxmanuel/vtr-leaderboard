@@ -360,11 +360,12 @@ h1{margin:2px 0;color:var(--cream);font-size:clamp(1.55rem,2.4vw,2.4rem);text-sh
 .agent-hat{width:90%;left:12%;top:-50%;transform:rotate(var(--hr,8deg));transform-origin:50% 92%;animation:hatbob 3.4s ease-in-out infinite;animation-delay:var(--hd,0s)}
 @keyframes hatbob{0%,100%{transform:rotate(var(--hr,8deg)) translateY(0)}50%{transform:rotate(calc(var(--hr,8deg) - 4deg)) translateY(-2.5%)}}
 .logoface{display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
-.logoface img{height:100%;width:100%;object-fit:cover}
-/* A photo that failed over to the shield fills its circle edge to
-   edge with the shield art, the way a photo fills it (Roman,
-   Dec 18, 2026: "it should be full"). */
-.face[data-logo="1"]{object-fit:cover}
+.logoface img{height:100%;width:100%;object-fit:contain}
+/* A photo that failed over to the shield shows the WHOLE shield in
+   its circle, never a cropped chunk of the letters (Roman,
+   Dec 18, 2026: the cover fit overshot; whole shield, big, no
+   crops). */
+.face[data-logo="1"]{object-fit:contain}
 .crest{border-radius:50%;object-fit:cover;flex:none;border:2.5px solid rgba(244,205,109,.98);background:#0a2114;box-shadow:0 0 14px rgba(255,215,94,.8),0 0 30px rgba(255,59,48,.4),0 5px 12px rgba(0,0,0,.5)}
 /* podium arena */
 .arena{position:relative;overflow:hidden;border:2px solid rgba(255,215,94,.8);border-radius:16px;box-shadow:var(--shadow),0 0 40px rgba(56,132,255,.45),0 0 70px rgba(255,215,94,.22),inset 0 0 70px rgba(2,8,30,.55);background:radial-gradient(620px 280px at 16% 0%,rgba(255,205,70,.42),transparent 62%),radial-gradient(760px 340px at 80% -6%,rgba(56,189,248,.42),transparent 60%),radial-gradient(520px 260px at 55% 6%,rgba(192,132,252,.26),transparent 62%),radial-gradient(960px 380px at 50% 118%,rgba(34,197,94,.5),transparent 62%),linear-gradient(180deg,rgba(13,58,134,.38) 0%,rgba(8,42,104,.41) 34%,rgba(7,36,82,.43) 58%,rgba(5,58,48,.46) 100%)}
@@ -1550,6 +1551,18 @@ html[data-layout=stage] .kids-many .card .nm{font-size:calc(var(--u)*17.5)}
 html[data-layout=stage] .kids-many .card .nm{font-size:calc(var(--u)*17.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-layout=stage] .kids-many .card .ap{font-size:calc(var(--u)*20)}
 html[data-layout=stage] .tablesplit{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+/* Santa's Table at laptop widths (Roman, Dec 18, 2026): at about
+   1500px wide the dense Top 10 rows shrank to ~24px faces beside an
+   oversized Kid's Table. Below 1700px the split rebalances toward
+   Santa's Table and the dense rows get taller with faces big enough
+   to read. Names already ellipsize inside a flex child and amounts
+   are flex:none, so names can never push into amounts. The 1920 TV
+   layout is outside this query and stays exactly as it was. */
+@media (min-width:760px) and (max-width:1700px){
+html[data-layout=stage] .tablesplit{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
+html[data-layout=stage][data-table-density=dense] .bt .card{padding:calc(var(--u)*4) calc(var(--u)*8)}
+html[data-layout=stage][data-table-density=dense] .bt .card .facewrap{width:calc(var(--u)*40);height:calc(var(--u)*40);margin-top:calc(var(--u)*3)}
+}
 </style>
 <style>
 /* ===== Celebration card (Dec 15, 2026) =====
@@ -2666,13 +2679,15 @@ html[data-layout=phone] .j-pol{font-size:13px;letter-spacing:.06em;white-space:n
 .top5-photo img.top5-bg{object-fit:cover;object-position:50% 16%;filter:blur(16px) brightness(.52) saturate(1.1);transform:scale(1.15);opacity:.85}
 .top5-photo img.top5-fg{object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
 .top5-init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--th-font);font-size:calc(var(--u,1px)*56);color:var(--th-accent)}
-/* No-photo hero cards fill the whole photo frame with the shield
-   art, edge to edge (Roman, Dec 18, 2026: "get rid of the small VTR
-   profile pics. it should be full."). The fallback uses the
-   shield-only asset, whose art already fills its canvas, with a
-   cover fit like a real photo. Real photos keep the contain fit. */
-.top5-init img{width:100%;height:100%;object-fit:cover}
-.top5-photo img.top5-fg[data-logo="1"]{object-fit:cover}
+/* No-photo hero cards (Roman, Dec 18, 2026, corrected same day):
+   the first pass used a cover fit on the shield and cropped it into
+   giant cut-off letters (his 4:12 PM screenshot). The fallback is
+   the tight-cropped shield asset shown WHOLE and big with a contain
+   fit, over a blurred cover copy of the same shield art, exactly
+   the backdrop treatment real photos get, so the frame reads full
+   without cropping the shield itself. Real photos are untouched. */
+.top5-init img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.top5-photo img.top5-fg[data-logo="1"]{object-fit:contain}
 .top5-rank{position:absolute;left:8px;top:8px;min-width:calc(var(--u,1px)*34);height:calc(var(--u,1px)*34);padding:0 6px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(8,8,10,.82);color:#fff;font-family:var(--th-font);font-weight:700;font-size:calc(var(--u,1px)*20);border:1px solid var(--th-accent)}
 .top5-cap{display:flex;flex-direction:column;gap:1px;padding:calc(var(--u,1px)*7) calc(var(--u,1px)*10) calc(var(--u,1px)*9)}
 .top5-name{font-weight:700;font-size:calc(var(--u,1px)*19);line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3601,6 +3616,21 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
  text-shadow:0 0 14px rgba(255,255,230,.95),0 0 34px rgba(255,220,130,.8);
  animation:msspark 2.2s ease-in-out infinite}
 @keyframes msspark{0%,100%{opacity:.08;transform:scale(.55) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(24deg)}}
+/* Month to date celebration (Roman, Dec 18, 2026): the same golden
+   milestone takeover pushed harder. Rotating light rays behind the
+   glass, a faster brighter gloss sweep, a second sheen, bigger
+   type, more sparks, and a gold confetti fall inside the takeover. */
+.milestone.ms-month .ms-rays{position:absolute;inset:-45%;pointer-events:none;opacity:.34;
+ background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,252,225,.5) 0deg 5deg,transparent 5deg 13deg);
+ animation:msrays 26s linear infinite}
+@keyframes msrays{to{transform:rotate(360deg)}}
+.milestone.ms-month .ms-gloss{animation:msgloss 2.1s cubic-bezier(.4,0,.2,1) .2s both}
+.milestone.ms-month .ms-sheen{opacity:.8;animation-duration:4.5s}
+.milestone.ms-month .ms-amt{font-size:clamp(70px,11.4vw,222px)}
+.milestone.ms-month .ms-head{font-size:clamp(36px,4.8vw,92px)}
+.ms-confetti{position:absolute;top:-4%;width:9px;height:15px;border-radius:2px;pointer-events:none;z-index:1;
+ animation:msconfetti 3.2s ease-in infinite}
+@keyframes msconfetti{0%{transform:translateY(-6vh) rotate(0deg);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(108vh) rotate(660deg);opacity:0}}
 .ms-copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;
  padding:7vh 8.5vw;max-width:1500px}
 .ms-copy>*{animation:crise .7s cubic-bezier(.2,.9,.3,1) both}
@@ -5359,7 +5389,7 @@ var CROWN_BIG=ART_CROWN.replace('width:54%;left:23%;top:-26%','width:70%;left:15
 function face(name,gear){
   var p=PHOTO_URLS[name],h=hash(name);
   var img=p?'<img class="face" src="'+esc(p)+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="photoErr(this)">'
-           :'<span class="face logoface"><img src="assets/vtr-shield.svg" alt="VTR logo, no photo yet for '+esc(name)+'"></span>';
+           :'<span class="face logoface"><img src="assets/vtr-shield-tight.svg" alt="VTR logo, no photo yet for '+esc(name)+'"></span>';
   var hat=gear!==undefined?gear:HAT;
   return '<span class="facewrap" style="--hr:'+(2+(h%13))+'deg;--hd:'+((h%9)*.37)+'s">'+img+hat+'</span>';
 }
@@ -5709,8 +5739,8 @@ function closerPanelHTML(title,rows,meta,period,empty){
    }).join("")+'</div>'
    :'<div class="closer-empty">'+esc(empty)+'</div>')+'</section>';
 }
-function totalCardHTML(label,total,sub,extra,replay){
-  return '<section class="total-card" aria-label="'+esc(label)+'"'+(replay?' data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration"':"")+'><div class="total-lab">'+esc(label)+'</div>'+
+function totalCardHTML(label,total,sub,extra,replay,month){
+  return '<section class="total-card" aria-label="'+esc(label)+'"'+(replay?' data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration"':"")+(month?' data-month-celebrate="1" role="button" tabindex="0" title="Celebrate the month to date"':"")+'><div class="total-lab">'+esc(label)+'</div>'+
    '<div class="total-v">'+money(total)+'</div><div class="total-sub">'+esc(sub)+'</div>'+
    (extra?'<div class="total-extra">'+esc(extra)+'</div>':"")+'</section>';
 }
@@ -5723,7 +5753,7 @@ function closersRailHTML(withId){
    closerPanelHTML("Month's Top Closers",MONTHRANKED,mo,"this month","Month closers show here when the feed sends them.")+
    '<div class="totals-row">'+
    totalCardHTML("Today",TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg),true)+
-   totalCardHTML("Month to date",TOT.month,dl(TOT.monthDeals)+" this month","Week "+money(TOT.week)+" · "+dl(TOT.weekDeals))+
+   totalCardHTML("Month to date",TOT.month,dl(TOT.monthDeals)+" this month","Week "+money(TOT.week)+" · "+dl(TOT.weekDeals),false,true)+
    '</div></section>';
 }
 function boardRailHTML(){
@@ -5745,7 +5775,8 @@ function top5HTML(){
     var photo=PHOTO_URLS[e.name]
       ?'<img class="top5-bg" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="" aria-hidden="true" decoding="async" onerror="photoErr(this)">'
       +'<img class="top5-fg" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="photoErr(this)">'
-      :'<span class="top5-init"><img src="assets/vtr-shield.svg" alt="VTR shield"></span>';
+      :'<img class="top5-bg" src="assets/vtr-shield-tight.svg" alt="" aria-hidden="true" decoding="async">'
+      +'<span class="top5-init"><img src="assets/vtr-shield-tight.svg" alt="VTR shield"></span>';
     return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
     '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
     '<span class="top5-cap"><span class="top5-name">'+esc(e.name)+'</span>'+
@@ -5871,12 +5902,12 @@ function initialsOf(name){
 function apPhoto(e){
   return PHOTO_URLS[e.name]
     ?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" onerror="photoErr(this)">'
-    :'<span class="ap-initials"><img src="assets/vtr-shield.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:cover"></span>';
+    :'<span class="ap-initials"><img src="assets/vtr-shield-tight.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:contain"></span>';
 }
 function apFace(e){
   return PHOTO_URLS[e.name]
     ?'<img class="ap-face" src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="" onerror="photoErr(this)">'
-    :'<span class="ap-face ap-face-init"><img src="assets/vtr-shield.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:cover"></span>';
+    :'<span class="ap-face ap-face-init"><img src="assets/vtr-shield-tight.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:contain"></span>';
 }
 function apBtn(e,period,cls,inner,label){
   return '<button type="button" class="'+cls+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+
@@ -6016,7 +6047,7 @@ function jeanneHTML(){
     return '<div class="j-agent r'+(i+1)+'">'+(i===0?'<span class="j-crown" aria-hidden="true">👑</span>':"")+
      '<div class="j-ring"><span class="j-badge">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+
      (PHOTO_URLS[e.name]?'<img src="'+esc(PHOTO_URLS[e.name])+'" data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" onerror="photoErr(this)">'
-                        :'<span class="j-init"><img src="assets/vtr-shield.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:cover"></span>')+'</div>'+
+                        :'<span class="j-init"><img src="assets/vtr-shield-tight.svg" alt="VTR shield" style="width:100%;height:100%;object-fit:contain"></span>')+'</div>'+
      '<div class="j-name">'+esc(e.name)+'</div>'+
      '<div class="j-pol">'+e.deals+(e.deals===1?" POLICY":" POLICIES")+'</div>'+
      '<div class="j-ap j-chrome">'+money(e.alp)+'</div></div>';
@@ -6245,7 +6276,10 @@ setInterval(function(){
 },500);
 document.addEventListener("click",function(ev){
   var b=ev.target.closest?ev.target.closest("[data-rail]"):null;
-  if(b)setRail(b.dataset.rail);
+  if(b){setRail(b.dataset.rail);
+    /* Every tappable fires everywhere (Roman, Dec 18, 2026, later):
+       a rail tab tapped on one screen switches the rail on all. */
+    if(window.__vtrControlPublish)window.__vtrControlPublish({rail:b.dataset.rail});}
 });
 window.__vtrRail={get state(){return RAIL_STATE;},set:setRail,ms:RAIL_MS,rotates:railRotates};
 /* Scrolling panels, hands first (Roman, Dec 17, 2026). The #4-20 roll
@@ -6376,7 +6410,17 @@ document.getElementById("autoBtn").setAttribute("aria-pressed",auto?"true":"fals
 document.getElementById("autoBtn").addEventListener("click",function(){
   auto=!auto;this.setAttribute("aria-pressed",auto?"true":"false");
   this.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";railSince=Date.now();arm();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({auto:auto});
 });
+/* The hub's hands for the auto-rotate toggle: a tap on any screen
+   turns rotation on or off on every screen. Direct state change
+   only, it never publishes, so screens cannot bounce it back. */
+window.__vtrAuto={get:function(){return auto;},set:function(v){
+  auto=!!v;var b=document.getElementById("autoBtn");
+  b.setAttribute("aria-pressed",auto?"true":"false");
+  b.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
+  railSince=Date.now();arm();
+}};
 document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
 /* Universal control (Roman, Dec 18, 2026): the shared-state poller at
@@ -6913,7 +6957,7 @@ function celebrationPhoto(card){
   var photo;
   if(card.isTeam) photo='<img class="medal" src="'+crestSrc(name)+'" alt="'+esc(name)+' emblem" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">';
   else if(PHOTO_URLS[name]) photo='<img class="full" src="'+esc(PHOTO_URLS[name])+'" data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" onerror="photoErr(this)">';
-  else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield.svg" alt="VTR logo" style="width:100%;height:100%;object-fit:cover"></span>';
+  else photo='<span class="medal logoface" style="display:flex"><img src="assets/vtr-shield-tight.svg" alt="VTR logo" style="width:100%;height:100%;object-fit:contain"></span>';
   return photo;
 }
 function celebrationFx(hasFnb){
@@ -7340,7 +7384,7 @@ function startMilestone(m){
   var el=document.getElementById("celebrate");
   el.innerHTML=milestoneHTML(m);el.classList.add("on");
   clearTimeout(timer);
-  el.onclick=function(){finishCelebration();};
+  el.onclick=function(){dismissCelebration();};
   var ms=MILESTONE_MS[tier-1];
   celebState.durationMs=ms;celebState.deadline=Date.now()+ms*CELEB_TIME_SCALE;
   clearTimeout(window.__vtrCelebrateTimer);
@@ -7349,6 +7393,73 @@ function startMilestone(m){
      $100,000 tier rings twice. Silent unless sound is already on. */
   celebrationSound("sale",Math.min(4,tier),tier===MILESTONE_AT.length);
 }
+/* Month to date celebration (Roman, Dec 18, 2026): tapping the
+   Month to date total fires the golden milestone treatment pushed
+   harder (rays, faster gloss, confetti, more sparks) for the month
+   numbers on the board. It rides the same queue discipline as a
+   milestone replay: a tap while it is up restarts it, a tap while a
+   sale or card owns the screen lines up behind it, and the hub
+   event fires it on every other screen exactly once. The copy is
+   the month as it stands, never a goal and never a ladder. */
+function monthCelebrationHTML(){
+  var mo=BOARD_META.month||{};
+  var d=mo.startDate?new Date(mo.startDate+"T12:00:00"):new Date();
+  var monthName=isNaN(d)?"This month":d.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  var sparks="";
+  for(var i=0;i<72;i++)
+    sparks+='<span class="ms-spark" aria-hidden="true" style="left:'+((i*29.3+3)%96)+
+     '%;top:'+((i*17.9+4)%88)+'%;font-size:'+(15+(i%5)*9)+
+     'px;animation-delay:'+((i%11)*.19)+'s">✦</span>';
+  var cols=["#f4cd6d","#fff3c4","#ffffff","#ffd700","#ffb52e"],conf="";
+  for(var j=0;j<30;j++)
+    conf+='<span class="ms-confetti" aria-hidden="true" style="left:'+((j*31.7+2)%97)+
+     '%;background:'+cols[j%cols.length]+';animation-delay:'+((j%10)*.23)+
+     's;animation-duration:'+(2.7+(j%5)*.45)+'s"></span>';
+  return '<div class="milestone ms-month" role="status" aria-label="Month to date celebration, '+
+   moneyCents(TOT.month)+' submitted AP this month, '+dl(TOT.monthDeals)+'">'+
+   '<span class="ms-rays" aria-hidden="true"></span><span class="ms-sheen" aria-hidden="true"></span><span class="ms-gloss" aria-hidden="true"></span><span class="ms-glass" aria-hidden="true"></span>'+sparks+conf+
+   '<div class="ms-copy">'+
+   '<div class="ms-kick">/// VTR Winter Park. '+esc(monthName)+'</div>'+
+   '<div class="ms-head">A '+money(TOT.month)+' month</div>'+
+   '<div class="ms-amt">'+moneyCents(TOT.month)+'</div>'+
+   '<p class="ms-sub">Submitted AP in VTR Winter Park this month. '+dl(TOT.monthDeals)+
+     ' on the board so far. Every deal from here builds the month.</p>'+
+   '<span class="ms-pill">Month to date</span></div>'+
+   '<span class="ms-threshold">'+esc(monthName)+'</span></div>';
+}
+function startMonthCelebration(){
+  celebState={kind:"month",
+    card:{name:"VTR Winter Park",fnb:false},startedAt:Date.now()};
+  var el=document.getElementById("celebrate");
+  el.innerHTML=monthCelebrationHTML();el.classList.add("on");
+  clearTimeout(timer);
+  el.onclick=function(){dismissCelebration();};
+  var ms=15000;
+  celebState.durationMs=ms;celebState.deadline=Date.now()+ms*CELEB_TIME_SCALE;
+  clearTimeout(window.__vtrCelebrateTimer);
+  window.__vtrCelebrateTimer=setTimeout(finishCelebration,ms*CELEB_TIME_SCALE);
+  celebrationSound("sale",4,true);
+}
+function replayMonthCelebration(){
+  if(!isFinite(TOT.month)||TOT.month<=0)return;
+  if(celebState&&celebState.kind==="month"){startMonthCelebration();return;}
+  if(celebState||celebQueue.length){MS.queue.push({month:true});return;}
+  startMonthCelebration();
+}
+document.addEventListener("click",function(ev){
+  if(ev.target.closest&&ev.target.closest("[data-month-celebrate]")){
+    replayMonthCelebration();
+    if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"month-celebration"});
+  }
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key!=="Enter"&&ev.key!==" ")return;
+  var t=ev.target&&ev.target.closest?ev.target.closest("[data-month-celebrate]"):null;
+  if(t){ev.preventDefault();replayMonthCelebration();
+    if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"month-celebration"});}
+});
+window.__vtrMonthCelebration={fire:replayMonthCelebration,replay:replayMonthCelebration,
+  showing:function(){return !!(celebState&&celebState.kind==="month");}};
 window.__vtrMilestones={at:MILESTONE_AT.slice(),ms:MILESTONE_MS.slice(),
   check:checkMilestones,replay:replayMilestone,forTotal:milestoneForTotal,
   state:function(){return {prev:MS.prev,seen:MILESTONE_AT.filter(function(t){return MS.seen[t];}),
@@ -7438,14 +7549,19 @@ function renderCelebration(){
   document.getElementById("cclose").focus();
   el.onclick=function(ev){if(ev.target===el)dismissCelebration();};
 }
-/* A person dismissing a tap card closes it on every screen, not
-   just this one (Dec 18, 2026). Only manual tap cards sync their
-   dismissal; sale and milestone celebrations end on their own
-   timers everywhere already. The timer path keeps calling
-   finishCelebration directly and never publishes. */
+/* A person dismissing a celebration closes it on every screen,
+   not just this one (Dec 18, 2026; extended the same day when
+   Roman made every tappable fire everywhere: the close tap counts
+   too, whatever kind of celebration is up). A manual tap card also
+   clears the shared card state. The timer path keeps calling
+   finishCelebration directly and never publishes, so a celebration
+   ending on its own never cuts another screen's short. */
 function dismissCelebration(){
-  if(celebState&&celebState.kind==="manual"&&window.__vtrControlPublish){
-    window.__vtrControlPublish({card:null},{kind:"celebrate-close"});
+  if(celebState&&window.__vtrControlPublish){
+    if(celebState.kind==="manual")
+      window.__vtrControlPublish({card:null},{kind:"celebrate-close"});
+    else
+      window.__vtrControlPublish(null,{kind:"celebrate-close"});
   }
   finishCelebration();
 }
@@ -7467,14 +7583,15 @@ function finishCelebration(){
   stopCelebrationMotion();
   celebState=null;
   if(celebQueue.length){startSaleBatch(celebQueue.splice(0,CELEB_MAX));return;}
-  if(MS.queue.length){startMilestone(MS.queue.shift());return;}
+  if(MS.queue.length){var nx=MS.queue.shift();
+    if(nx&&nx.month)startMonthCelebration();else startMilestone(nx);return;}
   var el=document.getElementById("celebrate");
   el.classList.remove("on");el.innerHTML="";el.onclick=null;arm();
 }
 function ingestSaleCelebrations(sales){
   sales=(sales||[]).filter(function(x){return x&&x.name&&x.alp!=null;});
   if(!sales.length)return;
-  if(celebState&&celebState.kind==="milestone"){
+  if(celebState&&(celebState.kind==="milestone"||celebState.kind==="month")){
     celebQueue=celebQueue.concat(sales);return;  /* gold finishes, deal next */
   }
   if(celebState&&celebState.kind!=="sale"){
@@ -7608,14 +7725,18 @@ function fireTeamTap(name){
   var t=TEAMS.filter(function(x){return x.name===name;})[0];
   if(t)celebrate(teamCard(t),"replay");
 }
-/* The hub's hands for celebrations fired elsewhere. close() only
-   lands on a manual tap card; a sale or milestone celebration on
-   this screen is never cut short by another screen's dismissal. */
+/* The hub's hands for celebrations fired elsewhere. close() ends
+   whatever celebration is up: Roman's every-tappable rule (Dec 18,
+   2026, later) superseded the earlier manual-cards-only dismissal. */
 window.__vtrAgentTap={
   fireAgent:fireAgentTap,
   fireTeam:fireTeamTap,
+  /* A dismissal tapped on another screen lands here: whatever
+     celebration is up on this screen ends too (Roman, Dec 18,
+     2026: every tappable fires on every screen). Nothing showing,
+     nothing happens. */
   close:function(){
-    if(celebState&&celebState.kind==="manual")finishCelebration();
+    if(celebState)finishCelebration();
   }
 };
 function bindCelebrations(root){
@@ -7676,7 +7797,7 @@ var PHOTO_BLOB={},PHOTO_PENDING={},photoRenderTimer=null;
    copy ever fails does the name fall back to the mini URL. The TV
    browser showed blank Top 5 faces because it could not reach the
    mini photo host at all; GitHub Pages it can always reach. */
-var PHOTO_LOCAL={"abraham-suid.webp":1,"adrien.webp":1,"alberto-velasquez-leon.jpg":1,"alexis-granda.webp":1,"andrea.webp":1,"andrew-macgregor.webp":1,"anthony-manuel.webp":1,"ashton.webp":1,"austin-may.webp":1,"baldemar-pilo.webp":1,"berto.webp":1,"brittany-vinje.webp":1,"caden.webp":1,"carson.webp":1,"cayden.webp":1,"charley.webp":1,"chris-amour.webp":1,"chris-bosco.webp":1,"christopher-jimenez-arango.webp":1,"corey-w.webp":1,"danny-k.webp":1,"dylan-n.webp":1,"emily-fonseca-2.webp":1,"emily-fonseca.jpg":1,"erick-orellana-reyes.jpg":1,"estevan-castro.webp":1,"fatima.webp":1,"felipe-inoa.webp":1,"frances-manuel.webp":1,"hector.webp":1,"ingrid.webp":1,"jackson-groves.webp":1,"jackson.webp":1,"jake-garrow.webp":1,"javi.webp":1,"jomar.webp":1,"jordan-b.webp":1,"jose-carrero.webp":1,"kelvin-colon.webp":1,"leo.webp":1,"lucien.webp":1,"nik.webp":1,"nitza.webp":1,"noah-h.webp":1,"rachel-armengol.webp":1,"railyn-fowler.webp":1,"ramon-gil.webp":1,"riley.webp":1,"roman-manuel-2.webp":1,"rosemary-medrano.webp":1,"sam-m.webp":1,"samantha-finkelstein.webp":1};
+var PHOTO_LOCAL={"abraham-suid.webp":1,"adrien.webp":1,"alberto-velasquez-leon.jpg":1,"alexis-granda.webp":1,"andrea.webp":1,"andrew-macgregor.webp":1,"anthony-manuel.webp":1,"ashton.webp":1,"austin-may.webp":1,"baldemar-pilo.webp":1,"berto.webp":1,"brittany-vinje.webp":1,"caden.webp":1,"carson.webp":1,"cayden.webp":1,"charley.webp":1,"chris-amour.webp":1,"chris-bosco.webp":1,"christopher-jimenez-arango.webp":1,"corey-w.webp":1,"danny-k.webp":1,"dylan-n.webp":1,"emily-fonseca-2.webp":1,"emily-fonseca.jpg":1,"erick-orellana-reyes.jpg":1,"estevan-castro.webp":1,"fatima.webp":1,"felipe-inoa.webp":1,"frances-manuel.webp":1,"hector.webp":1,"ingrid.webp":1,"jackson-groves.webp":1,"jackson.webp":1,"jake-garrow.webp":1,"javi.webp":1,"jomar.webp":1,"jordan-b.webp":1,"jose-carrero.webp":1,"kelvin-colon.webp":1,"leo.webp":1,"lucien.webp":1,"nik.webp":1,"nitza.webp":1,"noah-h.webp":1,"rachel-armengol.webp":1,"railyn-fowler.webp":1,"ramon-gil.webp":1,"riley.webp":1,"roman-manuel-2.webp":1,"roos.webp":1,"rosemary-medrano.webp":1,"sam-m.webp":1,"samantha-finkelstein.webp":1};
 var PHOTO_PLACEHOLDER="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 function queuePhotoUpgrade(file){
   if(!file||PHOTO_BLOB[file]||PHOTO_PENDING[file])return;
@@ -7709,13 +7830,14 @@ function photoErr(img){
   var alt=img.getAttribute("data-alt");
   if(alt&&!img.__peTried){img.__peTried=1;img.src=alt;return;}
   img.__peDone=1;img.onerror=null;
-  /* Profile pictures fall back to the shield-only asset, whose art
-     fills its canvas, so the fallback fills the frame or circle
-     edge to edge. Anything else falls back to the full logo. */
+  /* Profile pictures fall back to the tight-cropped shield asset,
+     shown whole (the [data-logo] rules use a contain fit, so the
+     shield is never cropped into letters). Anything else falls
+     back to the full logo. */
   var photoImg=img.classList&&(img.classList.contains("face")||
     img.classList.contains("top5-fg")||img.classList.contains("top5-bg")||
     img.classList.contains("full"));
-  img.src=photoImg?"assets/vtr-shield.svg":"assets/vtr-logo.svg";
+  img.src=photoImg?"assets/vtr-shield-tight.svg":"assets/vtr-logo.svg";
   img.setAttribute("data-logo","1");
 }
 window.photoErr=photoErr;
@@ -9083,7 +9205,8 @@ $("vtrMusicMin").addEventListener("click",function(){
   pubPanel();
 });
 document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){
-  b.addEventListener("click",function(){activeTab=b.dataset.tab;paintSongList();});
+  b.addEventListener("click",function(){activeTab=b.dataset.tab;paintSongList();
+    if(window.__vtrControlPublish)window.__vtrControlPublish({panelTab:b.dataset.tab});});
 });
 $("vtrPlayChristmas").addEventListener("click",function(){playChristmas();});
 $("vtrPlayPlaylist").addEventListener("click",function(){playPlaylist();});
@@ -10715,6 +10838,16 @@ function applyState(st){
     }
     if("card" in st)applyCardState(st.card);
     if(st.scroll!==lastScrollSeen){lastScrollSeen=st.scroll;applyScrollFrac(st.scroll);}
+    /* Every tappable fires everywhere (Roman, Dec 18, 2026, later):
+       rail tab, auto-rotate toggle and music panel list tab ride
+       the same state channel. Direct changes only, never a
+       re-publish, so screens cannot bounce them back and forth. */
+    if(st.rail&&window.__vtrRail&&window.__vtrRail.state!==st.rail)
+      window.__vtrRail.set(st.rail);
+    if(typeof st.auto==="boolean"&&window.__vtrAuto&&
+       window.__vtrAuto.get()!==st.auto)window.__vtrAuto.set(st.auto);
+    if(st.panelTab&&A&&A.setTab&&A.state().activeTab!==st.panelTab)
+      A.setTab(st.panelTab);
   }catch(e){}
 }
 function handle(d){
@@ -10742,6 +10875,8 @@ function handle(d){
   fresh.forEach(function(e){
     if(e.kind==="milestone-replay"&&window.__vtrMilestones)
       window.__vtrMilestones.replay();
+    else if(e.kind==="month-celebration"&&window.__vtrMonthCelebration)
+      window.__vtrMonthCelebration.replay();
     else if(e.kind==="agent-tap"&&e.name)
       fireCard("agent",e.name,e.period);
     else if(e.kind==="team-tap"&&e.name)

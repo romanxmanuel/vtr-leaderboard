@@ -15,6 +15,41 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Roos's photo shows up, the no-photo shield fits whole, Santa's
+  Table breathes on laptops, team logos are sharp, the Month to
+  date total throws its own golden celebration, and every tap
+  fires on every screen. From Roman's 4:12 PM screenshot and his
+  notes after it. Roos: his WhatsApp sale posts say "Roosens
+  Sainval" but the roster only had "Roos", so his approved photo
+  never matched and the board showed the logo; the roster entry is
+  now "Roosens Sainval" with "Roos" kept as an alias, and his photo
+  joined the page's local photo set. The shield fallback: the "full
+  size" pass used a cover fit, which cropped the shield into giant
+  cut-off letters; fallbacks now use a tight-cropped shield asset
+  shown whole, big in the hero over a blurred shield backdrop and
+  whole inside the avatar circles, real photos untouched. Santa's
+  Table at laptop widths (about 1500px): the table split now gives
+  the Top 10 about two thirds of the panel and the dense rows run
+  taller with 40-unit faces instead of 33 (faces measured 24px
+  before, about 30px after, all 10 rows still visible); the 1920
+  TV layout is byte-for-byte the same rules as before. Team logos:
+  the crest files embedded 512px copies of the 1600px masters, soft
+  at celebration size; they now embed 1024px copies of the same
+  masters (the VTR logo's own master is 577x633, embedded at
+  933x1024), measured two to three times sharper at the biggest
+  size the board shows them. Month celebration: tapping the Month
+  to date total fires the golden milestone treatment pushed
+  harder, rotating light rays, a faster gloss sweep, gold confetti
+  and 72 sparks, showing the live month AP and deal count, and it
+  rides the hub so it fires on every screen at once. Every
+  tappable fires everywhere (Roman, 4:20 PM: "everything tappable
+  should fire on everyone screen at once when anyone taps"): the
+  rail tabs, the auto-rotate toggle and the music panel list tabs
+  joined the shared state, and closing a celebration on one
+  screen now closes it on all of them. Two things stay per-screen
+  on purpose: opening the theme menu (the pick itself is shared;
+  the menu is just the picker) and the QR codes, which leave the
+  board for the music, photo and Secret Santa pages.
 - Everything on the board is shared now, and the small logo pics are
   full size. Roman: "why cant all of it be a shared state?
   everything." and "get rid of the small VTR profile pics. it
