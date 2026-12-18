@@ -7841,6 +7841,8 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicPanel input[type=text]::placeholder{color:rgba(255,255,255,.55)}
 #vtrMusicPanel input[type=range]{flex:1;accent-color:#3dff8f}
 #vtrMusicVolPct{flex:none;min-width:44px;text-align:right;font-size:13px;font-weight:900}
+#vtrTvRow .vm-tv-label{font-size:13px;font-weight:900;letter-spacing:.02em}
+#vtrTvStatus{font-size:12px;font-weight:700;color:#fef9c3;flex:1;min-width:120px}
 #vtrQueueList{list-style:none;margin:0;padding:0;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:5px}
 #vtrQueueList li{display:flex;gap:7px;align-items:center;background:rgba(0,0,0,.42);border:1px solid rgba(255,215,94,.35);border-radius:10px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
 #vtrQueueList .vm-qtitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -8017,6 +8019,13 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
       <input type="range" id="vtrMusicVol" min="0" max="100" value="100" aria-label="Music volume">
       <span id="vtrMusicVolPct" aria-live="polite">100%</span>
     </div>
+    <div class="vm-row" id="vtrTvRow">
+      <span class="vm-tv-label">📺 TV volume</span>
+      <button type="button" id="vtrTvDown" title="Turn the office TV down">− Down</button>
+      <button type="button" id="vtrTvUp" title="Turn the office TV up">+ Up</button>
+      <button type="button" id="vtrTvMute" title="Mute or unmute the office TV">Mute</button>
+      <span id="vtrTvStatus" aria-live="polite"></span>
+    </div>
     <div class="vm-row">
       <input type="text" id="vtrQueueInput" placeholder="Paste a YouTube or YouTube Music link">
       <button type="button" id="vtrQueueAdd">Add</button>
@@ -8051,13 +8060,14 @@ var $=function(id){return document.getElementById(id);};
 /* This browser keeps volume only. An old local queue, current song
    included, is held once as legacy until it merges into the server
    library, then dropped. The server owns every song after that. */
-var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:true}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. */
+var state={volume:100,volumeFullV2:true,volumeFullV3:true,musicMuted:true,lastPickSeq:0}; /* Roman Dec 16, 2026: soft on the TV too. Board starts full, TV sets room level. lastPickSeq: newest QR pick event this board has applied (Dec 17, 2026, 10:21 PM order). */
 var volumeMigrated=false;
 try{
   var saved=JSON.parse(localStorage.getItem(STORE)||"null");
   if(saved){
     if(Number.isFinite(+saved.volume))state.volume=Math.max(0,Math.min(100,+saved.volume));
     if(typeof saved.musicMuted==="boolean")state.musicMuted=saved.musicMuted; /* A saved Music on or off choice wins over the muted default (Roman, Dec 17, 2026), same store as the volume */
+    if(Number.isFinite(+saved.lastPickSeq))state.lastPickSeq=Math.max(0,Math.floor(+saved.lastPickSeq));
     /* One time V3 migration, Dec 16, 2026: any prior saved level
        becomes 100 once. The V2 pass only caught exact 70, so a casting
        browser with any other saved slider stayed soft on the TV.
@@ -8916,13 +8926,35 @@ function paintMusicMute(){
    order): a person who just chose a song on THIS client wants to
    hear it, so a successful addSong here flips musicMuted off in
    the store, repaints the dock button, and unmutes the player
-   right away. Songs that arrive from other clients (a QR pick on
-   a phone, seen by pollMusic and takeover) never call this: each
-   tab keeps its own music choice, and this board is not
-   force-unmuted by someone else's pick. */
+   right away. A QR pick on a phone wakes this board too, through
+   applyQrPick below (Roman, Dec 17, 2026, 10:21 PM order). */
 function unmuteMusicForPick(){
   if(!state.musicMuted)return;
   state.musicMuted=false;save();paintMusicMute();applyMusicLevel();
+}
+/* QR pick wake (Roman, Dec 17, 2026, 10:21 PM order): when a song
+   is picked on the QR music page, the service stamps the pick
+   {seq, at, requestId} and pollMusic sees it as d.lastPick in the
+   /board payload. A pick this board has not applied yet unmutes
+   the music here, so the picked song plays out loud on the TV.
+   The seq is saved BEFORE anything else, so each pick applies at
+   most once: a refresh never re-fires an old pick, and a manual
+   Music off tapped after the pick sticks until the NEXT new pick.
+   Only fresh picks wake the board: freshness is measured against
+   the server clock riding in the same payload (d.serverTime), so
+   browser clock skew cannot matter, and a pick older than
+   PICK_FRESH_MS is marked seen and does nothing, so opening the
+   board later never blasts sound over a stale pick. Board-local
+   picks never arrive here: addSong posts /library/add, which
+   stamps no pick event, and unmuteMusicForPick already handled
+   them directly. Playlist plays stamp no pick either. */
+var PICK_FRESH_MS=120000; /* 2 minutes: the board polls every 5s, so a live board sees a pick almost at once; 2 minutes only absorbs a busy or throttled tab */
+function applyQrPick(d){
+  var lp=d&&d.lastPick;
+  if(!lp||typeof lp.seq!=="number"||!(lp.seq>(state.lastPickSeq||0)))return;
+  state.lastPickSeq=lp.seq;save();
+  var age=songTime(d.serverTime)-songTime(lp.at);
+  if(age>=0&&age<=PICK_FRESH_MS)unmuteMusicForPick();
 }
 paintMusicMute();
 if(musicMuteBtn)musicMuteBtn.addEventListener("click",function(){
@@ -8931,6 +8963,31 @@ if(musicMuteBtn)musicMuteBtn.addEventListener("click",function(){
 vol.addEventListener("input",function(){
   state.volume=Number(vol.value);state.volumeFullV2=true;state.volumeFullV3=true;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
   if(playerReady)try{player.setVolume(effVol(state.volume));}catch(e){}
+});
+/* TV volume buttons (Roman, Dec 17, 2026, 10:21 PM order): the
+   office TV's OWN volume, not the music slider above. Casting put
+   the volume on the source, so the TV remote's volume keys do
+   nothing; the music service sends the same keys to the TV over
+   the network instead. The first press pairs: the TV asks Allow
+   on screen for "VTR Board" and the service waits for the tap, so
+   a first press can take a few seconds. Every outcome lands in the
+   small status next to the buttons, never silent. */
+var tvStatusEl=$("vtrTvStatus");
+function tvSay(msg){if(tvStatusEl)tvStatusEl.textContent=msg||"";}
+function tvVolume(action){
+  tvSay("Sending to the TV…");
+  return fetch(MUSIC_API+"/tv-volume",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:action})})
+    .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return{status:r.status,d:d};});})
+    .then(function(res){
+      var d=res.d||{};
+      if(d.ok)tvSay(action==="up"?"TV volume up.":action==="down"?"TV volume down.":"TV mute sent.");
+      else tvSay(d.message||("TV volume failed (HTTP "+res.status+")."));
+      return d;
+    })
+    .catch(function(){tvSay("TV volume failed: the music service did not answer.");return null;});
+}
+[["vtrTvUp","up"],["vtrTvDown","down"],["vtrTvMute","mute"]].forEach(function(pair){
+  var b=$(pair[0]);if(b)b.addEventListener("click",function(){tvVolume(pair[1]);});
 });
 paintMusic();paintSound(); /* YouTube loads only when music is opened or played */
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
@@ -8973,6 +9030,7 @@ function pollMusic(){
           artist:r.artist||"",title:r.title?(r.artist?r.title+" - "+r.artist:r.title):("YouTube video "+r.youtubeId)};
       });
       if(Array.isArray(d.library))mergeLibrary(d.library);
+      applyQrPick(d); /* a fresh QR pick unmutes this board (Dec 17, 2026, 10:21 PM order) */
       var newFresh=fresh.filter(function(r){return !seenFreshIds[r.requestId];});
       fresh.forEach(function(r){seenFreshIds[r.requestId]=true;});
       var firstPoll=!musicPollSeen;musicPollSeen=true;
@@ -9038,7 +9096,7 @@ window.VTR_AUDIO={
     if(playSaleSound(n,fnb===true))duckMusic(fnb?4300:2400+(n-1)*300);
   },
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
-  addLink:addLink,addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,
+  addLink:addLink,addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,tvVolume:tvVolume,
   christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,parseLink:parseLink,
   pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
   pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
@@ -9048,7 +9106,7 @@ window.VTR_AUDIO={
     chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,
       duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,
     queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),
-    playlists:playlists,current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,ducked:ducked,musicDown:musicDown,
+    playlists:playlists,current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,lastPickSeq:state.lastPickSeq||0,ducked:ducked,musicDown:musicDown,
     lastSongId:lastSongId,playlistResume:playlistResume,activeTab:activeTab,
     intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,apiReady:apiReady};}
 };

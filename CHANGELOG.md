@@ -15,6 +15,35 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- A QR song pick now turns the sound up on the TV board too, and
+  the music player carries real TV volume buttons. Before, a song
+  picked on the QR music page unmuted only the phone that picked
+  it; now the music service stamps every QR pick with a pick
+  number and time, the board sees it in its normal 5 second poll,
+  and a fresh pick (under 2 minutes old on the server clock)
+  unmutes the board so the song plays out loud on the TV. Each
+  pick number is saved as used, so a refresh never replays an old
+  pick, a pick from hours ago does nothing, and a Music off tap
+  after a pick sticks until the next new pick. Board picks and
+  playlist plays stamp no pick and behave exactly as before.
+  Also on the player: a "📺 TV volume" row with Down, Up and Mute
+  buttons for the office TV itself (casting had taken the volume
+  away from the TV remote). The music service sends the Samsung
+  remote keys over the network; the first press ever will ask
+  Allow on the TV screen once, then it remembers. Tonight the
+  office TV was off and answered nowhere on the network, so the
+  buttons were verified against a fake TV and a mocked service,
+  and the live endpoints answer with a plain "TV did not answer"
+  message until someone is at the office to tap Allow.
+  Tests: service suite 46/46 (pick events stamp, grow, and ride
+  the board payload; TV keys map right, errors surface, and the
+  websocket client passed a fake Samsung TV handshake with token
+  save and reuse). New board suites: qr-pick-wake-20261217 13/13
+  and tv-volume-20261217 8/8; the pick suite still passes 11/11.
+  Deploy gate PASS. Rollback: restore index.html from
+  site/index.html.bak-20261217-pre-qr-pick-wake and the music
+  service from music_service.py.bak-20261217-pre-qr-pick-wake in
+  a new commit, and restart the mini music service.
 - Picking a song turns the music on, and the music buttons say what
   they do. The board still opens with sound effects on and music
   muted, and queued songs still start playing by themselves,
