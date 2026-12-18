@@ -15,6 +15,30 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Every theme is see-through like Halloween now. Roman: most
+  themes were opaque tiles hiding their own backgrounds, and
+  Halloween is the one that looks right. Measured Halloween's
+  tile recipe (main panels about half tint, the big arena a
+  touch clearer, Santa's Table and the Kid's Table clearer
+  still, cards about four fifths tint so faces and numbers stay
+  readable, the totals strip at .62/.68) and applied the same
+  levels to the other fourteen themes, each keeping its own
+  colors, borders and glows. Christmas got the same treatment in
+  its original board rules, since it is the one theme that does
+  not use the shared palette. Faint sheen highlights that were
+  never tile bases (a whisper of white or gold at the top of a
+  few gradients) were left exactly as they were, and AP TV's
+  white tint overlays stay a tint system. Halloween itself is
+  byte for byte untouched, the hero face treatment is untouched,
+  and the phone layout keeps its more solid panels for small
+  screen readability. Proof shots at TV size in
+  site/test/transparency-20261218/ (New Year's, Tron, Empire,
+  Christmas, plus Halloween for comparison). Theme-life suite:
+  no new failures against the pre-change backup (the engine
+  particle checks flake the same way on the old page in
+  headless, and the two glass checks and the Lite check were
+  already failing there). Universal suite still 27/27.
+  Backup: site/index.html.bak-20261218-pre-transparency.
 - Stop one screen from muting every other screen. Shared audio
   (sound on/off, music mute, music volume) now reaches the shared
   control hub only from a tap on the Sound button, the Music
