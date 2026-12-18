@@ -14,6 +14,23 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 18, 2026
+- The music player can skip a YouTube ad on the TV, and the
+  player got simpler. A new Skip Ad button on the player (and on
+  the phone music page) asks the office music service to press
+  YouTube's own Skip button inside the board tab, because the TV
+  shows the tab mirrored and cannot be tapped. The press is a
+  synthetic click over the browser control channel: it never moves
+  the real mouse, raises Chrome, switches tabs or wakes the
+  screen, and it only works right after a song starts, while an ad
+  could actually be up, so a stray press cannot pause a song. The
+  YT Music button is gone, and so is the paste a YouTube link box
+  on the player: songs get added by search, the QR page and the
+  saved lists, same as before. Queue rows on the player and on
+  the phone page now show each song's artwork, the cover the
+  service holds or the YouTube thumbnail, with a plain tile when
+  a picture is missing or fails to load.
+
 ## Dec 17, 2026
 - The phone view got fixed, and the music player got a cast
   button. On phones the sound dock was wider than the screen, so

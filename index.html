@@ -7871,6 +7871,10 @@ window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
 #vtrMusicVolPct{flex:none;min-width:44px;text-align:right;font-size:13px;font-weight:900}
 #vtrTvRow .vm-tv-label{font-size:13px;font-weight:900;letter-spacing:.02em}
 #vtrTvStatus{font-size:12px;font-weight:700;color:#fef9c3;flex:1;min-width:120px}
+#vtrSkipAdRow .vm-tv-label{font-size:13px;font-weight:900;letter-spacing:.02em}
+#vtrSkipAdStatus{font-size:12px;font-weight:700;color:#fef9c3;flex:1;min-width:120px}
+#vtrQueueList .vm-art{position:relative;width:34px;height:34px;border-radius:7px;flex:none;overflow:hidden;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px;color:rgba(255,255,255,.75)}
+#vtrQueueList .vm-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #vtrQueueList{list-style:none;margin:0;padding:0;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:5px}
 #vtrQueueList li{display:flex;gap:7px;align-items:center;background:rgba(0,0,0,.42);border:1px solid rgba(255,215,94,.35);border-radius:10px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
 #vtrQueueList .vm-qtitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -8040,7 +8044,6 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
       <button type="button" id="vtrPlayPlaylist">▶ VTR playlist</button>
       <button type="button" id="vtrPlayPause">Play / pause</button>
       <button type="button" id="vtrSkip">Skip ⏭</button>
-      <button type="button" id="vtrYTMusic" title="Open this song in YouTube Music, where Premium has the Song / Video switch">YT Music ↗</button>
     </div>
     <div class="vm-row">
       <span aria-hidden="true">🔊</span>
@@ -8054,9 +8057,10 @@ html[data-lite="1"]:is([data-theme=minimal],[data-theme=marble]) body #vtrMusicP
       <button type="button" id="vtrTvMute" title="Mute or unmute the office TV">Mute</button>
       <span id="vtrTvStatus" aria-live="polite"></span>
     </div>
-    <div class="vm-row">
-      <input type="text" id="vtrQueueInput" placeholder="Paste a YouTube or YouTube Music link">
-      <button type="button" id="vtrQueueAdd">Add</button>
+    <div class="vm-row" id="vtrSkipAdRow">
+      <span class="vm-tv-label">📺 Ad on the TV?</span>
+      <button type="button" id="vtrSkipAd" title="Press YouTube's Skip Ad button inside this board for you. Works right after a song starts.">⏩ Skip Ad</button>
+      <span id="vtrSkipAdStatus" aria-live="polite"></span>
     </div>
     <div class="vm-label">UP NEXT <span id="vtrFreshBadge"></span></div>
     <ul id="vtrQueueList"></ul>
@@ -8426,7 +8430,7 @@ function paintSongList(){
   if(activeTab==="office"){
     meta.textContent=musicDown?"Music service is down. The board is fine, retrying every 5 seconds."
       :library.length+" saved songs. Songs never disappear. Favorites first.";
-    if(!library.length){ul.innerHTML='<li class="vm-empty">No saved songs yet. Scan the QR, paste a link, or pick from a YouTube list.</li>';return;}
+    if(!library.length){ul.innerHTML='<li class="vm-empty">No saved songs yet. Scan the QR or pick from a YouTube list.</li>';return;}
     var next=freshWaiting()[0]||null;
     var cycleNext=next?null:pickCycleSong(currentSong?currentSong.id:lastSongId);
     ul.innerHTML=library.slice().sort(function(a,b){
@@ -8463,18 +8467,30 @@ function paintSongList(){
     if(s)addSong({youtubeId:s.youtubeId,title:s.title||undefined,artist:s.artist||undefined,source:"playlist",fresh:true});
   });});
 }
+/* Queue row art (Roman, Dec 18, 2026): the artwork the service
+   holds for the song when it sent one, else the YouTube video
+   thumbnail. A tile with a note sits underneath either way, so a
+   missing or failed image leaves a neat square, never a broken row. */
+function queueArt(it){
+  if(it&&it.cover)return it.cover;
+  var id=it&&(it.youtubeId||it.id);
+  return validVideoId(id)?"https://i.ytimg.com/vi/"+id+"/default.jpg":null;
+}
+function artTile(src){
+  return '<span class="vm-art">♪'+(src?'<img src="'+escA(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>';
+}
 function paintQueue(){
   var ul=$("vtrQueueList"),waiting=freshWaiting();
   var badge=$("vtrFreshBadge");
   badge.textContent=waiting.length+" fresh waiting";
   badge.classList.toggle("on",waiting.length>0);
   var rows=waiting.map(function(it,i){
-    return '<li><span>'+(i+1)+'.</span><span class="vm-qtitle" title="'+escA(it.title)+'">'+escA(it.title)+'</span>'+
+    return '<li><span>'+(i+1)+'.</span>'+artTile(queueArt(it))+'<span class="vm-qtitle" title="'+escA(it.title)+'">'+escA(it.title)+'</span>'+
       '<span class="vm-kind">FRESH</span><button type="button" data-remove="'+escA(it.requestId)+'" title="Remove from up next. The song stays saved.">✕</button></li>';
   });
   var cycle=pickCycleSong(currentSong?currentSong.id:lastSongId);
   if(cycle&&!waiting.some(function(r){return r.id===cycle.youtubeId;}))
-    rows.push('<li><span>↻</span><span class="vm-qtitle" title="'+escA(songTitle(cycle))+'">'+escA(songTitle(cycle))+'</span><span class="vm-kind">CYCLE</span></li>');
+    rows.push('<li><span>↻</span>'+artTile(queueArt(cycle))+'<span class="vm-qtitle" title="'+escA(songTitle(cycle))+'">'+escA(songTitle(cycle))+'</span><span class="vm-kind">CYCLE</span></li>');
   ul.innerHTML=rows.length?rows.join("")
     :'<li id="vtrQueueEmpty" style="background:none;border:0;padding-left:2px">'+
       (musicDown?"Music service is down. Retrying.":"Nothing waiting. Saved songs cycle here.")+'</li>';
@@ -8631,7 +8647,7 @@ function advance(){
   mode="none";currentSong=null;currentSpec=null;intendedPlaying=false;blocked=false;
   clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();paintMusic();
   setStatus(musicDown?"Music service is down. The board is fine, retrying every 5 seconds."
-    :"No playable saved songs yet. Scan the QR, paste a link, or pick from a YouTube list.");
+    :"No playable saved songs yet. Scan the QR or pick from a YouTube list.");
   return false;
 }
 function finishCurrent(kind,code){
@@ -8770,7 +8786,7 @@ function onYTError(e){
       else{blocked=true;setStatus("YouTube error "+code+" again. Song kept in line. Tap ▶ Play to retry.");paintPlayBtn();}
       return;
     }
-    if(mode==="playlist"){mode="none";intendedPlaying=false;setStatus("That playlist would not load, YouTube error "+code+". Scan the QR or paste a song link.");return;}
+    if(mode==="playlist"){mode="none";intendedPlaying=false;setStatus("That playlist would not load, YouTube error "+code+". Scan the QR or pick a song from a list.");return;}
     setStatus("YouTube error "+code+". Pick a song to play.");return;
   }
   if(code!==100&&code!==101&&code!==150){
@@ -8798,18 +8814,6 @@ function playChristmas(){
   panel.classList.add("open");panel.classList.remove("mini");
   playPlaylist(CHRISTMAS_PLAYLIST_ID,"Christmas music");
 }
-function parseLink(raw){
-  var s=String(raw||"").trim();
-  if(!s)return null;
-  if(/^[A-Za-z0-9_-]{11}$/.test(s))return{id:s};
-  var u;try{u=new URL(s.indexOf("://")<0?"https://"+s:s);}catch(e){return null;}
-  if(!/(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)youtube-nocookie\.com$/.test(u.hostname))return null;
-  var v=u.searchParams.get("v"),list=u.searchParams.get("list");
-  if(!v){var m=u.pathname.match(/\/(?:shorts|live|embed|v)\/([A-Za-z0-9_-]{11})/)||u.pathname.match(/^\/([A-Za-z0-9_-]{11})$/);if(m)v=m[1];}
-  if(v&&/^[A-Za-z0-9_-]{11}$/.test(v))return{id:v};
-  if(list)return{list:list};
-  return null;
-}
 function addSong(body){
   if(!validVideoId(body.youtubeId)){setStatus("Bad YouTube video ID. Song not saved.");return Promise.resolve(false);}
   return apiPost("/library/add",body).then(function(){
@@ -8826,21 +8830,6 @@ function addSong(body){
     setStatus("Music service is down, so that song was not saved yet. The board is fine, retrying every 5 seconds.");
     return false;
   });
-}
-function addLink(raw){
-  var p=parseLink(raw);
-  if(!p){setStatus("That does not look like a YouTube link.");return Promise.resolve(false);}
-  if(p.list){playPlaylist(p.list);return Promise.resolve(true);}
-  /* Real title from YouTube, no API key. Failure saves the ID only, a
-     title is never invented. */
-  return fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+p.id))
-    .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
-    .then(function(j){
-      var body={youtubeId:p.id,source:"manual",fresh:true};
-      if(j&&j.title)body.title=j.title;
-      if(j&&j.author_name)body.artist=j.author_name;
-      return addSong(body);
-    });
 }
 function duckMusic(ms){
   if(ytState!==1&&!intendedPlaying)return;
@@ -8915,21 +8904,6 @@ function skipSong(){
   else advance();
 }
 $("vtrSkip").addEventListener("click",skipSong);
-/* Premium Song / Video switch lives in YouTube Music, not in an embed.
-   This only opens the current song there. Board queue, ducking and the
-   permanent playlist stay exactly as they are. */
-$("vtrYTMusic").addEventListener("click",function(){
-  var id=currentSong&&currentSong.id;
-  if(!id&&playerReady)try{id=(player.getVideoData()||{}).video_id;}catch(e){}
-  window.open("https://music.youtube.com/"+(validVideoId(id)?"watch?v="+id:""),"_blank","noopener");
-});
-$("vtrQueueAdd").addEventListener("click",function(){
-  var i=$("vtrQueueInput");enableSound();addLink(i.value);i.value="";
-});
-$("vtrQueueInput").addEventListener("keydown",function(e){
-  e.stopPropagation();
-  if(e.key==="Enter"){$("vtrQueueAdd").click();}
-});
 panel.addEventListener("keydown",function(e){e.stopPropagation();});
 var vol=$("vtrMusicVol");vol.value=state.volume;
 function paintVolPct(){var el=$("vtrMusicVolPct");if(el)el.textContent=state.volume+"%";}
@@ -9017,6 +8991,28 @@ function tvVolume(action){
 [["vtrTvUp","up"],["vtrTvDown","down"],["vtrTvMute","mute"]].forEach(function(pair){
   var b=$(pair[0]);if(b)b.addEventListener("click",function(){tvVolume(pair[1]);});
 });
+/* Skip Ad (Roman, Dec 18, 2026, 1:34 AM order): the TV shows this
+   tab mirrored and cannot be clicked, so the music service presses
+   YouTube's Skip button inside this tab over the mini's browser
+   control channel. The service only accepts a press right after a
+   song starts, while an ad could actually be up (the embed API
+   cannot see ads), and every outcome, refused ones included, lands
+   in the small status next to the button, never silent. */
+var skipAdStatusEl=$("vtrSkipAdStatus");
+function skipAdSay(msg){if(skipAdStatusEl)skipAdStatusEl.textContent=msg||"";}
+function skipAd(){
+  skipAdSay("Pressing Skip Ad on the board…");
+  return fetch(MUSIC_API+"/skip-ad",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
+    .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return{status:r.status,d:d};});})
+    .then(function(res){
+      var d=res.d||{};
+      if(d.ok)skipAdSay("Skip Ad pressed on the board.");
+      else skipAdSay(d.message||("Skip Ad failed (HTTP "+res.status+")."));
+      return d;
+    })
+    .catch(function(){skipAdSay("Skip Ad failed: the music service did not answer.");return null;});
+}
+var skipAdBtn=$("vtrSkipAd");if(skipAdBtn)skipAdBtn.addEventListener("click",function(){skipAd();});
 paintMusic();paintSound(); /* YouTube loads only when music is opened or played */
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
 
@@ -9054,7 +9050,7 @@ function pollMusic(){
       fresh=(Array.isArray(d.queue)?d.queue:[]).filter(function(r){
         return r&&validVideoId(r.youtubeId)&&!doneIds[r.id];
       }).map(function(r){
-        return{id:r.youtubeId,youtubeId:r.youtubeId,requestId:r.id,source:r.source||"qr",createdAt:r.createdAt,
+        return{id:r.youtubeId,youtubeId:r.youtubeId,requestId:r.id,source:r.source||"qr",createdAt:r.createdAt,cover:r.cover||null,
           artist:r.artist||"",title:r.title?(r.artist?r.title+" - "+r.artist:r.title):("YouTube video "+r.youtubeId)};
       });
       if(Array.isArray(d.library))mergeLibrary(d.library);
@@ -9124,8 +9120,8 @@ window.VTR_AUDIO={
     if(playSaleSound(n,fnb===true))duckMusic(fnb?4300:2400+(n-1)*300);
   },
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
-  addLink:addLink,addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,tvVolume:tvVolume,
-  christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,parseLink:parseLink,
+  addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,tvVolume:tvVolume,skipAd:skipAd,
+  christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,
   pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
   pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
   setTab:function(k){activeTab=k;paintSongList();},

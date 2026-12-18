@@ -51,8 +51,13 @@ h1{font-family:var(--serif);font-size:36px;line-height:1.08;color:var(--gold-bri
 .now-note{color:rgba(254,252,232,.72);font-size:13px;margin-top:6px;line-height:1.45}
 .line{margin-top:12px;border-top:1px solid rgba(227,185,78,.28);padding-top:10px}
 .line h2{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:8px}
-.line div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}
+.line div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:4px 0}
+.line div p{flex:1;min-width:0}
+.line div img.art{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:0 0 auto;background:#052e16}
 .line span{color:var(--sage);white-space:nowrap;font-size:12px}
+.skipad{margin-top:12px;border-top:1px solid rgba(227,185,78,.28);padding-top:12px}
+.skip-btn{font-weight:800;font-size:15px;color:#2a1d02;border-radius:12px;padding:11px 16px;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold));box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .searchbox{display:flex;gap:8px}
 input{flex:1;min-width:0;font:inherit;font-size:17px;color:#1c1917;background:var(--cream);
   border:2px solid var(--gold);border-radius:12px;padding:13px 14px;outline:none}
@@ -101,6 +106,10 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
       <h2>Coming up</h2>
       <div id="lineRows"></div>
     </div>
+    <div class="skipad">
+      <button class="skip-btn" id="skipAdBtn" type="button">⏩ Skip the ad on the TV</button>
+      <p class="hint" id="skipAdMsg" aria-live="polite"></p>
+    </div>
   </section>
 
   <section class="panel">
@@ -114,7 +123,7 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
     <div class="results" id="results"></div>
   </section>
 
-  <footer>Queue only. Nobody can skip, pause or turn it up from here.<br>
+  <footer>Queue only. Nobody can skip songs, pause or turn it up from here.<br>
   Keep it office clean. Roman Empire VTR</footer>
 </main>
 
@@ -197,17 +206,23 @@ function loadNow() {
       }
       var rows = [];
       (d.queue || []).forEach(function (t) {
-        rows.push({title: t.title, artist: t.artist, tag: "queued"});
+        rows.push({title: t.title, artist: t.artist, tag: "queued",
+                   cover: t.cover || null, youtubeId: t.youtubeId || null});
       });
       (d.line || []).forEach(function (r) {
         rows.push({title: r.title, artist: r.artist,
-                   tag: "on board"});
+                   tag: "on board",
+                   cover: r.cover || null, youtubeId: r.youtubeId || null});
       });
       var line = document.getElementById("line");
       if (!rows.length) { line.hidden = true; return; }
       line.hidden = false;
       document.getElementById("lineRows").innerHTML = rows.slice(0, 12).map(function (r) {
-        return "<div><p>" + esc(r.title) + " <small>" + esc(r.artist || "") +
+        var src = r.cover || (r.youtubeId
+          ? "https://i.ytimg.com/vi/" + r.youtubeId + "/default.jpg" : null);
+        var art = src ? '<img class="art" src="' + esc(src) +
+          '" alt="" loading="lazy" onerror="this.remove()">' : "";
+        return "<div>" + art + "<p>" + esc(r.title) + " <small>" + esc(r.artist || "") +
                "</small></p><span>" + esc(r.tag) + "</span></div>";
       }).join("");
     })
@@ -298,6 +313,29 @@ function search() {
     })
     .catch(function () { showMsg("Search did not answer. Try again in a minute.", "warn"); });
 }
+/* Skip Ad (Roman, Dec 18, 2026): the TV cannot be tapped, so this
+   asks the music service to press YouTube's Skip button inside the
+   board tab. The service only accepts it right after a song starts,
+   while an ad could be up, and its answer, yes or no, shows here. */
+document.getElementById("skipAdBtn").addEventListener("click", function () {
+  var m = document.getElementById("skipAdMsg");
+  m.textContent = "Pressing Skip Ad on the board...";
+  fetch(API + "/skip-ad", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: "{}"
+  })
+    .then(function (r) { return r.json().catch(function () { return null; })
+      .then(function (d) { return {code: r.status, d: d}; }); })
+    .then(function (out) {
+      var d = out.d || {};
+      m.textContent = d.ok ? "Skip Ad pressed on the board."
+        : (d.message || "Skip Ad did not go through. Try again.");
+    })
+    .catch(function () {
+      m.textContent = "The music service did not answer. Try again in a minute.";
+    });
+});
 document.getElementById("searchBtn").addEventListener("click", search);
 q.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
 loadNow();
