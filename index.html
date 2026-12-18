@@ -244,8 +244,11 @@ var ORDER=["thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","m
    from v1 to v2 on purpose, a one time migration: the first load after
    this update lands on Thanksgiving even where v1 had Christmas saved,
    then whatever theme is picked in the switcher persists under v2.
-   ?theme=<name> still overrides one load without saving anything. */
-var STORE="vtr-board-theme-v2",current="thanksgiving";
+   ?theme=<name> still overrides one load without saving anything.
+   Roman, Dec 17, 2026: New Year's is the default now. Same v2 key on
+   purpose, so a theme anyone already picked still wins; only a fresh
+   visitor with nothing saved lands on New Year's. */
+var STORE="vtr-board-theme-v2",current="newyear";
 try{
   var q=new URLSearchParams(location.search).get("theme");
   var saved=localStorage.getItem(STORE);
@@ -3510,6 +3513,13 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
  .cb-photo .cnote-block{bottom:20px}
 }
 
+/* Today AP replay affordance (Roman, Dec 17, 2026): the wired Today
+   totals read as tappable without moving anything. Pointer cursor, a
+   soft brighten on hover or touch, a clear focus ring for remotes. */
+[data-ms-replay]{cursor:pointer}
+[data-ms-replay]:hover{filter:brightness(1.13)}
+[data-ms-replay]:active{filter:brightness(1.22)}
+[data-ms-replay]:focus-visible{outline:2px solid var(--goldb);outline-offset:2px}
 /* ===== Daily milestones: clean brushed gold, every theme ===== */
 .milestone{position:absolute;inset:0;z-index:12;overflow:hidden;color:#161207;cursor:pointer;
  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -5344,10 +5354,12 @@ function callsTakenToday(){
 function renderStats(){
   var calls=callsTakenToday();
   document.getElementById("stats").innerHTML=[
-   ["Office Today",money(TOT.today),1],["Deals",TOT.deals,0],
+   ["Office Today",money(TOT.today),1,1],["Deals",TOT.deals,0],
    ["On The Board",TOT.agents,0],["Avg Ticket",money(TOT.avg),0],
    ["Calls Taken Today",calls==null?"—":calls,0]].map(function(x){
-    return '<div class="stat"><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
+    /* The Office Today stat carries data-ms-replay: tapping it replays
+       today's milestone celebration (see replayMilestone). */
+    return '<div class="stat"'+(x[3]?' data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration"':"")+'><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
   }).join("");
 }
 renderStats();
@@ -5646,8 +5658,8 @@ function closerPanelHTML(title,rows,meta,period,empty){
    }).join("")+'</div>'
    :'<div class="closer-empty">'+esc(empty)+'</div>')+'</section>';
 }
-function totalCardHTML(label,total,sub,extra){
-  return '<section class="total-card" aria-label="'+esc(label)+'"><div class="total-lab">'+esc(label)+'</div>'+
+function totalCardHTML(label,total,sub,extra,replay){
+  return '<section class="total-card" aria-label="'+esc(label)+'"'+(replay?' data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration"':"")+'><div class="total-lab">'+esc(label)+'</div>'+
    '<div class="total-v">'+money(total)+'</div><div class="total-sub">'+esc(sub)+'</div>'+
    (extra?'<div class="total-extra">'+esc(extra)+'</div>':"")+'</section>';
 }
@@ -5659,7 +5671,7 @@ function closersRailHTML(withId){
    closerPanelHTML("Week's Top Closers",weekRows,wk,"this week","Week closers show here when the feed sends them.")+
    closerPanelHTML("Month's Top Closers",MONTHRANKED,mo,"this month","Month closers show here when the feed sends them.")+
    '<div class="totals-row">'+
-   totalCardHTML("Today",TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg))+
+   totalCardHTML("Today",TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg),true)+
    totalCardHTML("Month to date",TOT.month,dl(TOT.monthDeals)+" this month","Week "+money(TOT.week)+" · "+dl(TOT.weekDeals))+
    '</div></section>';
 }
@@ -5845,7 +5857,7 @@ function classicHTML(){
   var calls=callsTakenToday();
   var clock=new Date().toLocaleString("en-US",{timeZone:"America/New_York",weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   var hero='<div class="ap-hero"><section class="ap-totals" aria-label="Board totals">'+
-   '<div><div class="ap-lab">Total AP Today</div><div class="ap-lead-v ap-silver">'+money(TOT.today)+'</div>'+
+   '<div><div class="ap-lab">Total AP Today</div><div class="ap-lead-v ap-silver" data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration">'+money(TOT.today)+'</div>'+
    '<div class="ap-sub">'+TOT.deals+' policies · '+TOT.agents+' agents writing</div></div>'+
    '<div class="ap-grid22">'+
    '<div><span class="ap-lab">Policies</span><b>'+TOT.deals+'</b></div>'+
@@ -7157,6 +7169,38 @@ function maybeShowMilestone(){
   if(celebState||celebQueue.length||!MS.queue.length)return;
   startMilestone(MS.queue.shift());
 }
+/* Manual milestone replay (Roman, Dec 17, 2026): tapping any Today AP
+   figure replays the takeover for the highest step the day has already
+   reached. Below the first step it is a quiet no-op, there is no $0
+   milestone. A replay never touches MS.seen or MS.prev, so the
+   automatic once a day firing is exactly as it was: an unfired step
+   still fires when crossed, a fired step never refires on refresh.
+   If a sale or a clicked card owns the screen, the replay lines up in
+   MS.queue behind it like an automatic milestone would; if a milestone
+   is already up, it restarts at the current level. Repeatable forever. */
+function milestoneForTotal(total){
+  var at=null;
+  MILESTONE_AT.forEach(function(t){if(total>=t)at=t;});
+  return at;
+}
+function replayMilestone(){
+  var total=TOT.today;
+  if(!isFinite(total))return;
+  var at=milestoneForTotal(total);
+  if(at==null)return;
+  var m={at:at,total:total,deals:TOT.deals,agents:TOT.agents,date:msETDate()};
+  if(celebState&&celebState.kind==="milestone"){startMilestone(m);return;}
+  if(celebState||celebQueue.length){MS.queue.push(m);return;}
+  startMilestone(m);
+}
+document.addEventListener("click",function(ev){
+  if(ev.target.closest&&ev.target.closest("[data-ms-replay]"))replayMilestone();
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key!=="Enter"&&ev.key!==" ")return;
+  var t=ev.target&&ev.target.closest?ev.target.closest("[data-ms-replay]"):null;
+  if(t){ev.preventDefault();replayMilestone();}
+});
 function milestoneHTML(m){
   var tier=MILESTONE_AT.indexOf(m.at)+1;
   var d=new Date(m.date+"T12:00:00");
@@ -7196,7 +7240,7 @@ function startMilestone(m){
   celebrationSound("sale",Math.min(4,tier),tier===MILESTONE_AT.length);
 }
 window.__vtrMilestones={at:MILESTONE_AT.slice(),ms:MILESTONE_MS.slice(),
-  check:checkMilestones,
+  check:checkMilestones,replay:replayMilestone,forTotal:milestoneForTotal,
   state:function(){return {prev:MS.prev,seen:MILESTONE_AT.filter(function(t){return MS.seen[t];}),
     queued:MS.queue.map(function(m){return m.at;}),
     showing:celebState&&celebState.kind==="milestone"?celebState.milestone.at:null};}};

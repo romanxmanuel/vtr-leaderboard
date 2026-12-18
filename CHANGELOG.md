@@ -15,6 +15,17 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 17, 2026
+- Tap the Today AP number and the milestone celebration plays again.
+  The Office Today total up top, the Today card in the Top Closers
+  rail, and the big Total AP Today number on the AP TV screen are
+  all tappable now: each one replays the gold takeover for the
+  highest milestone the day has already reached ($30,000 on a
+  $39,428 day). Under $5,000 nothing plays. Replays never touch the
+  once a day automatic firing, and if a sale celebration is on
+  screen the replay waits its turn behind it. New Year's is also
+  the board's default theme now, replacing Thanksgiving: anyone who
+  already picked a theme keeps theirs, a fresh visitor lands on
+  New Year's. Santa's Table still reads Santa's Table (The Top 10).
 - Justice Protection Group has its new crest. Jake added the VTR
   banner to the ribbon, so the board now shows the updated wolf
   shield with VTR on it, same spot and same size as before. The old
