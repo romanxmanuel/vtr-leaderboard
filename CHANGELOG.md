@@ -15,6 +15,32 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- A Now Playing card slides in when a new song starts
+  (Roman, Dec 18, 2026, 7:17 PM). Bottom left, above the
+  audio dock: album art (the service cover when there is
+  one, else the YouTube thumbnail, else the music note
+  tile), the song title and the artist. It holds 7 seconds,
+  then fades out on its own, and it never blocks a tap
+  (pointer-events none). The trigger is the shared playback
+  stamp every screen already syncs on, read on every
+  control poll, so the card fires on every screen at the
+  same moment, exactly once per song start: no repeats from
+  polls, reconnects or refreshes, and a screen that loads
+  mid-song only shows it when the song started within the
+  last 30 seconds. If a sale or milestone celebration is on
+  screen the card waits for it to clear, and gives up once
+  the song is 20 seconds old. A manual play or skip counts
+  as a start like any other. "Requested by" only prints
+  when the queue data actually carries a name; today it
+  does not, so the line stays off. One fix found in
+  testing: a song adopted from the hub arrives titled
+  "Shared song", and the card no longer lets that stub
+  title hide the real title from the library. No playback,
+  queue, list or hub changes; no music service change.
+  Proof: site/test/now-playing-toast-20261218/ (two-client
+  suite plus screenshots under New Year and Tron).
+  Rollback: restore index.html from the commit before this
+  one in a new commit.
 - Album art now shows on every song row, not just Up Next
   (Roman, Dec 18, 2026, 6:31 PM). The saved library list and
   both playlist tabs in the board music panel render the same

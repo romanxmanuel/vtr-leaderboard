@@ -8306,6 +8306,41 @@ html[data-theme=blacktie] body #vtrMusicPanel{background:rgba(18,18,20,0.33);
 html[data-theme=minimal] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(255,255,255,0.33),rgba(244,246,249,0.39))}
 html[data-theme=marble] body #vtrMusicPanel{background:linear-gradient(180deg,rgba(253,250,243,0.33),rgba(240,230,210,0.39))}
 @media(max-width:560px){#vtrMusicPanel{width:calc(100vw - 20px)}}
+/* ===== Now Playing toast (Roman, Dec 18, 2026, 7:17 PM) =====
+   A new song starting slides a card in at the bottom left with the
+   album art, title and artist, holds a few seconds, then fades out,
+   so the room knows what just came on. Bottom left keeps it clear of
+   the Top 5 (top), the player controls (bottom right) and the audio
+   dock (bottom center). It never takes a tap: pointer-events none.
+   The glass mirrors the music panel theme for theme, so it reads on
+   every theme the board wears. Celebrations sit at z-index 80, above
+   it, and the toast waits for them in JS besides. */
+#vtrNowPlaying{position:fixed;left:18px;bottom:18px;z-index:74;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100vw - 36px));padding:10px 18px 10px 10px;border-radius:16px;border:1.5px solid rgba(255,215,94,.8);background:linear-gradient(165deg,rgba(20,83,45,.75),rgba(4,23,13,.81) 55%,rgba(69,10,10,.75));backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.65);font-family:inherit;pointer-events:none;opacity:0;transform:translateX(calc(-100% - 26px));transition:transform .55s cubic-bezier(.2,.9,.25,1),opacity .5s ease}
+#vtrNowPlaying.on{opacity:1;transform:translateX(0)}
+#vtrNowPlaying .vm-art{position:relative;width:56px;height:56px;border-radius:10px;flex:none;overflow:hidden;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:24px;color:rgba(255,255,255,.75)}
+#vtrNowPlaying .vm-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#vtrNowPlaying .np-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+#vtrNowPlaying .np-kicker{font-size:10.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+#vtrNowPlaying .np-title{font-size:16.5px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vtrNowPlaying .np-sub{font-size:13px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.th-alt #vtrNowPlaying{background:var(--th-panel-bg);border-color:var(--th-line);color:var(--cream)}
+html[data-theme=christmas] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(20,83,45,0.27),rgba(4,23,13,0.35) 55%,rgba(69,10,10,0.27))}
+html[data-theme=thanksgiving] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(111,61,24,0.27),rgba(46,23,9,0.36) 60%,rgba(85,38,12,0.27))}
+html[data-theme=newyear] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(35,40,96,0.27),rgba(12,16,48,0.36) 60%,rgba(36,28,78,0.27))}
+html[data-theme=halloween] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(40,24,78,0.29),rgba(13,7,30,0.37) 58%,rgba(62,32,8,0.29))}
+html[data-theme=vtr] body #vtrNowPlaying{background:linear-gradient(180deg,rgba(24,35,54,0.29),rgba(17,26,41,0.37))}
+html[data-theme=tron] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(7,38,58,0.27),rgba(2,14,24,0.37) 62%)}
+html[data-theme=street] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(43,43,43,0.27),rgba(20,20,20,0.37) 62%,rgba(42,16,32,0.27))}
+html[data-theme=luxe] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(29,26,20,0.29),rgba(14,12,10,0.37) 62%)}
+html[data-theme=sleek] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(29,36,47,0.27),rgba(15,20,28,0.37) 62%)}
+html[data-theme=empire] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(72,22,39,0.27),rgba(32,8,16,0.37) 62%)}
+html[data-theme=carbon] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(28,29,34,0.29),rgba(13,14,17,0.37) 62%)}
+html[data-theme=aptv] body #vtrNowPlaying{background:rgba(22,22,28,0.31)}
+html[data-theme=blacktie] body #vtrNowPlaying{background:rgba(18,18,20,0.33)}
+html[data-theme=minimal] body #vtrNowPlaying{background:linear-gradient(180deg,rgba(255,255,255,0.33),rgba(244,246,249,0.39))}
+html[data-theme=marble] body #vtrNowPlaying{background:linear-gradient(180deg,rgba(253,250,243,0.33),rgba(240,230,210,0.39))}
+@media (max-width:900px){#vtrNowPlaying{bottom:132px}}
+html[data-layout=phone] body #vtrNowPlaying{left:10px;right:10px;max-width:none;bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
@@ -8346,6 +8381,18 @@ html[data-theme=marble] body #vtrMusicPanel{background:linear-gradient(180deg,rg
     <ul id="vtrSongList"></ul>
     <div class="vm-note">Every song anyone adds is saved to the office playlist for good. A new song plays right away, then saved songs cycle on shuffle. Skip never deletes. Sale sounds duck the music.</div>
   </div>
+</div>
+<!-- Now Playing toast (Roman, Dec 18, 2026): slides in bottom left
+     when a new song starts, art + title + artist, then fades out.
+     Filled and driven from the shared playback clock in the music
+     script below. Pointer-events none in CSS: it never blocks a tap. -->
+<div id="vtrNowPlaying" aria-hidden="true">
+  <span class="np-art"></span>
+  <span class="np-meta">
+    <span class="np-kicker">♪ Now playing</span>
+    <b class="np-title"></b>
+    <span class="np-sub"></span>
+  </span>
 </div>
 <script>
 (function(){
@@ -8986,6 +9033,7 @@ function noteTrackStart(id,publish,keepPos){
     playClock={id:id,base:0,since:Date.now(),playing:true};
   }
   if(publish)pubPlayback();
+  npDetect(id,playClock?playClock.since-Math.round(playClock.base*1000):0,true);
 }
 /* Adopt the hub's playback if the hub has one. Used where this
    screen would otherwise start a song of its own from idle, so a
@@ -9001,6 +9049,7 @@ function adoptHubPlayback(){
 }
 function applyPlayback(pb){
   if(!pb||!validVideoId(pb.id))return;
+  npDetect(pb.id,numA(pb.at),!!pb.playing);
   var hubPos=pb.playing
     ?Math.max(0,(Date.now()-numA(pb.at))/1000)
     :(typeof pb.pos==="number"?pb.pos:0);
@@ -9033,6 +9082,122 @@ function applyPlayback(pb){
     playClock={id:pb.id,base:pb.pos,since:Date.now(),playing:false};
     if(playerReady&&player&&player.seekTo)try{player.seekTo(pb.pos,true);}catch(x){}
   }
+}
+/* ---------- Now Playing toast (Roman, Dec 18, 2026, 7:17 PM) ----------
+   "People wanna know the song playing when it starts." When a new
+   song actually starts, a card slides in at the bottom left with the
+   album art, title and artist, holds 7 seconds, then fades out.
+   The trigger is the shared playback clock the board already keeps:
+   a local start stamps it in noteTrackStart, and every other screen
+   sees the same stamp land through applyPlayback, so the toast fires
+   on every screen at the same moment, exactly once per start. The
+   (song, start stamp) signature dedupes the two paths and every
+   later poll; a re-stamp of the same song inside a minute (a pause
+   and resume shifts the stamp) never re-toasts. A start is only news
+   while fresh: 30 seconds on detection, so a screen that loads
+   mid-song stays quiet unless the song just started, and polls or
+   reconnects for a song already playing never fire it. If a sale or
+   milestone celebration owns the screen, the toast waits for it to
+   clear and gives up once the song is 20 seconds old. A manual play
+   or skip is a start like any other and toasts the same way. */
+var NP_HOLD_MS=7000,NP_FRESH_MS=30000,NP_STALE_MS=20000,NP_META_WAIT_MS=4000,NP_SAME_SONG_MS=60000;
+var npSig="",npSongId="",npSongAt=0,npPending=null,npTick=null,npHideT=null,npOutT=null,npShows=0;
+function npDetect(id,startStamp,playing){
+  if(!validVideoId(id)||!playing)return;
+  if(!(startStamp>0)||isNaN(startStamp))return;
+  var now=Date.now(),elapsed=now-startStamp;
+  if(elapsed<0||elapsed>NP_FRESH_MS)return;
+  var sig=id+"@"+Math.round(startStamp/1000);
+  if(sig===npSig)return;
+  if(id===npSongId&&now-npSongAt<NP_SAME_SONG_MS)return;
+  npSig=sig;npSongId=id;npSongAt=now;
+  npPending={id:id,at:startStamp,seen:now};
+  if(!npTick){npTick=setInterval(npTry,350);npTry();}
+}
+function npCelebUp(){
+  if(typeof celebState!=="undefined"&&celebState)return true;
+  var el=document.getElementById("celebrate");
+  return !!(el&&el.classList.contains("on"));
+}
+function npTry(){
+  if(!npPending){clearInterval(npTick);npTick=null;return;}
+  if(npCelebUp())return; /* the celebration owns the screen; keep waiting */
+  var now=Date.now(),p=npPending;
+  if(now-p.at>NP_STALE_MS){npPending=null;clearInterval(npTick);npTick=null;return;}
+  var meta=npMeta(p.id);
+  if(meta.placeholder&&now-p.seen<NP_META_WAIT_MS)return; /* let a real title land first */
+  npPending=null;clearInterval(npTick);npTick=null;
+  npShow(meta);
+}
+/* Best metadata this screen has for a video id: the song object
+   playing here, the fresh queue, the saved library, the loaded
+   YouTube lists, then the player's own title. "Requested by" is
+   read only when the data actually carries it; the queue and
+   library payloads carry no requester name today, so the line
+   simply stays off rather than inventing one. */
+function npMeta(id){
+  var title="",artist="",cover=null,by="",placeholder=false;
+  function take(o,freshStyle){
+    if(!o)return;
+    var t=o.title||"";
+    /* The hub-adopted stub is literally titled "Shared song"; it
+       must never poison the toast when the queue or library knows
+       the real title. */
+    if(t==="Shared song")t="";
+    if(freshStyle&&o.artist&&t&&t.slice(-(o.artist.length+3))===" - "+o.artist)
+      t=t.slice(0,-(o.artist.length+3));
+    if(!title&&t)title=t;
+    if(!artist&&o.artist)artist=o.artist;
+    if(!cover&&o.cover)cover=o.cover;
+    if(!by&&(o.requestedBy||o.requester))by=o.requestedBy||o.requester;
+  }
+  if(currentSong&&currentSong.id===id)take(currentSong,false);
+  for(var i=0;i<fresh.length;i++)if(fresh[i].id===id)take(fresh[i],true);
+  var lib=librarySong(id);
+  if(lib){if(!title)title=songTitle(lib);if(!artist&&lib.artist)artist=lib.artist;if(!cover&&lib.cover)cover=lib.cover;}
+  if(playlists)for(var k in playlists){
+    var ss=(playlists[k]&&playlists[k].songs)||[];
+    for(var j=0;j<ss.length;j++)if(ss[j].youtubeId===id){
+      if(!title)title=songTitle(ss[j]);if(!artist&&ss[j].artist)artist=ss[j].artist;}
+  }
+  if(playerReady&&player&&player.getVideoData){
+    try{var d=player.getVideoData();
+      if(d&&d.video_id===id&&d.title&&(!title||title==="Shared song"))title=d.title;
+    }catch(x){}
+  }
+  if(!title||title==="Shared song"||title.indexOf("YouTube video ")===0)placeholder=true;
+  if(!title)title="♪ Now playing";
+  return {id:id,title:title,artist:artist,cover:cover,by:by,placeholder:placeholder};
+}
+function npShow(meta){
+  var el=document.getElementById("vtrNowPlaying");if(!el)return;
+  el.querySelector(".np-art").innerHTML=artTile(queueArt({youtubeId:meta.id,cover:meta.cover}));
+  el.querySelector(".np-title").textContent=meta.title;
+  var sub=meta.artist||"";
+  if(meta.by)sub=(sub?sub+" · ":"")+"requested by "+meta.by;
+  var subEl=el.querySelector(".np-sub");
+  subEl.textContent=sub;subEl.style.display=sub?"":"none";
+  clearTimeout(npHideT);clearTimeout(npOutT);
+  el.classList.remove("out");el.classList.add("on");
+  el.setAttribute("aria-hidden","false");
+  npShows++;
+  npHideT=setTimeout(function(){
+    el.classList.add("out");el.classList.remove("on");
+    npOutT=setTimeout(function(){el.setAttribute("aria-hidden","true");},650);
+  },NP_HOLD_MS);
+}
+function npState(){
+  var el=document.getElementById("vtrNowPlaying");
+  return {shows:npShows,sig:npSig,pending:!!npPending,
+    visible:!!(el&&el.classList.contains("on")),
+    title:el?el.querySelector(".np-title").textContent:""};
+}
+/* The control poller feeds every hub playback stamp here, applied
+   or not (see handle() in the control script): the same detector,
+   the same signature dedupe. */
+function npDetectFromHub(pb){
+  if(!pb)return;
+  npDetect(pb.id,numA(pb.at),!!pb.playing);
 }
 /* ---------- playback order ---------- */
 function playSong(song,kind){
@@ -9567,6 +9732,8 @@ window.VTR_AUDIO={
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
   applyPlayback:applyPlayback,
+  npState:npState,
+  npDetectFromHub:npDetectFromHub,
   christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,
   pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
   pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
@@ -10959,6 +11126,15 @@ function applyState(st){
 function handle(d){
   if(!d||typeof d.version!=="number")return;
   lastState=d.state||null;
+  /* The Now Playing toast reads the playback stamp on every poll,
+     not only when this screen applies the state. A screen whose own
+     publish absorbed the version bump (the rotation driver does
+     this every cycle) would otherwise skip the apply and never see
+     a song start that landed in the same version. The detector
+     dedupes by start signature, so reading the same stamp on every
+     poll still fires the toast exactly once. */
+  if(d.state&&d.state.playback&&window.VTR_AUDIO&&window.VTR_AUDIO.npDetectFromHub)
+    window.VTR_AUDIO.npDetectFromHub(d.state.playback);
   if(firstSync){
     firstSync=false;knownVersion=d.version;
     lastEventSeq=typeof d.eventSeq==="number"?d.eventSeq:0;
