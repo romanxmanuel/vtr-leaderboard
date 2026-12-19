@@ -8342,6 +8342,75 @@ html[data-theme=marble] body #vtrNowPlaying{background:linear-gradient(180deg,rg
 @media (max-width:900px){#vtrNowPlaying{bottom:132px}}
 html[data-layout=phone] body #vtrNowPlaying{left:10px;right:10px;max-width:none;bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 </style>
+<style>
+/* ===== Mobile overhaul (Roman, Dec 18, 2026, 10:25 PM: "Mobile view
+   needs some serious work", with ten iPhone screenshots). Everything
+   here is phone-only: the header rules key on viewport width, the
+   rest on data-layout=phone, so desktop and TV never see any of it.
+   What was wrong, from his screenshots:
+   1. Header: the clockbox shared the title's flex line and the title
+      text painted under the clock digits; the date printed twice
+      (the clock block and the Live line both carry it). The clockbox
+      now always takes its own full-width row under the title, sized
+      down to fit, and the Live line drops its duplicate date span on
+      phones (the sync time stays).
+   2. Floating chrome: the dock wrapped to two fat rows (about 110px)
+      and the collapsed music bar floated 140px up, so together they
+      buried roughly a quarter of the screen and hid card amounts and
+      table rows under glass. The dock is one tight row now, the
+      collapsed bar is a thin solid pill right above it (no backdrop
+      blur on the bar: the glass shell was also what rendered as a
+      big empty pill on his phone), and the page reserves room for
+      the whole stack so the last row can always scroll clear.
+   3. Celebrations: a team crest sat in a 250px box pinned to the
+      left with dead card beside it. On phones the crest is centered
+      and sized to the card, unclipped by the diagonal.
+   4. Calls: the "Calls Taken Today" header wrapped to two lines and
+      knocked the header row out of line. Headers are one line per
+      column now, with the width reapportioned to fit them.
+   5. Month celebration: the kicker wrapped mid-line; it is set to
+      fit one line at phone width. ===== */
+/* header: clock always on its own row, one date only */
+@media (max-width:760px){
+ html:not([data-layout=stage]) .clockbox{flex:0 0 100%;order:5;margin-top:2px;gap:10px}
+ html:not([data-layout=stage]) .stats{order:6}
+ html:not([data-layout=stage]) .clock-time{font-size:29px}
+ html:not([data-layout=stage]) .clock-cal{padding-left:10px}
+ html:not([data-layout=stage]) .clock-dow{font-size:10.5px}
+ html:not([data-layout=stage]) .clock-date{font-size:16.5px}
+ html:not([data-layout=stage]) .asof>span:not(.dot):not(.synced):not(.staleflag){display:none}
+}
+/* dock: one compact row of three */
+html[data-layout=phone] body{padding-bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+html[data-layout=phone] body #vtrAudioDock{flex-wrap:nowrap;justify-content:center;width:calc(100vw - 16px);max-width:440px;padding:5px;gap:6px;border-radius:999px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:rgba(8,8,13,.66)}
+html[data-layout=phone] body #vtrAudioDock button{flex:0 1 auto;min-height:38px;padding:5px 11px;font-size:12.5px;letter-spacing:0;white-space:nowrap}
+@media (max-width:380px){
+ html[data-layout=phone] body #vtrAudioDock button{font-size:11.5px;padding:5px 8px}
+}
+/* music panel: thin solid bar when collapsed, dock-hugging when open */
+html[data-layout=phone] body #vtrMusicPanel{bottom:calc(64px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 80px);padding:11px}
+html[data-layout=phone] body #vtrMusicPanel.mini{padding:5px 7px 5px 13px;border-radius:999px;background-color:rgba(9,7,18,.9);backdrop-filter:none;-webkit-backdrop-filter:none}
+html:is([data-theme=minimal],[data-theme=marble])[data-layout=phone] body #vtrMusicPanel.mini{background-color:rgba(248,248,250,.94)}
+html[data-layout=phone] body #vtrMusicPanel.mini .vm-head button{min-height:32px;padding:1px 10px;font-size:14px}
+html[data-layout=phone] body #vtrMusicPanel .vm-title{font-size:12px;letter-spacing:.06em}
+/* Now Playing toast clears the whole dock stack instead of landing on it */
+html[data-layout=phone] body #vtrNowPlaying{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+/* celebrations: team crest centered and whole in portrait */
+@media (max-width:900px){
+ html[data-layout=phone] #celebrate .cphoto.cteam{width:min(74vw,300px);height:auto;aspect-ratio:1/1;justify-self:center;align-self:center;margin-inline:auto;clip-path:none}
+ html[data-layout=phone] #celebrate .cphoto.cteam img.medal{object-fit:contain}
+}
+/* month celebration kicker on one line */
+@media (max-width:760px){
+ .ms-kick{font-size:11px;letter-spacing:.14em;white-space:nowrap}
+}
+/* Calls: one-line headers, width reapportioned */
+html[data-layout=phone] .metrics-table th{white-space:nowrap;font-size:9px;letter-spacing:.02em;padding:0 3px 8px}
+html[data-layout=phone] .metrics-table th:first-child{width:38%}
+html[data-layout=phone] .metrics-table .mcol-callsToday{width:28%}
+html[data-layout=phone] .metrics-table .mcol-closeRate{width:22%}
+html[data-layout=phone] .metrics-table .mcol-checkedIn{width:12%}
+</style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
   <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">⏯️ Music off</button>

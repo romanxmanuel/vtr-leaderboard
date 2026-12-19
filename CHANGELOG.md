@@ -15,6 +15,25 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 18, 2026
+- Fix the board on phones: no more overlapping clock, giant
+  floating music bars, or clipped numbers (Roman, Dec 18, 2026,
+  10:25 PM, with ten iPhone screenshots). Phone only; desktop and
+  TV are untouched. The clock now sits on its own row under the
+  title at a size that fits, and the date shows once instead of
+  twice. The bottom audio dock is one slim row and the collapsed
+  music bar is a thin solid pill right above it (no glass blur on
+  the bar; the glass shell was also what showed up as a big empty
+  pill on his phone), and the page leaves room at the bottom so
+  the last rows always scroll clear. Team celebration crests are
+  centered and whole in portrait instead of pinned left with dead
+  space beside them. The Calls table headers fit on one line per
+  column. The month celebration headline fits one line. The Now
+  Playing card now lands above the whole dock stack instead of on
+  top of the music bar. Proof screenshots and measurements in
+  site/test/mobile-20261218/ (before and after, Halloween, New
+  Year, and Carbon themes, 430px and 390px wide, plus a 1920px
+  desktop shot confirming no change there). Rollback: restore
+  index.html from the previous commit (1184692) in a new commit.
 - A Now Playing card slides in when a new song starts
   (Roman, Dec 18, 2026, 7:17 PM). Bottom left, above the
   audio dock: album art (the service cover when there is
