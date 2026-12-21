@@ -495,6 +495,24 @@ h2{margin:0;font-size:clamp(22px,1.9vw,31px);color:var(--goldb);text-shadow:0 0 
 .switcher .row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
 .pill{border-radius:999px;padding:0 23px;min-height:52px;font-weight:700;font-size:17.5px;background:rgba(0,0,0,.42);color:var(--cream);border:2px solid var(--gold);font-family:Georgia,serif;box-shadow:0 0 16px rgba(227,185,78,.35)}
 .pill[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#e3b94e);color:#14261b;box-shadow:0 0 30px rgba(244,205,109,.95)}
+/* Past-day picker and history view (Dec 21, 2026, for Jeanne).
+   The picker wears the same pill shape as the view buttons; the
+   history tables use neutral borders so every theme stays readable. */
+.hist-pick{display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+.hist-pick input[type=date]{background:rgba(255,255,255,.12);color:inherit;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;font:inherit;font-size:15px;min-height:36px;color-scheme:dark}
+.hist-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.hist-totals{font-weight:700;font-size:19px}
+.hist-table{width:100%;border-collapse:collapse;margin:10px 0 18px}
+.hist-table th,.hist-table td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(140,140,140,.35);font-size:16.5px}
+.hist-table th{font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.hist-table .n{text-align:right;font-variant-numeric:tabular-nums}
+.hist-deals{list-style:none;margin:6px 0 0;padding:0}
+.hist-deals li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding:8px 10px;border-bottom:1px solid rgba(140,140,140,.3);font-size:16.5px}
+.hist-deals .t{opacity:.75;font-variant-numeric:tabular-nums;min-width:86px}
+.hist-deals .who{font-weight:700}
+.hist-deals .amt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.hist-note{opacity:.85}
+@media (max-width:480px){.hist-table th,.hist-table td{padding:7px 6px;font-size:15px}.hist-deals li{font-size:15px}}
 .auto{margin-left:auto;border-radius:999px;padding:0 18px;min-height:52px;font-weight:700;font-size:14.5px;color:var(--goldb);border:2px solid var(--border);background:rgba(0,0,0,.3)}
 .drainwrap{height:4px;margin-top:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14)}
 .drain{height:100%;background:linear-gradient(90deg,#ff3b30,#ffd75e,#3dff8f);border-radius:999px;animation:drain linear both;box-shadow:0 0 13px rgba(255,215,94,.9)}
@@ -3862,6 +3880,7 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
       <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
+      <label class="pill hist-pick" id="histPick">🗓 Past day <input type="date" id="histDate" min="2026-09-01" aria-label="Pick a past day to view"></label>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
@@ -6127,6 +6146,63 @@ function yesterdayHTML(){return jeanneHTML();}
    today, computed in the data file. Gentle 60 second poll, separate
    from the 3 second sales poll. ?metrics=<url> overrides for tests. */
 var METRICS_URL="https://romans-mac-mini.tail78e8af.ts.net/public-board/portal-metrics.json";
+/* Past-day view (Dec 21, 2026, for Jeanne): one ET day from the
+   service's day.json, built from the same WhatsApp deal posts as the
+   live board, so she can cross-check a past day deal by deal against
+   the group chat. ?day=<url> overrides for tests, same as ?metrics=. */
+var DAY_URL="https://romans-mac-mini.tail78e8af.ts.net/public-board/day.json";
+if(BOARD_PARAMS.get("day"))DAY_URL=BOARD_PARAMS.get("day");
+var HIST=null,HIST_DATE=null,HIST_STATE="idle";
+function histTime(tsMs){
+  if(!tsMs)return "";
+  return new Date(tsMs).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
+}
+function historyHTML(){
+  var back='<div class="hist-head"><button type="button" class="pill" id="histBack">← Back to live</button>';
+  if(HIST_STATE==="loading"||HIST_STATE==="idle"){
+    return '<main class="screen hist-screen" aria-label="Past day">'+back+
+     '<span class="hist-totals">Loading that day…</span></div></main>';
+  }
+  if(HIST_STATE==="error"||!HIST){
+    return '<main class="screen hist-screen" aria-label="Past day">'+back+
+     '<span class="hist-totals">That day did not load.</span></div>'+
+     '<p class="hist-note">Check the date and try again. Deals and AP here come from the same WhatsApp posts as the live board.</p></main>';
+  }
+  var d=new Date(HIST.date+"T12:00:00");
+  var long=isNaN(d)?HIST.date:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  var head=back+'<span class="hist-totals">'+esc(long)+'</span></div>';
+  var totalsLine='<p class="hist-totals">'+dl(HIST.totals.deals)+' · '+moneyCents(HIST.totals.alp)+' AP</p>';
+  if(!HIST.ranked.length){
+    return '<main class="screen hist-screen" aria-label="Past day, '+esc(long)+'">'+head+totalsLine+
+     '<p class="hist-note">No deals were posted that day.</p></main>';
+  }
+  var rank='<table class="hist-table"><thead><tr><th>Rank</th><th>Agent</th><th class="n">Policies</th><th class="n">AP</th></tr></thead><tbody>'+
+   HIST.ranked.map(function(e){
+     return '<tr><td>'+e.rank+'</td><td>'+esc(e.name)+fnbBadgeHTML(e)+'</td><td class="n">'+e.deals+'</td><td class="n">'+money(e.alp)+'</td></tr>';
+   }).join("")+'</tbody></table>';
+  var deals='<h3 class="fd">Every deal, newest first</h3><ul class="hist-deals">'+
+   HIST.sales.map(function(s){
+     return '<li><span class="t">'+esc(histTime(s.tsMs))+' ET</span><span class="who">'+esc(s.name)+'</span>'+
+      (s.carrier?'<span>'+esc(s.carrier)+'</span>':"")+(s.product?'<span>'+esc(s.product)+'</span>':"")+
+      '<span class="amt">'+moneyCents(s.alp)+'</span></li>';
+   }).join("")+'</ul>';
+  return '<main class="screen hist-screen" aria-label="Past day, '+esc(long)+'">'+head+totalsLine+rank+deals+'</main>';
+}
+function loadDay(dateStr){
+  if(!dateStr)return;
+  manualScreenChoice=true;autoYesterday=false;
+  HIST_DATE=dateStr;HIST=null;HIST_STATE="loading";view="history";render();
+  fetch(DAY_URL+"?date="+encodeURIComponent(dateStr),{cache:"no-store"}).then(function(r){
+    if(!r.ok)throw new Error("day "+r.status);
+    return r.json();
+  }).then(function(d){
+    if(HIST_DATE!==dateStr)return;
+    HIST=d;HIST_STATE="ready";render();
+  }).catch(function(){
+    if(HIST_DATE!==dateStr)return;
+    HIST_STATE="error";render();
+  });
+}
 if(BOARD_PARAMS.get("metrics"))METRICS_URL=BOARD_PARAMS.get("metrics");
 var METRICS=null,METRICS_STATE="loading";
 function metricNum(v){return v==null||!Number.isFinite(+v)?null:+v;}
@@ -6270,6 +6346,7 @@ var lastMainHTML=null;
 function render(preserveTimer){
   document.documentElement.dataset.screen=view==="yesterday"?"yesterday":screen;
   var nextHTML = screen==="metrics"&&view==="live" ? metricsHTML()
+    : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
     : !TODAY.length||!TEAMS.length ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
@@ -6282,7 +6359,12 @@ function render(preserveTimer){
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
   document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",view==="live"&&b.dataset.screen===screen?"true":"false");});
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
-  if(domChanged){bindCelebrations();requestAnimationFrame(startOrnament);}if(!preserveTimer)arm();
+  if(domChanged){bindCelebrations();requestAnimationFrame(startOrnament);
+    var hb=document.getElementById("histBack");
+    if(hb)hb.addEventListener("click",function(){
+      view="live";HIST_STATE="idle";HIST=null;HIST_DATE=null;
+      var hd=document.getElementById("histDate");if(hd)hd.value="";
+      render();});}if(!preserveTimer)arm();
 }
 function railRotates(){
   return auto&&view==="live"&&screen==="board"&&!REDUCED&&
@@ -6519,6 +6601,15 @@ window.__vtrAuto={get:function(){return auto;},set:function(v){
 }};
 document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
+/* Past-day picker (Dec 21, 2026): a local view only, never published
+   to the shared control, so Jeanne checking a past day on her phone
+   does not move the office TV. Max is today ET, set here from the
+   clock and corrected from board.json in applyBoard. */
+var _hd=document.getElementById("histDate");
+if(_hd){
+  _hd.max=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+  _hd.addEventListener("change",function(){loadDay(_hd.value);});
+}
 /* Universal control (Roman, Dec 18, 2026): the shared-state poller at
    the end of the page drives the screen through here, so a tab picked
    on any screen lands on every screen. Direct state change only, it
@@ -8006,6 +8097,7 @@ function applyBoard(d,failed){
 
   applyEmptyTodayDefault();
   var _yp=document.getElementById("vYday");if(_yp)_yp.textContent="📅 "+ydayLabel();
+  var _hd2=document.getElementById("histDate");if(_hd2&&today.date)_hd2.max=today.date;
   fitLayout();renderStats();
   var dateText="today";
   if(today.date){var dt=new Date(today.date+"T12:00:00");

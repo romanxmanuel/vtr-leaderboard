@@ -14,6 +14,34 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 21, 2026
+- Look back at any past day on the board (Jeanne, Dec 21, 2026).
+  A "Past day" date picker now sits with the Board, Team Race,
+  Calls and Yesterday buttons. Pick a day and the board shows that
+  day the way it ended: the date, total deals and AP, the ranked
+  agents, and every deal one by one (agent, AP, carrier, time) so
+  the deals posted in the group chat can be checked against the
+  board one by one. "Back to live" returns to the live board.
+  Picking a day is a personal view only: it never moves the office
+  TV or anyone else's screen. The numbers come from a new service
+  route, GET /public-board/day.json?date=YYYY-MM-DD, built from the
+  same WhatsApp deal posts and the same totals and ranking code as
+  board.json, so a past day can never disagree with the live board.
+  Bad dates (garbage, future, before Sep 1, 2026) get one clean
+  error; a real day with no posts shows zero deals. The shared
+  merge, totals, ranking and sale-shaping code moved out of the
+  board builder into shared helpers; board.json output is byte for
+  byte the same as before (dataVersion 2f916985e52a84cd2a52 before
+  and after the restart). Verified live Dec 21, 2026: day.json for
+  2026-12-19 matches the board's yesterday block exactly (1 deal,
+  $363.60, Roman), 2026-12-18 sums check (32 deals, $50,626.88,
+  sales sum equals ranked sum equals totals), and the page renders
+  the history view at desktop and 390px widths with no console
+  errors. Rollback: restore the previous index.html in a new commit
+  for the page; for the service, the mini keeps
+  board_service.py.bak-20261221-125438-pre-day-history next to the
+  live file.
+
 ## Dec 18, 2026
 - Fix the board on phones: no more overlapping clock, giant
   floating music bars, or clipped numbers (Roman, Dec 18, 2026,
