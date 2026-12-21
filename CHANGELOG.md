@@ -15,6 +15,16 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 21, 2026
+- Give Saint Imperial a logo and redo the Money Team logo (Roman,
+  Dec 21, 2026). Saint Imperial gets a badass orange and gold coin
+  crest: imperial crown under a glowing halo, sunburst, laurel, and
+  an SI shield. The Money Team's flat coin is replaced with a gold
+  bull with glowing green eyes, a dollar sign on its forehead, coin
+  stacks and cash, green and gold to match the team. Both match the
+  other team crests and stay readable at small size. Rollback:
+  restore the previous money-team picture and index.html in a new
+  commit; the old Money Team logo is backed up in
+  backups-20261221-1815-pre-saint-money-logos.
 - Take VTR out of the team race (Roman, Dec 21, 2026). We are all
   VTR, so VTR is not a sub-team anymore. Anyone with no sub-team now
   counts under Roman Empire, and Patrick Page and Selena show under
