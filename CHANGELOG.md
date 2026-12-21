@@ -15,6 +15,19 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 21, 2026
+- Add a Weekend tab (Roman, Dec 21, 2026). A new "Weekend" button
+  sits with Board, Team Race, Calls and Yesterday. It shows the
+  most recent Saturday and its Sunday as one combined board: one
+  total for deals and AP, one ranked list with each agent's two
+  days added together (ranked the same way as the live board), and
+  every deal newest first with its own date and time on the row so
+  the two days stay easy to tell apart. On a Saturday it uses that
+  day plus the Sunday coming up; on a Sunday, that day plus the
+  Saturday before it; on weekdays, the last full weekend. The page
+  builds it from the same day.json numbers as the past-day view,
+  so nothing about Today, Yesterday or the Sunday rule changed,
+  and like the past-day view it stays on your own screen and never
+  moves the office TV.
 - Make the Past day picker quiet (Roman, Dec 21, 2026). The big
   "Past day" pill next to Board, Team Race, Calls and Yesterday is
   gone. In its place is a small "Past day" text link in the corner

@@ -3885,6 +3885,7 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
       <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
+      <button type="button" class="pill" id="vWknd" aria-pressed="false">Weekend</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
@@ -6211,6 +6212,110 @@ function loadDay(dateStr){
     HIST_STATE="error";render();
   });
 }
+/* Weekend view (Roman, Dec 21, 2026): Saturday and its Sunday as ONE
+   combined board. Client-side only: two day.json reads merged here,
+   ranked with the same tie rules as the service's rank_rows (AP
+   desc, deals desc, name asc). Which weekend: today if Saturday
+   (Sunday is then still empty, and a future date is never fetched
+   because day.json refuses future dates), yesterday + today if
+   Sunday, the most recent past Saturday + Sunday on weekdays. The
+   Sunday rule for Today and Yesterday is untouched; this is purely
+   an added view, and like the past-day view it stays local and
+   never publishes to the shared control. */
+var WKND=null,WKND_STATE="idle",WKND_DATES=null;
+function etTodayStr(){
+  return new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+}
+function weekendDates(){
+  var t=etTodayStr();
+  var base=new Date(t+"T12:00:00");
+  var dow=base.getDay();
+  var back=dow===6?0:dow===0?1:dow+1;
+  var sat=new Date(base);sat.setDate(sat.getDate()-back);
+  var sun=new Date(sat);sun.setDate(sun.getDate()+1);
+  function f(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  return {sat:f(sat),sun:f(sun),today:t};
+}
+function wkDayLabel(dateStr){
+  var d=new Date(dateStr+"T12:00:00");
+  if(isNaN(d))return dateStr;
+  return d.toLocaleDateString("en-US",{weekday:"short"})+" "+d.toLocaleDateString("en-US",{month:"short"})+" "+d.getDate();
+}
+function wkSaleTime(s){
+  if(!s.tsMs)return "";
+  var d=new Date(s.tsMs);
+  return d.toLocaleDateString("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric"})+", "+histTime(s.tsMs);
+}
+function emptyDay(){return {totals:{deals:0,alp:0},ranked:[],sales:[]};}
+function fetchDay(dateStr){
+  return fetch(DAY_URL+"?date="+encodeURIComponent(dateStr),{cache:"no-store"}).then(function(r){
+    if(!r.ok)throw new Error("day "+r.status);
+    return r.json();
+  });
+}
+function mergeDays(a,b){
+  var byName={};
+  [a,b].forEach(function(d){
+    (d.ranked||[]).forEach(function(e){
+      var m=byName[e.name];
+      if(!m)m=byName[e.name]={name:e.name,deals:0,cents:0,fnb:false};
+      m.deals+=e.deals;m.cents+=Math.round(e.alp*100);m.fnb=m.fnb||!!e.fnb;
+    });
+  });
+  var ranked=Object.keys(byName).map(function(k){return byName[k];}).sort(function(x,y){
+    return y.cents-x.cents||y.deals-x.deals||(x.name.toLowerCase()<y.name.toLowerCase()?-1:x.name.toLowerCase()>y.name.toLowerCase()?1:0);
+  }).map(function(m,i){
+    return {rank:i+1,name:m.name,deals:m.deals,alp:m.cents/100,fnb:m.fnb};
+  });
+  var sales=(a.sales||[]).concat(b.sales||[]).sort(function(x,y){return (y.tsMs||0)-(x.tsMs||0);});
+  return {
+    totals:{deals:(a.totals?a.totals.deals:0)+(b.totals?b.totals.deals:0),
+            alp:Math.round(((a.totals?a.totals.alp:0)+(b.totals?b.totals.alp:0))*100)/100},
+    ranked:ranked,sales:sales
+  };
+}
+function loadWeekend(){
+  var w=weekendDates();
+  WKND_DATES=w;WKND=null;WKND_STATE="loading";view="weekend";render();
+  var sunP=w.sun>w.today?Promise.resolve(emptyDay()):fetchDay(w.sun).catch(function(){return emptyDay();});
+  Promise.all([fetchDay(w.sat),sunP]).then(function(res){
+    if(!WKND_DATES||WKND_DATES.sat!==w.sat)return;
+    WKND=mergeDays(res[0],res[1]);WKND_STATE="ready";render();
+  }).catch(function(){
+    if(!WKND_DATES||WKND_DATES.sat!==w.sat)return;
+    WKND_STATE="error";render();
+  });
+}
+function weekendHTML(){
+  var back='<div class="hist-head"><button type="button" class="pill" id="histBack">← Back to live</button>';
+  var label=WKND_DATES?("Weekend: "+wkDayLabel(WKND_DATES.sat)+" + "+wkDayLabel(WKND_DATES.sun)):"Weekend";
+  if(WKND_STATE==="loading"||WKND_STATE==="idle"){
+    return '<main class="screen hist-screen" aria-label="Weekend">'+back+
+     '<span class="hist-totals">Loading the weekend…</span></div></main>';
+  }
+  if(WKND_STATE==="error"||!WKND){
+    return '<main class="screen hist-screen" aria-label="Weekend">'+back+
+     '<span class="hist-totals">The weekend did not load.</span></div>'+
+     '<p class="hist-note">Try again in a moment. Deals and AP here come from the same WhatsApp posts as the live board.</p></main>';
+  }
+  var head=back+'<span class="hist-totals">'+esc(label)+'</span></div>';
+  var totalsLine='<p class="hist-totals">'+dl(WKND.totals.deals)+' · '+moneyCents(WKND.totals.alp)+' AP</p>';
+  if(!WKND.ranked.length){
+    return '<main class="screen hist-screen" aria-label="'+esc(label)+'">'+head+totalsLine+
+     '<p class="hist-note">No deals were posted that weekend.</p></main>';
+  }
+  var rank='<table class="hist-table"><thead><tr><th>Rank</th><th>Agent</th><th class="n">Policies</th><th class="n">AP</th></tr></thead><tbody>'+
+   WKND.ranked.map(function(e){
+     return '<tr><td>'+e.rank+'</td><td>'+esc(e.name)+fnbBadgeHTML(e)+'</td><td class="n">'+e.deals+'</td><td class="n">'+money(e.alp)+'</td></tr>';
+   }).join("")+'</tbody></table>';
+  var deals='<h3 class="fd">Every deal, newest first</h3><ul class="hist-deals">'+
+   WKND.sales.map(function(s){
+     return '<li><span class="t">'+esc(wkSaleTime(s))+' ET</span><span class="who">'+esc(s.name)+'</span>'+
+      (s.carrier?'<span>'+esc(s.carrier)+'</span>':"")+(s.product?'<span>'+esc(s.product)+'</span>':"")+
+      '<span class="amt">'+moneyCents(s.alp)+'</span></li>';
+   }).join("")+'</ul>';
+  return '<main class="screen hist-screen" aria-label="'+esc(label)+'">'+head+totalsLine+rank+deals+'</main>';
+}
 if(BOARD_PARAMS.get("metrics"))METRICS_URL=BOARD_PARAMS.get("metrics");
 var METRICS=null,METRICS_STATE="loading";
 function metricNum(v){return v==null||!Number.isFinite(+v)?null:+v;}
@@ -6355,6 +6460,7 @@ function render(preserveTimer){
   document.documentElement.dataset.screen=view==="yesterday"?"yesterday":screen;
   var nextHTML = screen==="metrics"&&view==="live" ? metricsHTML()
     : view==="history" ? historyHTML()
+    : view==="weekend" ? weekendHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
     : !TODAY.length||!TEAMS.length ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
@@ -6367,10 +6473,12 @@ function render(preserveTimer){
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
   document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",view==="live"&&b.dataset.screen===screen?"true":"false");});
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
+  var _vw=document.getElementById("vWknd");if(_vw)_vw.setAttribute("aria-pressed",view==="weekend"?"true":"false");
   if(domChanged){bindCelebrations();requestAnimationFrame(startOrnament);
     var hb=document.getElementById("histBack");
     if(hb)hb.addEventListener("click",function(){
       view="live";HIST_STATE="idle";HIST=null;HIST_DATE=null;
+      WKND_STATE="idle";WKND=null;WKND_DATES=null;
       var hd=document.getElementById("histDate");if(hd)hd.value="";
       if(window.__vtrCollapseHistPick)window.__vtrCollapseHistPick();
       render();});}if(!preserveTimer)arm();
@@ -6610,6 +6718,10 @@ window.__vtrAuto={get:function(){return auto;},set:function(v){
 }};
 document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
+/* Weekend tab (Roman, Dec 21, 2026): a primary pill like Yesterday,
+   but a local view like the past-day view: it does not publish to
+   the shared control. */
+document.getElementById("vWknd").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;loadWeekend();});
 /* Past-day picker (Dec 21, 2026): a local view only, never published
    to the shared control, so Jeanne checking a past day on her phone
    does not move the office TV. Max is today ET, set here from the
