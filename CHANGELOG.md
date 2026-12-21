@@ -15,6 +15,15 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 21, 2026
+- Make the Past day picker quiet (Roman, Dec 21, 2026). The big
+  "Past day" pill next to Board, Team Race, Calls and Yesterday is
+  gone. In its place is a small "Past day" text link in the corner
+  under the ticker, dimmer and smaller than the main buttons. Tap
+  it and the date box opens right there; pick a day and the same
+  past-day view opens as before, and "Back to live" closes the
+  date box again. Nothing else changed: same day.json numbers,
+  same history view, still a personal view that never moves the
+  office TV.
 - Look back at any past day on the board (Jeanne, Dec 21, 2026).
   A "Past day" date picker now sits with the Board, Team Race,
   Calls and Yesterday buttons. Pick a day and the board shows that

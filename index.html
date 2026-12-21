@@ -496,10 +496,15 @@ h2{margin:0;font-size:clamp(22px,1.9vw,31px);color:var(--goldb);text-shadow:0 0 
 .pill{border-radius:999px;padding:0 23px;min-height:52px;font-weight:700;font-size:17.5px;background:rgba(0,0,0,.42);color:var(--cream);border:2px solid var(--gold);font-family:Georgia,serif;box-shadow:0 0 16px rgba(227,185,78,.35)}
 .pill[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#e3b94e);color:#14261b;box-shadow:0 0 30px rgba(244,205,109,.95)}
 /* Past-day picker and history view (Dec 21, 2026, for Jeanne).
-   The picker wears the same pill shape as the view buttons; the
-   history tables use neutral borders so every theme stays readable. */
-.hist-pick{display:inline-flex;align-items:center;gap:9px;cursor:pointer}
-.hist-pick input[type=date]{background:rgba(255,255,255,.12);color:inherit;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;font:inherit;font-size:15px;min-height:36px;color-scheme:dark}
+   The picker is a quiet footer utility (Roman, Dec 21, 2026: the
+   first version wore a main pill and was too intrusive): a small
+   low-contrast text link in the corner under the ticker, collapsed
+   until tapped. The history tables use neutral borders so every
+   theme stays readable. */
+.hist-corner{margin-top:10px;display:flex;justify-content:flex-end;align-items:center;gap:9px;min-height:30px}
+.hist-link{background:none;border:none;padding:4px 2px;font:inherit;font-size:13.5px;font-weight:600;color:var(--cream);opacity:.55;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hist-link:hover,.hist-link:focus-visible{opacity:.95}
+.hist-corner input[type=date]{background:rgba(127,127,127,.14);color:var(--cream);border:1px solid rgba(140,140,140,.45);border-radius:7px;padding:4px 6px;font:inherit;font-size:13.5px;min-height:30px;color-scheme:dark}
 .hist-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
 .hist-totals{font-weight:700;font-size:19px}
 .hist-table{width:100%;border-collapse:collapse;margin:10px 0 18px}
@@ -3880,7 +3885,6 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
       <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
-      <label class="pill hist-pick" id="histPick">🗓 Past day <input type="date" id="histDate" min="2026-09-01" aria-label="Pick a past day to view"></label>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
@@ -3891,6 +3895,10 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
   <div class="ticker" aria-label="The North Pole Gazette ticker">
     <span class="mast fd">📰 THE NORTH POLE GAZETTE</span>
     <div class="view"><canvas class="track" id="track" role="img" aria-label="The North Pole Gazette ticker"></canvas></div>
+  </div>
+  <div class="hist-corner">
+    <button type="button" class="hist-link" id="histToggle" aria-expanded="false" aria-controls="histPickWrap">Past day</button>
+    <span id="histPickWrap" hidden><input type="date" id="histDate" min="2026-09-01" aria-label="Pick a past day to view"></span>
   </div>
 </div>
 
@@ -6364,6 +6372,7 @@ function render(preserveTimer){
     if(hb)hb.addEventListener("click",function(){
       view="live";HIST_STATE="idle";HIST=null;HIST_DATE=null;
       var hd=document.getElementById("histDate");if(hd)hd.value="";
+      if(window.__vtrCollapseHistPick)window.__vtrCollapseHistPick();
       render();});}if(!preserveTimer)arm();
 }
 function railRotates(){
@@ -6609,6 +6618,23 @@ var _hd=document.getElementById("histDate");
 if(_hd){
   _hd.max=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
   _hd.addEventListener("change",function(){loadDay(_hd.value);});
+}
+/* Quiet corner toggle (Roman, Dec 21, 2026): the date input stays
+   hidden until the small Past day link is tapped, and Back to live
+   collapses it again. The collapse helper lives on window because
+   the history back handler is bound inside render(), above here. */
+var _ht=document.getElementById("histToggle"),_hpw=document.getElementById("histPickWrap");
+window.__vtrCollapseHistPick=function(){
+  if(_hpw)_hpw.hidden=true;
+  if(_ht)_ht.setAttribute("aria-expanded","false");
+};
+if(_ht&&_hpw){
+  _ht.addEventListener("click",function(){
+    var open=_hpw.hidden;
+    _hpw.hidden=!open;
+    _ht.setAttribute("aria-expanded",open?"true":"false");
+    if(open&&_hd){_hd.focus();if(_hd.showPicker)try{_hd.showPicker();}catch(e){}}
+  });
 }
 /* Universal control (Roman, Dec 18, 2026): the shared-state poller at
    the end of the page drives the screen through here, so a tab picked
