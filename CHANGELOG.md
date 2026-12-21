@@ -15,6 +15,11 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 21, 2026
+- Take VTR out of the team race (Roman, Dec 21, 2026). We are all
+  VTR, so VTR is not a sub-team anymore. Anyone with no sub-team now
+  counts under Roman Empire, and Patrick Page and Selena show under
+  Saint Imperial, the team on their own sale posts. Board totals did
+  not change, only which team each deal counts for.
 - Take the Weekend tab back off (Roman, Dec 21, 2026). The combined
   Saturday plus Sunday tab added this morning is removed again at
   Roman's word. Saturday and Sunday stay separate days on the board,
