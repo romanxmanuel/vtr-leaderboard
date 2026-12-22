@@ -15,6 +15,15 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 21, 2026
+- Add Olympus theme to the board (Roman, Dec 21, 2026). New theme in
+  the picker, first in the list: white marble, gold foil, deep navy
+  angular panels, halftone corners, temple and laurel touches, VTR
+  branding only. Sale takeover is faster and smoother in Olympus:
+  card in 380ms on a spring curve, copy stagger in 40ms steps, flip
+  digits 420ms, transform and opacity only. Numbers, music, Secret
+  Santa, photos and past days untouched. Rollback: restore
+  index.html.bak-20261221-pre-olympus in a new commit, or pick any
+  other theme in the picker.
 - Give Saint Imperial a logo and redo the Money Team logo (Roman,
   Dec 21, 2026). Saint Imperial gets a badass orange and gold coin
   crest: imperial crown under a glowing halo, sunburst, laurel, and

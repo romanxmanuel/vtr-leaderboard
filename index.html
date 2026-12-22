@@ -223,7 +223,19 @@ THEMES.halloween={label:"Halloween",swatch:"linear-gradient(135deg,#1b0f33 52%,#
  bubbleTop:"{top} rules the hollow tonight. 🌕",bubbleLead:"{lead}, the bats noticed. 🦇",bubbleGoal:"{goal} to the goal. Keep going! 🎃",
  bubble:["One team, one vision. 🌕","I can, I will, I must.","That race is heating up! 🦇","Spooky good, all day. 🎃"],
  emblem:"🎃",emblemText:"MIDNIGHT HOLLOW",tickerText:"#f6e8ff",tickerAccent:"#ffa03c"};
-var ORDER=["thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street"];
+THEMES.olympus={label:"Olympus",swatch:"linear-gradient(135deg,#f7f2e4 45%,#c9a227 75%,#14213d)",title:"Olympus · VTR Financial Group",
+ mast:"🏛️ THE OLYMPUS GAZETTE",gazette:"The Olympus Gazette",musicSub:"You sell, you DJ! 🏛️",panelTitle:"🏛️ VTR OFFICE MUSIC",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🏛️ Team Race · Today",raceScreen:"🏛️ The Olympus Race · Today",
+ gate:"AT THE GATE 🏛️",mvp:"No MVP yet, first sale names one 🏛️",marker:"🏛️",seatIcon:"❧",
+ seats:["Room for you","A seat on Olympus is open","Your name here next","Reserved for a closer","One call from this chair","Laurel saved for you","Future headline spot"],
+ celebrateKick:"🏛️ VTR Winter Park · Olympus",
+ celebrate:["A sale worthy of Olympus. 🏛️","The laurel goes to a closer. ❧","Signed, sealed, protected. 🏛️","First sale climbs the mountain. ⛰️"],
+ emptyIcon:"🏛️",empty:"Raising the columns",quiet:"The temple is open, the feed is quiet",yesterdayIcon:"🏛️",
+ connecting:"🏛️ CONNECTING TO THE LIVE BOARD",monthIcon:"🏛️",recentIcon:"❧",
+ bubbleTop:"{top} sits atop Olympus today. 🏛️",bubbleLead:"{lead} leads the climb. ❧",bubbleGoal:"{goal} to the goal. Keep climbing! 🏛️",
+ bubble:["One team, one vision. 🏛️","I can, I will, I must.","That race is heating up! ❧","Earn the laurel. 🏛️"],
+ emblem:"VTR",emblemText:"OLYMPUS",tickerText:"#14213d",tickerAccent:"#9a7418"};
+var ORDER=["olympus","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street"];
 /* Roman, Dec 15, 2026: Thanksgiving is the default. The storage key moved
    from v1 to v2 on purpose, a one time migration: the first load after
    this update lands on Thanksgiving even where v1 had Christmas saved,
@@ -1841,6 +1853,86 @@ html[data-theme=carbon]{--gold:#d94e14;--goldb:#ff7a3c;--cream:#f2f3f5;--sage:#9
  --th-mast:linear-gradient(120deg,#7c1d0c,#c2410c);--th-ticker:linear-gradient(180deg,rgba(20,21,25,.90),rgba(10,11,13,.93));
  --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(255,106,42,.2),transparent 60%),linear-gradient(180deg,#141519,#08090b);
  --th-panel-bg:linear-gradient(165deg,rgba(28,29,34,.96),rgba(13,14,17,.97) 62%);--th-glow:rgba(255,106,42,.2)}
+
+
+/* ===== Olympus (Roman, Dec 21, 2026) =====
+   White marble, gold foil, deep navy angular panels, halftone corners,
+   temple columns and laurel. VTR branded only. Light theme: navy ink on
+   ivory, gold reserved for rank, totals and trim. Animation study from
+   Roman's Dec 21 video: hard cut in, banner first, digits roll about
+   550ms and settle hard. Olympus answers faster: card in 380ms on a
+   spring curve, copy stagger compressed to 40ms steps, flip digits
+   420ms, transform and opacity only. Lite and reduced motion keep the
+   global calm rules. */
+html[data-theme=olympus]{color-scheme:light;--gold:#9a7418;--goldb:#c9a227;--cream:#14213d;--sage:#5d6a80;--border:rgba(154,116,24,.4);--marble:rgba(255,253,247,.66);--marble2:rgba(244,238,224,.72);--ink:#14213d;--inksoft:#5d6a80;--shadow:0 14px 36px rgba(20,33,61,.16);
+ --th-accent:#9a7418;--th-accent2:#14213d;--th-muted:#5d6a80;--th-line:rgba(154,116,24,.45);--th-radius:6px;
+ --th-font:"Libre Baskerville",Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:linear-gradient(112deg,transparent 42%,rgba(154,130,80,.1) 43%,transparent 44.5%),linear-gradient(68deg,transparent 64%,rgba(154,130,80,.08) 65%,transparent 66.5%),radial-gradient(1000px 480px at 50% -14%,rgba(201,162,39,.22),transparent 62%),linear-gradient(180deg,#fbf7ec,#f3ecda 58%,#eadfc6);
+ --th-panel:linear-gradient(180deg,rgba(255,253,247,.82),rgba(248,242,228,.88));--th-card:linear-gradient(180deg,rgba(255,255,255,.92),rgba(249,244,231,.94));
+ --th-arena:repeating-linear-gradient(90deg,rgba(20,33,61,.045) 0 2px,transparent 2px 15px),linear-gradient(180deg,rgba(255,253,247,.5),rgba(243,236,218,.62) 76%);
+ --th-plaque:linear-gradient(180deg,#fffdf7,#f4ecd8);--th-pillar:linear-gradient(180deg,#1d2f52,#14213d 22%,#0d1830);
+ --th-left:linear-gradient(170deg,rgba(201,162,39,.2),rgba(255,253,247,.5) 58%);--th-right:linear-gradient(170deg,rgba(255,255,255,.42),rgba(240,233,214,.55));
+ --th-motto:linear-gradient(90deg,#8a6414,#c9a227 30%,#ecd27a 50%,#c9a227 70%,#8a6414);--th-motto-text:#14213d;
+ --th-music:linear-gradient(120deg,rgba(255,253,247,.94),rgba(244,236,216,.95) 62%);--th-mast:#14213d;
+ --th-ticker:linear-gradient(180deg,rgba(255,253,247,.96),rgba(243,236,218,.97));
+ --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(201,162,39,.3),transparent 60%),linear-gradient(180deg,#f7f1de,#e9dcbc);
+ --th-panel-bg:linear-gradient(180deg,rgba(255,253,247,.98),rgba(243,236,218,.98));--th-glow:rgba(201,162,39,.28);
+ --cc-card:linear-gradient(124deg,transparent 58%,rgba(154,130,80,.08) 59%,transparent 60.5%),linear-gradient(160deg,#fffdf7,#f6efdb 56%,#eee2c4);--cc-line:rgba(154,116,24,.65);--cc-inner:rgba(154,116,24,.3);--cc-accent:#9a7418;--cc-muted:#5d6a80;--cc-cream:#14213d;--cc-pill:linear-gradient(180deg,#ecd27a,#c9a227 58%,#a87f1c);--cc-pill-ink:#14213d;--cc-badge:radial-gradient(circle at 36% 30%,#ecd27a,#c9a227 58%,#8a6414);--cc-radius:10px;--cc-dim:rgba(13,24,48,.55);--cc-glow:rgba(201,162,39,.35)}
+html[data-theme=olympus] body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme=olympus] :is(#snow,.garland,.arenalights,.lights,.belllane,.icicles,.dangle,.coin,.bolt,.burst,.halo,.spark,.propsnow,.fw,.music-float,.music-headphones,.lanecrown,.barspark,.clights,.crestwrap:before,.agent-hat,.podium-headgear){display:none!important}
+html[data-theme=olympus] #sky{background:radial-gradient(circle,rgba(20,33,61,.2) 1.3px,transparent 2px) 0 0/14px 14px;-webkit-mask-image:radial-gradient(420px 300px at 0 0,#000,transparent 70%),radial-gradient(420px 300px at 100% 0,#000,transparent 70%),radial-gradient(420px 300px at 0 100%,#000,transparent 70%),radial-gradient(420px 300px at 100% 100%,#000,transparent 70%);mask-image:radial-gradient(420px 300px at 0 0,#000,transparent 70%),radial-gradient(420px 300px at 100% 0,#000,transparent 70%),radial-gradient(420px 300px at 0 100%,#000,transparent 70%),radial-gradient(420px 300px at 100% 100%,#000,transparent 70%)}
+html[data-theme=olympus] header{border:2px solid var(--th-line);box-shadow:var(--shadow),inset 0 0 0 1px rgba(255,255,255,.8),inset 0 0 0 5px rgba(201,162,39,.14)}
+html[data-theme=olympus] h1{background:linear-gradient(92deg,#7c8798 0%,#c9a227 52%,#14213d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;letter-spacing:.01em}
+html[data-theme=olympus] :is(h2,h3,.santa-table h3){color:#14213d;text-shadow:none}
+html[data-theme=olympus] .eyebrow{letter-spacing:.3em;color:var(--th-accent)}
+html[data-theme=olympus] :is(.panel,.arena){clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+html[data-theme=olympus] :is(.card,.prod,.lane,.plaque,.top5-card){clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+html[data-theme=olympus] :is(.card,.prod){background:radial-gradient(220px 150px at 50% 0%,color-mix(in srgb,var(--tc) 13%,transparent),transparent 68%),var(--th-card);border-color:color-mix(in srgb,var(--tc) 38%,var(--th-line));box-shadow:0 6px 18px rgba(20,33,61,.1)}
+html[data-theme=olympus] .lane{background:radial-gradient(480px 220px at 7% 50%,color-mix(in srgb,var(--tc) 15%,transparent),transparent 66%),var(--th-card);border-color:color-mix(in srgb,var(--tc) 42%,var(--th-line));box-shadow:0 8px 22px rgba(20,33,61,.1)}
+html[data-theme=olympus] .laneap{color:color-mix(in srgb,var(--tc) 52%,#14161a);text-shadow:none}
+html[data-theme=olympus] .lane.first .laneap{color:var(--th-accent)}
+html[data-theme=olympus] :is(.pname,.card .nm,.prod .nm,.lanename,.mvp .who,.stat .v){color:#14213d;text-shadow:none}
+html[data-theme=olympus] :is(.pap,.card .ap,.prod .ap,.trows .ap,.top5-ap){color:var(--th-accent);text-shadow:none;font-variant-numeric:tabular-nums}
+html[data-theme=olympus] .card .rk,html[data-theme=olympus] .top5-rank{background:linear-gradient(180deg,#ecd27a,#c9a227);color:#14213d;border:0;border-radius:0;clip-path:polygon(50% 0,100% 22%,100% 100%,0 100%,0 22%);box-shadow:none}
+html[data-theme=olympus] .top5-rank{padding-top:5px}
+html[data-theme=olympus] .podbanner{background:#14213d;border-color:#c9a227;color:#ecd27a}
+html[data-theme=olympus] .chamribbon{background:linear-gradient(180deg,#ecd27a,#c9a227);color:#14213d}
+html[data-theme=olympus] .pillar{border-color:#c9a227}
+html[data-theme=olympus] .motto{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);border-radius:0}
+html[data-theme=olympus] .ticker .mast{color:#ecd27a;letter-spacing:.14em}
+html[data-theme=olympus] .checkerstrip{height:3px;background:linear-gradient(90deg,transparent,#c9a227,transparent);box-shadow:none;animation:none}
+html[data-theme=olympus] #santa:before{content:"🏛️"}
+html[data-theme=olympus] #themeEmblem{background:linear-gradient(180deg,#1d2f52,#0d1830);border-color:#c9a227;box-shadow:inset 0 0 0 1px rgba(236,210,122,.35),0 10px 24px rgba(20,33,61,.25)}
+html[data-theme=olympus] #themeEmblem b{color:#ecd27a;text-shadow:none;letter-spacing:.06em}
+html[data-theme=olympus] #themeEmblem span{color:#c9d2e4}
+html[data-theme=olympus] :is(#vtrThemeBtn,#vtrThemeMenu){box-shadow:0 12px 34px rgba(20,33,61,.18)}
+html[data-theme=olympus] #vtrThemeMenu button:hover,html[data-theme=olympus] #vtrThemeMenu button:focus-visible{background:rgba(20,33,61,.07)}
+html[data-theme=olympus] #vtrThemeMenu button[aria-checked=true]{background:rgba(201,162,39,.18)}
+html[data-theme=olympus] .pill{background:rgba(255,255,255,.65)}
+html[data-theme=olympus] .pill[aria-pressed=true]{background:#14213d;color:#ecd27d;box-shadow:none}
+html[data-theme=olympus] .music{border-color:#c9a227}
+html[data-theme=olympus] :is(.music-title,.music-sub,.music-kicker){color:#14213d;text-shadow:none}
+html[data-theme=olympus] .music-pill{color:#14213d;border-color:#9a7418}
+html[data-theme=olympus] .confetti{background:#c9a227!important;box-shadow:none!important}
+html[data-theme=olympus] .confetti:nth-child(3n){background:#14213d!important}
+html[data-theme=olympus] .confetti:nth-child(4n){background:#fff!important}
+/* Olympus takeover: faster and smoother than the reference. Transform
+   and opacity only, spring settle, no layout work. */
+html[data-theme=olympus] .ccard{animation:olympusin .38s cubic-bezier(.16,1.25,.3,1) both;will-change:transform,opacity}
+@keyframes olympusin{from{transform:translateY(34px) scale(.955);opacity:0}}
+html[data-theme=olympus] #celebrate .cphoto{animation:crise .42s .03s cubic-bezier(.16,1.2,.3,1) both}
+html[data-theme=olympus] .cinfo>*{animation-duration:.38s;animation-timing-function:cubic-bezier(.16,1.2,.3,1)}
+html[data-theme=olympus] .cinfo>*:nth-child(2){animation-delay:.04s}
+html[data-theme=olympus] .cinfo>*:nth-child(3){animation-delay:.08s}
+html[data-theme=olympus] .cinfo>*:nth-child(4){animation-delay:.12s}
+html[data-theme=olympus] .cinfo>*:nth-child(5){animation-delay:.16s}
+html[data-theme=olympus] .cinfo>*:nth-child(6){animation-delay:.2s}
+html[data-theme=olympus] .cinfo>*:nth-child(7){animation-delay:.24s}
+html[data-theme=olympus] .cinfo>*:nth-child(8){animation-delay:.28s}
+html[data-theme=olympus] .cstar{animation-duration:.4s;animation-delay:.3s}
+html[data-theme=olympus] .flip i{animation-duration:.42s;background:linear-gradient(180deg,#22365e,#14213d 49%,#0d1830 51%,#1a2c4e);color:#ecd27a;border-color:#c9a227;box-shadow:0 10px 26px rgba(20,33,61,.3)}
+html[data-theme=olympus] .cap{font-variant-numeric:tabular-nums;text-shadow:none}
+@media(prefers-reduced-motion:reduce){html[data-theme=olympus] .ccard,html[data-theme=olympus] .cinfo>*,html[data-theme=olympus] #celebrate .cphoto,html[data-theme=olympus] .cstar,html[data-theme=olympus] .flip i{animation:none!important}}
 
 /* theme texture and lettering, original CSS only */
 html[data-theme=carbon] #sky{background:repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 4px,transparent 4px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 4px,transparent 4px 8px)}
