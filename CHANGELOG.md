@@ -14,6 +14,18 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 22, 2026
+- Fix Olympus theme header squeezed under the top cards and polish all
+  themes (Roman, Dec 22, 2026). Olympus hid the lights and bell lane,
+  both grid rows on the TV layout, so the header collapsed to 22px and
+  the hero cards covered the title, clock and QR labels. Olympus now
+  gets grid rows matching its visible pieces, plus the bell-lane space
+  back so the music buttons stop covering the switcher hint, and a
+  darker title gradient. Street phone motto no longer tilts into its
+  own edges. All 16 themes screenshot-checked desktop and phone before
+  and after; numbers unchanged. Rollback: restore index.html from
+  commit 814b3bb in a new commit.
+
 ## Dec 21, 2026
 - Add Olympus theme to the board (Roman, Dec 21, 2026). New theme in
   the picker, first in the list: white marble, gold foil, deep navy
