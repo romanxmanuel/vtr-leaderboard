@@ -235,7 +235,31 @@ THEMES.olympus={label:"Olympus",swatch:"linear-gradient(135deg,#f7f2e4 45%,#c9a2
  bubbleTop:"{top} sits atop Olympus today. 🏛️",bubbleLead:"{lead} leads the climb. ❧",bubbleGoal:"{goal} to the goal. Keep climbing! 🏛️",
  bubble:["One team, one vision. 🏛️","I can, I will, I must.","That race is heating up! ❧","Earn the laurel. 🏛️"],
  emblem:"VTR",emblemText:"OLYMPUS",tickerText:"#14213d",tickerAccent:"#9a7418"};
-var ORDER=["olympus","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street"];
+THEMES.aurora={label:"Aurora",swatch:"linear-gradient(135deg,#071426 45%,#2dd4bf 75%,#a78bfa)",title:"Aurora · VTR Financial Group",
+ mast:"🌌 THE AURORA GAZETTE",gazette:"The Aurora Gazette",musicSub:"You sell, you DJ! 🌌",panelTitle:"🌌 VTR OFFICE MUSIC",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"🌌 Team Race · Today",raceScreen:"🌌 The Aurora Race · Today",
+ gate:"AT THE GATE 🌌",mvp:"No MVP yet, first sale names one 🌌",marker:"🌌",seatIcon:"❧",
+ seats:["Room for you","A seat on Aurora is open","Your name here next","Reserved for a closer","One call from this chair","Laurel saved for you","Future headline spot"],
+ celebrateKick:"🌌 VTR Winter Park · Aurora",
+ celebrate:["A sale worthy of Aurora. 🌌","The laurel goes to a closer. ❧","Signed, sealed, protected. 🌌","First sale climbs the mountain. ⛰️"],
+ emptyIcon:"🌌",empty:"Raising the columns",quiet:"The temple is open, the feed is quiet",yesterdayIcon:"🌌",
+ connecting:"🌌 CONNECTING TO THE LIVE BOARD",monthIcon:"🌌",recentIcon:"❧",
+ bubbleTop:"{top} sits atop Aurora today. 🌌",bubbleLead:"{lead} leads the climb. ❧",bubbleGoal:"{goal} to the goal. Keep climbing! 🌌",
+ bubble:["One team, one vision. 🌌","I can, I will, I must.","That race is heating up! ❧","Earn the laurel. 🌌"],
+ emblem:"VTR",emblemText:"AURORA",tickerText:"#f4fbff",tickerAccent:"#5eead4"};
+THEMES.emerald={label:"Emerald Onyx",swatch:"linear-gradient(135deg,#04120c 45%,#10b981 75%,#e8c476)",title:"Emerald Onyx · VTR Financial Group",
+ mast:"💎 THE EMERALD ONYX GAZETTE",gazette:"The Emerald Onyx Gazette",musicSub:"You sell, you DJ! 💎",panelTitle:"💎 VTR OFFICE MUSIC",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"💎 Team Race · Today",raceScreen:"💎 The Emerald Onyx Race · Today",
+ gate:"AT THE GATE 💎",mvp:"No MVP yet, first sale names one 💎",marker:"💎",seatIcon:"❧",
+ seats:["Room for you","A seat on Emerald Onyx is open","Your name here next","Reserved for a closer","One call from this chair","Laurel saved for you","Future headline spot"],
+ celebrateKick:"💎 VTR Winter Park · Emerald Onyx",
+ celebrate:["A sale worthy of Emerald Onyx. 💎","The laurel goes to a closer. ❧","Signed, sealed, protected. 💎","First sale climbs the mountain. ⛰️"],
+ emptyIcon:"💎",empty:"Raising the columns",quiet:"The temple is open, the feed is quiet",yesterdayIcon:"💎",
+ connecting:"💎 CONNECTING TO THE LIVE BOARD",monthIcon:"💎",recentIcon:"❧",
+ bubbleTop:"{top} sits atop Emerald Onyx today. 💎",bubbleLead:"{lead} leads the climb. ❧",bubbleGoal:"{goal} to the goal. Keep climbing! 💎",
+ bubble:["One team, one vision. 💎","I can, I will, I must.","That race is heating up! ❧","Earn the laurel. 💎"],
+ emblem:"VTR",emblemText:"EMERALD ONYX",tickerText:"#f4fbff",tickerAccent:"#e8c476"};
+var ORDER=["olympus","aurora","emerald","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street"];
 /* Roman, Dec 15, 2026: Thanksgiving is the default. The storage key moved
    from v1 to v2 on purpose, a one time migration: the first load after
    this update lands on Thanksgiving even where v1 had Christmas saved,
@@ -8676,6 +8700,122 @@ html[data-layout=phone] body #vtrMusicPanel{left:10px!important;right:10px!impor
 html[data-layout=phone] body #vtrAudioDock{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:90}
 html[data-layout=phone] #santa .art{width:104px!important}
 html[data-layout=phone] .bubble{font-size:12px!important;max-width:138px!important;padding:7px 9px!important}
+
+/* ===== Dec 24, 2026: premium themes, phone reflow, less lag =====
+   One layer over every theme. Existing theme IDs and saved picks are
+   untouched. Aurora and Emerald Onyx join the picker. Phone gets a
+   real reflow: full title, Office Today full width then 2x2 stat
+   tiles, stacked podium, full amounts, 44px controls, QR tiles in a
+   compact row that never clips. Backdrop blur comes off the phone
+   dock, panel and toast; the canvas stays one 30fps layer. */
+html[data-theme=aurora]{--gold:#14b8a6;--goldb:#5eead4;--cream:#e8eef6;--sage:#a5b8d3;--border:rgba(94,234,212,.24);--marble:rgba(26,32,41,.62);--marble2:rgba(21,26,34,.68);--ink:#e8eef6;--inksoft:#a5b8d3;--shadow:0 18px 44px rgba(0,0,0,.5);
+ --th-accent:#5eead4;--th-accent2:#a78bfa;--th-muted:#a5b8d3;--th-line:rgba(94,234,212,.28);--th-radius:20px;
+ --th-font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ --th-bg:radial-gradient(900px 460px at 8% -10%,rgba(45,212,191,.22),transparent 62%),radial-gradient(900px 480px at 96% 6%,rgba(167,139,250,.2),transparent 62%),radial-gradient(1000px 540px at 50% 118%,rgba(45,212,191,.1),transparent 64%),linear-gradient(180deg,#171c25,#10141b 55%,#0b0e14);
+ --th-panel:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.028) 46%),linear-gradient(170deg,rgba(29,36,47,.46),rgba(20,26,35,.51) 60%,rgba(17,22,31,.56));
+ --th-card:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 48%),linear-gradient(165deg,rgba(32,40,51,.76),rgba(21,27,37,.82) 64%);
+ --th-arena:radial-gradient(680px 320px at 50% -6%,rgba(45,212,191,.2),transparent 62%),linear-gradient(180deg,rgba(26,34,46,.38),rgba(15,20,28,.46) 76%);
+ --th-plaque:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 50%),linear-gradient(165deg,rgba(34,43,56,.90),rgba(21,28,39,.92) 74%);
+ --th-pillar:linear-gradient(180deg,rgba(57,70,90,.92),rgba(35,45,60,.94) 20%,rgba(24,32,44,.96));
+ --th-left:radial-gradient(420px 220px at 50% -8%,rgba(45,212,191,.16),transparent 64%),linear-gradient(170deg,rgba(45,212,191,.08),rgba(15,20,28,.42) 58%);
+ --th-right:linear-gradient(170deg,rgba(167,139,250,.07),rgba(13,18,26,.46));
+ --th-motto:linear-gradient(90deg,#071426,#12283f 50%,#071426);--th-motto-text:#d9f7ef;
+ --th-music:radial-gradient(260px 150px at 8% 0%,rgba(45,212,191,.3),transparent 64%),linear-gradient(120deg,rgba(29,40,56,.88),rgba(20,26,40,.89) 55%,rgba(29,28,56,.90));
+ --th-mast:linear-gradient(120deg,#0b3b4a,#5b3a8e);--th-ticker:linear-gradient(180deg,rgba(20,26,35,.90),rgba(12,16,23,.93));
+ --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(45,212,191,.24),transparent 60%),linear-gradient(180deg,#141a23,#0a0e15);
+ --th-panel-bg:linear-gradient(165deg,rgba(29,36,47,.96),rgba(15,20,28,.97) 62%);--th-glow:rgba(45,212,191,.22)}
+html[data-theme=emerald]{--gold:#c9a24a;--goldb:#e8c476;--cream:#fbf0e2;--sage:#b7d8c2;--border:rgba(232,196,118,.42);--marble:rgba(6,32,22,.62);--marble2:rgba(4,22,15,.68);--ink:#fbf0e2;--inksoft:#b7d8c2;--shadow:0 16px 42px rgba(0,0,0,.52);
+ --th-accent:#e8c476;--th-accent2:#0b6e4f;--th-muted:#b7d8c2;--th-line:rgba(232,196,118,.5);--th-radius:14px;
+ --th-font:Didot,"Bodoni MT",Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(900px 460px at 50% -12%,rgba(232,196,118,.2),transparent 62%),radial-gradient(760px 420px at 4% 108%,rgba(142,36,56,.34),transparent 62%),radial-gradient(760px 420px at 98% 108%,rgba(142,36,56,.3),transparent 62%),linear-gradient(180deg,#3d1020,#2a0a14 54%,#1c060d);
+ --th-panel:radial-gradient(620px 280px at 50% -8%,rgba(232,196,118,.13),transparent 62%),linear-gradient(170deg,rgba(10,56,38,.46),rgba(51,16,28,.51) 56%,rgba(38,11,20,.56));
+ --th-card:linear-gradient(165deg,rgba(10,52,36,.76),rgba(7,38,26,.79) 60%,rgba(4,26,18,.82));
+ --th-arena:radial-gradient(660px 320px at 50% -6%,rgba(232,196,118,.26),transparent 62%),linear-gradient(180deg,rgba(66,18,35,.38),rgba(3,20,13,.46) 74%);
+ --th-plaque:linear-gradient(165deg,rgba(12,64,44,.90),rgba(6,34,23,.92) 72%);--th-pillar:linear-gradient(180deg,rgba(107,74,58,.92),rgba(69,48,31,.94) 20%,rgba(46,29,18,.96));
+ --th-left:radial-gradient(420px 220px at 50% -8%,rgba(232,196,118,.22),transparent 64%),linear-gradient(170deg,rgba(142,36,56,.26),rgba(40,12,20,.42) 58%);
+ --th-right:linear-gradient(170deg,rgba(12,64,44,.36),rgba(3,16,11,.46));
+ --th-motto:linear-gradient(90deg,#3a2a05,#a07c26 22%,#e8c476 50%,#a07c26 78%,#3a2a05);--th-motto-text:#241203;
+ --th-music:radial-gradient(260px 150px at 8% 0%,rgba(232,196,118,.26),transparent 64%),linear-gradient(120deg,rgba(92,22,40,.88),rgba(51,16,28,.89) 58%,rgba(3,20,13,.90));
+ --th-mast:linear-gradient(120deg,#06402c,#0b6e4f);--th-ticker:linear-gradient(180deg,rgba(4,22,15,.90),rgba(26,5,12,.93));
+ --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(232,196,118,.24),transparent 60%),linear-gradient(180deg,#33101c,#18050b);
+ --th-panel-bg:linear-gradient(165deg,rgba(10,56,38,.96),rgba(3,20,13,.97) 62%);--th-glow:rgba(232,196,118,.24)}
+/* shared premium detail, every theme */
+.stat .v,.pap,.laneap,.card .ap,.cap,.flip i{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--goldb);outline-offset:2px;border-radius:6px}
+html.th-alt .panel,html.th-alt header{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px var(--th-line)}
+html[data-theme=thanksgiving]{--inksoft:#6e4e2e}
+html[data-theme=marble]{--inksoft:#5f5240;--sage:#5f5240}
+html[data-theme=minimal]{--inksoft:#4b5563;--sage:#4b5563}
+html[data-theme=olympus]{--inksoft:#46536b;--sage:#46536b}
+html[data-theme=empire]{--sage:#e6c4b8;--inksoft:#e6c4b8}
+html[data-theme=carbon]{--sage:#b6bcc4;--inksoft:#b6bcc4}
+html[data-theme=halloween]{--sage:#d8c8f5;--inksoft:#d8c8f5}
+/* celebration: burgundy plaque, gold frame, split-flap AP tiles,
+   portrait right on wide screens, editorial italic name left */
+#celebrate .ccard{border:2px solid rgba(232,196,118,.85);background:radial-gradient(720px 380px at 18% 0%,rgba(255,183,94,.20),transparent 62%),radial-gradient(560px 320px at 92% 100%,rgba(190,24,93,.16),transparent 64%),linear-gradient(160deg,rgba(74,14,34,.97),rgba(43,8,24,.98) 58%,rgba(28,5,17,.99));box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 0 6px rgba(20,4,12,.55),0 0 64px rgba(232,196,118,.30),inset 0 1px 0 rgba(255,230,180,.35)}
+#celebrate .cagent{font-style:italic;color:#fff}
+#celebrate .ftile{background:linear-gradient(180deg,#6b1a30,#4a1020 49%,#2c0a16 51%,#3d0f20);border-color:rgba(232,196,118,.9);color:#fff7e0;box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,230,180,.45)}
+@media(prefers-reduced-motion:reduce){#celebrate .ccard,#celebrate .cinfo>*,#celebrate .cstar{animation:none!important}}
+/* phone reflow */
+html[data-layout=phone] header{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html[data-layout=phone] .header-main{grid-column:1/-1;min-width:0}
+html[data-layout=phone] header .dangle{display:none}
+html[data-layout=phone] h1{font-size:clamp(20px,5.8vw,25px);line-height:1.15;overflow-wrap:break-word}
+html[data-layout=phone] .eyebrow{letter-spacing:.14em;line-height:1.5}
+html[data-layout=phone] .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0;border:0;width:100%}
+html[data-layout=phone] .stat{border:1px solid var(--border);border-radius:12px;padding:9px 12px;min-width:0;background:rgba(0,0,0,.14)}
+html[data-layout=phone] .stat:first-child{grid-column:1/-1}
+html[data-layout=phone] .stat .l{white-space:normal;line-height:1.35}
+html[data-layout=phone] .stat .v{font-size:clamp(20px,6.2vw,27px);white-space:nowrap}
+html[data-layout=phone] .stat:first-child .v{font-size:clamp(30px,9vw,38px)}
+html[data-layout=phone] .music,html[data-layout=phone] .photo-upload,html[data-layout=phone] .secret-santa{flex-direction:column;justify-content:flex-start;text-align:center;gap:7px;padding:11px 6px;margin:0;min-height:0;min-width:0}
+html[data-layout=phone] .qr-slot{width:62px;height:62px;flex:none}
+html[data-layout=phone] .qr-copy{min-width:0;width:100%;text-align:center}
+html[data-layout=phone] .qr-kick{white-space:normal;overflow-wrap:anywhere}
+html[data-layout=phone] .qr-title{font-size:13.5px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+html[data-layout=phone] .qr-kick{font-size:9.5px;letter-spacing:.1em}
+html[data-layout=phone] .qr-sub{display:none}
+html[data-layout=phone] .qr-pill{font-size:10px;padding:4px 8px;white-space:normal;line-height:1.25}
+html[data-layout=phone] .switcher .pill,html[data-layout=phone] .switcher .auto{min-height:48px}
+html[data-layout=phone] #vtrThemeBtn{min-height:48px;min-width:48px}
+html[data-layout=phone] .ap-podium{grid-template-columns:1fr!important;gap:10px!important}
+html[data-layout=phone] .ap-pcard .ap-photo{height:118px!important}
+html[data-layout=phone] .ap-pcard .ap-name{font-size:16px!important;overflow-wrap:anywhere}
+html[data-layout=phone] .ap-pcard .ap-amt{font-size:24px!important;white-space:nowrap}
+html[data-layout=phone] .ap-pcard .ap-meta{font-size:12px!important}
+html[data-layout=phone] .aprow{flex-wrap:wrap;white-space:normal;row-gap:2px}
+html[data-layout=phone] .pap{font-size:clamp(19px,5.6vw,24px);white-space:nowrap}
+html[data-layout=phone] .podium.first .pap{font-size:clamp(30px,9vw,40px)}
+html[data-layout=phone] .pname{overflow-wrap:anywhere}
+html[data-layout=phone] .card .ap{white-space:nowrap}
+html[data-layout=phone] .card .nm{overflow-wrap:anywhere}
+html[data-layout=phone] .lanetop{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+html[data-layout=phone] .lanename{overflow-wrap:anywhere;line-height:1.2}
+html[data-layout=phone] .laneap{font-size:clamp(19px,5.6vw,24px);white-space:nowrap}
+html[data-layout=phone] .metrics-table td:first-child{overflow-wrap:anywhere}
+html[data-layout=phone] .metrics-table td,html[data-layout=phone] .metrics-table th{padding-left:6px;padding-right:6px}
+html[data-layout=phone] body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+html[data-layout=phone] #vtrAudioDock{bottom:calc(8px + env(safe-area-inset-bottom));backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-layout=phone] body #vtrAudioDock button{min-height:48px!important;min-width:48px}
+html[data-layout=phone] .lane,html[data-layout=phone] .lanemain{min-width:0}
+html[data-layout=phone] .lanename,html[data-layout=phone] .lanename b{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){html[data-layout=phone] .lanetop{grid-template-columns:minmax(0,1fr)}html[data-layout=phone] .laneap{justify-self:start}}
+html[data-layout=phone] .mvp{flex-wrap:wrap;min-width:0}
+html[data-layout=phone] .who,html[data-layout=phone] .who b{white-space:normal;overflow-wrap:anywhere;min-width:0}
+html[data-layout=phone] .lanerow{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center}
+html[data-layout=phone] .lanemain{display:block;width:100%}
+html[data-layout=phone] .lanetop{width:100%}
+html[data-layout=phone] .lanerow{gap:10px}
+html[data-layout=phone] .lanerow .facewrap{width:44px!important;height:44px!important}
+@media(max-width:900px){#vtrAudioDock button,.switcher .pill,.switcher .auto,#vtrThemeBtn{min-height:48px}}
+html[data-layout=phone] #vtrMusicPanel,html[data-layout=phone] #vtrNowPlaying{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-layout=phone] #celebrate{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(max-width:360px){
+ html[data-layout=phone] .qr-slot{width:54px;height:54px}
+ html[data-layout=phone] .qr-title{font-size:12px}
+ html[data-layout=phone] .stat .v{font-size:19px}
+ html[data-layout=phone] .stat:first-child .v{font-size:29px}
+}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
@@ -10202,10 +10342,10 @@ function rng(seed){var n=seed>>>0;return function(){n=(n+0x6D2B79F5)>>>0;
 function isStatic(){return reduced.matches;}
 function safeX(){var v=parseFloat(getComputedStyle(root).getPropertyValue("--safe-x"));
   return isFinite(v)&&v>0?v:Math.min(W*.032,H*.055);}
-function caps(){var small=W<700;return {stars:small?90:CAPS.stars,
+function caps(){var small=W<700;return {stars:small?64:CAPS.stars,
   fog:small?8:CAPS.fog,bats:small?7:CAPS.bats,marginBats:CAPS.marginBats,
   clouds:CAPS.clouds,rockets:small?4:CAPS.rockets,
-  particles:small?320:CAPS.particles,marginParticles:CAPS.marginParticles,
+  particles:small?220:CAPS.particles,marginParticles:CAPS.marginParticles,
   dust:small?24:CAPS.dust,beams:CAPS.beams};}
 function poly(c,pts,fill){c.beginPath();c.moveTo(pts[0],pts[1]);
   for(var i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
@@ -11012,7 +11152,17 @@ var GSCENES={
  blacktie:{sky:["#101012","#0c0c0e","#09090b"],decor:"bokeh",n:22,v0:3,v1:7,mode:"rise",shape:"dust",alpha:.5,
    cols:["#c8a96a","#ece7dd","#e3cf9f"]},
  aptv:{sky:["#0b0b10","#08080c","#040407"],decor:"scan",n:32,v0:5,v1:11,mode:"rise",shape:"dust",alpha:.6,
-   cols:["#e6e7ec","#9aa3b2","#e6e7ec","#f5d27a"]}
+   cols:["#e6e7ec","#9aa3b2","#e6e7ec","#f5d27a"]},
+ aurora:{sky:["#071426","#0a1f3a","#050f22"],decor:"ribbons",n:38,v0:5,v1:12,mode:"drift",shape:"mote",alpha:.8,
+   cols:["#5eead4","#a78bfa","#e0f2fe"]},
+ emerald:{sky:["#04120c","#07231a","#03130c"],decor:"gilt",n:34,v0:4,v1:10,mode:"rise",shape:"dust",alpha:.8,
+   cols:["#e8c476","#6ee7b7","#fef3c7"]},
+ christmas:{sky:["#04240f","#07331a","#0a3d1e"],decor:"pine",n:36,v0:4,v1:10,mode:"rise",shape:"dust",alpha:.8,
+   cols:["#fde68a","#bbf7d0","#ffffff"]},
+ thanksgiving:{sky:["#2a1503","#3d1f06","#4a2708"],decor:"harvest",n:32,v0:4,v1:10,mode:"rise",shape:"dust",alpha:.8,
+   cols:["#f4c177","#fde68a","#fdba74"]},
+ olympus:{sky:["#f7f2e4","#efe4cb","#e7dcc0"],decor:"dawn",light:1,n:26,v0:3,v1:8,mode:"rise",shape:"dust",alpha:.55,
+   cols:["#c9a227","#9a7418","#ffffff"]}
 };
 function gparticle(r,margin){
   var G=GSCENES[theme],mgn=safeX(),x,y,side=-1;
@@ -11116,6 +11266,30 @@ function paintGeneric(c){
     c.fillStyle=lg;c.fillRect(0,H*.055,W,1);
     meta.glows=[{x:W*.24,y:H*.3,r:W*.16,col:"rgba(200,169,106,A)",a:.05,ph:0},
       {x:W*.8,y:H*.66,r:W*.14,col:"rgba(200,169,106,A)",a:.045,ph:1.9}];
+  }else if(G.decor==="ribbons"||G.decor==="dawn"||G.decor==="pine"||G.decor==="harvest"||G.decor==="gilt"){
+    /* layered translucent ribbons / dawn rays, painted once; the
+       per-frame cost stays the existing glow pulse only */
+    var bands=G.decor==="dawn"?7:5;
+    for(var rb=0;rb<bands;rb++){
+      var y0=H*(0.04+rb*0.075),amp=H*(0.05+rb*0.012);
+      var grad=c.createLinearGradient(0,0,W,0);
+      var c1=G.decor==="ribbons"?(rb%2?"167,139,250":"45,212,191"):
+             G.decor==="dawn"?"255,196,96":
+             G.decor==="pine"?(rb%2?"255,215,94":"61,255,143"):
+             G.decor==="harvest"?(rb%2?"244,193,119":"217,119,6"):"232,196,118";
+      grad.addColorStop(0,"rgba("+c1+",0)");
+      grad.addColorStop(.32,"rgba("+c1+","+(G.decor==="dawn"?.20:.15)+")");
+      grad.addColorStop(.68,"rgba("+c1+","+(G.decor==="dawn"?.13:.10)+")");
+      grad.addColorStop(1,"rgba("+c1+",0)");
+      c.fillStyle=grad;c.beginPath();c.moveTo(-W*.05,y0);
+      c.bezierCurveTo(W*.3,y0-amp,W*.62,y0+amp,W*1.05,y0-amp*.4);
+      c.lineTo(W*1.05,y0+H*.055);c.bezierCurveTo(W*.62,y0+amp+H*.055,W*.3,y0-amp+H*.055,-W*.05,y0+H*.055);
+      c.closePath();c.fill();
+    }
+    if(G.decor==="gilt"){c.strokeStyle="rgba(232,196,118,.16)";c.lineWidth=1;
+      for(var gi=-H;gi<W;gi+=64){c.beginPath();c.moveTo(gi,0);c.lineTo(gi+H,H);c.stroke();}}
+    meta.glows=[{x:W*.3,y:H*.16,r:W*.24,col:"rgba(94,234,212,A)",a:.06,ph:0},
+      {x:W*.74,y:H*.1,r:W*.2,col:"rgba(232,196,118,A)",a:.05,ph:2.1}];
   }else{ /* scan, AP TV */
     c.fillStyle="rgba(255,255,255,.028)";
     for(y=0;y<H;y+=4)c.fillRect(0,y,W,1);

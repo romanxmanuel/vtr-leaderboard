@@ -14,6 +14,24 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 24, 2026
+- Fix the board on phones, add Aurora and Emerald Onyx themes, and
+  make every theme richer with less lag (Roman, Dec 24, 2026). Phone
+  stats are now Office Today full width with the other four in 2x2
+  tiles, QR tiles sit in one compact row, the podium stacks with full
+  amounts and long names wrap, team lanes no longer squeeze off a
+  320px screen, and every phone control is at least 48px. Aurora
+  (navy, teal and violet ribbons) and Emerald Onyx (emerald and warm
+  gilt) join the picker; Christmas, Thanksgiving and Olympus got
+  painted canvas backgrounds like the other themes, muted text got
+  stronger contrast, and the celebration AP tiles are now burgundy
+  split-flap tiles with a gold frame. Lag: backdrop blur removed from
+  the phone dock, music panel, toast and celebration, and small
+  screen particle caps lowered (particles 320 to 220, stars 90 to
+  64) on the existing single 30fps canvas. Rollback: restore
+  index.html from backup branch backup-2026-12-24-pre-mobile-themes
+  in a new commit.
+
 ## Dec 23, 2026
 - Unassigned is not a team card anymore (Roman, Dec 23, 2026). Agents
   with no team no longer rank in the team race. They show as one
