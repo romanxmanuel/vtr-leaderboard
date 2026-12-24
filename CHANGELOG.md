@@ -15,6 +15,10 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 24, 2026
+- Say no deals yet today instead of connecting forever when the
+  board is live and synced but today is still empty (Dot QA,
+  Dec 24, 2026). The error message for a real connection failure
+  is unchanged.
 - Fix the board on phones, add Aurora and Emerald Onyx themes, and
   make every theme richer with less lag (Roman, Dec 24, 2026). Phone
   stats are now Office Today full width with the other four in 2x2

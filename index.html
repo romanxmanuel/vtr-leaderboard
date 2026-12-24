@@ -6498,7 +6498,7 @@ function render(preserveTimer){
     : !TODAY.length||!TEAMS.length ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
     '<h2 class="fd">'+(LOAD_STATE==="error"?window.__vtrThemeDef().quiet:window.__vtrThemeDef().empty)+'</h2>'+
-    '<p>'+(LOAD_STATE==="error"?"Could not reach the live leaderboard yet. Retrying every 15 seconds.":"Connecting to the live leaderboard.")+'</p></main>'
+    '<p>'+(LOAD_STATE==="error"?"Could not reach the live leaderboard yet. Retrying every 15 seconds.":LOAD_STATE==="live"?"No deals posted yet today. The board is live and synced.":"Connecting to the live leaderboard.")+'</p></main>'
     : view==="yesterday"?yesterdayHTML():
     screen==="race"?raceHTML():
     document.documentElement.dataset.theme==="aptv"?classicHTML():boardHTML();
