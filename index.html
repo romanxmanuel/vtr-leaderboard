@@ -5944,7 +5944,7 @@ function monthRailHTML(withId,full){
    '<div class="ap-roll"><div class="ap-rhead">'+
    '<span class="t">'+(full?esc(monthName)+' Month to Date · #1-'+rows.length:'This Month · #1-20')+'</span>'+
    (mo.startDate?'<span class="d">'+fmtDay(mo.startDate)+' - '+fmtDay(mo.endDate)+'</span>':"")+
-   '<span class="tot">'+shortMoney(TOT.month)+' <small>'+TOT.monthDeals+' policies</small></span></div>'+
+   '<span class="tot">'+shortMoney(TOT.month)+' <small>'+TOT.monthDeals+(full?' posted deals':' policies')+'</small></span></div>'+
    (rows.length?'<div class="ap-scroll"><div class="ap-track'+(rows.length<=6?" static":"")+'">'+rollHTML(false)+(rows.length>6?rollHTML(true):"")+'</div></div>'
                :'<div class="ap-empty">No ranked rows in the feed yet.</div>')+
    '</div></section></section>';
@@ -6528,7 +6528,8 @@ var manualScreenChoice=!!explicitViewParam,
 if(explicitViewParam==="month")view="month";
 else if(explicitViewParam==="yesterday")view="yesterday";
 window.__vtrBreakMTD={active:breakMTDActive,etDateKey:etDateKey,
-  get auto(){return autoMonth;},get manual(){return manualScreenChoice;}};
+  get auto(){return autoMonth;},get manual(){return manualScreenChoice;},
+  get explicit(){return !!explicitViewParam;}};
 function applyEmptyTodayDefault(){
   screenDefaultChanged=false;
   if(manualScreenChoice)return;
@@ -8391,6 +8392,11 @@ function pollBoard(){
       window.__vtrPerf.rendersSkipped++;
       var sy=document.querySelector("#asof .synced"),t=etTime(d.generatedAt||d.feedFetchedAt,true);
       if(sy&&t)sy.textContent="\u00b7 board synced "+t+" ET";
+      /* Date boundary on an unchanged feed: a TV left open across
+         Dec 28 midnight ET must still exit the break Month default
+         (and enter it Dec 24) even when no sale changed the feed. */
+      applyEmptyTodayDefault();
+      if(screenDefaultChanged)render();
       return true;
     }
     boardWasFailed=false;
@@ -11609,6 +11615,7 @@ try{
 }catch(e){}
 var knownVersion=-1,lastEventSeq=0,etag=null,firstSync=true;
 var lastState=null,lastCardKey="",lastScrollSeen;
+var lastHubScreen=null,hubScreenSeen=false;
 function curPanel(){
   var el=document.getElementById("vtrMusicPanel");if(!el)return null;
   return !el.classList.contains("open")?"closed":el.classList.contains("mini")?"mini":"open";
@@ -11685,13 +11692,32 @@ function applyState(st){
   try{
     if(st.theme&&window.__vtrTheme&&window.__vtrTheme.current()!==st.theme)
       window.__vtrTheme.apply(st.theme,true);
-    /* Christmas break MTD default: on first sync only, a stale hub
-       screen from before the break does not stomp the MTD opening
-       view. Later shared changes are real manual taps and win. */
-    var breakHold=window.__vtrControlFirstSync&&window.__vtrBreakMTD&&
-      window.__vtrBreakMTD.active()&&!window.__vtrBreakMTD.manual&&st.screen!=="month";
-    if(st.screen&&!breakHold&&document.documentElement.dataset.screen!==st.screen&&
-       window.__vtrSetScreen)window.__vtrSetScreen(st.screen);
+    /* Screen sync (Dot cross-review, Dec 24, 2026): a hub screen
+       value only moves this screen when it actually changed since
+       the last hub value seen here. An unrelated update (theme,
+       volume, panel) still carrying an unchanged stale screen must
+       never reapply it or mark this screen manual. A genuine remote
+       tap changes the value and still propagates to every screen.
+       First sync adoption keeps three guards: an explicit URL
+       screen, period or rail choice wins over the hub; during the
+       Dec 24-27 break an untouched screen opens Month and a stale
+       pre-break hub screen does not stomp it (adopting a hub Month
+       there would mark it manual and trap it past Dec 28, so the
+       break default owns it); and a persisted holiday Month never
+       overrides the fresh daily default once the break is over. */
+    if(st.screen){
+      var B=window.__vtrBreakMTD,adopt;
+      if(window.__vtrControlFirstSync){
+        adopt=!(B&&(B.explicit||B.manual))&&
+          !(B&&B.active())&&
+          !(B&&!B.active()&&st.screen==="month");
+      }else{
+        adopt=!hubScreenSeen||st.screen!==lastHubScreen;
+      }
+      lastHubScreen=st.screen;hubScreenSeen=true;
+      if(adopt&&document.documentElement.dataset.screen!==st.screen&&
+         window.__vtrSetScreen)window.__vtrSetScreen(st.screen);
+    }
     var A=window.VTR_AUDIO;
     if(A){
       var vst=A.state();
@@ -11760,6 +11786,12 @@ function handle(d){
   knownVersion=d.version;
   if(typeof d.eventSeq==="number")lastEventSeq=Math.max(lastEventSeq,d.eventSeq);
   if(changed&&d.updatedBy!==clientId)applyState(d.state);
+  else if(d.state&&d.state.screen){
+    /* Own write or no change: keep the seen hub screen current so a
+       later genuine remote change is measured against the real hub
+       value, not a stale local memory of it. */
+    lastHubScreen=d.state.screen;hubScreenSeen=true;
+  }
   fresh.forEach(function(e){
     if(e.kind==="milestone-replay"&&window.__vtrMilestones)
       window.__vtrMilestones.replay();
@@ -11794,6 +11826,7 @@ window.__vtrControlPublish=function(patch,event){
     .then(function(r){return r.ok?r.json():null;})
     .then(function(d){
       if(d){knownVersion=d.version;
+        if(d.state&&d.state.screen){lastHubScreen=d.state.screen;hubScreenSeen=true;}
         if(typeof d.eventSeq==="number")lastEventSeq=Math.max(lastEventSeq,d.eventSeq);}
       return d;})
     .catch(function(){return null;});

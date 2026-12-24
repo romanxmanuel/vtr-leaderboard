@@ -15,6 +15,13 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 24, 2026
+- Keep the Christmas month board from being switched away by an
+  old shared screen setting (Dot cross-review, Dec 24, 2026). A
+  theme or volume change on another screen no longer reapplies a
+  stale screen value, a real tap on another screen still moves
+  every screen, an explicit link choice wins, and a leftover
+  holiday Month never overrides the Monday daily board. The full
+  Month count now reads posted deals. Numbers unchanged.
 - Show month to date numbers for everyone over the Christmas
   break (Roman, Dec 24, 2026). A fresh load opens on the December
   month to date ranking Dec 24-27 Eastern, Sunday included, with
