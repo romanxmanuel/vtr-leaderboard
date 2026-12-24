@@ -1014,7 +1014,7 @@ html[data-layout=stage] .bar{height:calc(var(--u)*9);margin-top:calc(var(--u)*4)
 html[data-layout=stage] .sleigh{font-size:calc(var(--u)*25);right:calc(var(--u)*-12)}
 html[data-layout=stage] .barspark{font-size:calc(var(--u)*13);top:calc(var(--u)*-8)}
 html[data-layout=stage] .checker{width:calc(var(--u)*12);background-size:calc(var(--u)*8) calc(var(--u)*8)}
-html[data-layout=stage] .notranked{font-size:calc(var(--u)*13);padding-top:calc(var(--u)*6);margin:calc(var(--u)*6) 0 0;flex:none;white-space:nowrap}
+html[data-layout=stage] .notranked{font-size:calc(var(--u)*13);padding-top:calc(var(--u)*6);margin:calc(var(--u)*6) 0 0;flex:none;white-space:normal}
 html[data-layout=stage] .switcher{margin:0;min-height:0}
 html[data-layout=stage] .switcher .row{gap:calc(var(--u)*9);flex-wrap:nowrap}
 html[data-layout=stage] .pill{min-height:calc(var(--u)*43);padding:0 calc(var(--u)*21);font-size:calc(var(--u)*16.5);border-width:calc(var(--u)*2);white-space:nowrap}
@@ -5844,11 +5844,24 @@ function railTabsHTML(active){
   '<button type="button" data-rail="closers" aria-pressed="'+(active==="closers")+'">Closers</button>'+
   '<button type="button" data-rail="month" aria-pressed="'+(active==="month")+'">🔥 Month</button></span>';
 }
+/* Roman, Dec 23, 2026, evening: Unassigned is not a team and never
+   gets a ranked race card. It is one small muted line at the bottom
+   of the team race with the people and their details. Their deals
+   still count in every grand total and on the producer boards. */
+function isUnassignedTeam(name){return !name||String(name).trim().toLowerCase()==="unassigned";}
+function unassignedLineHTML(){
+  var people=(UNASSIGNED.people||[]).slice().sort(function(a,b){return b.alp-a.alp;});
+  if(!people.length&&!UNASSIGNED.deals)
+    return '<p class="notranked">Every agent has a team today.</p>';
+  var parts=people.map(function(e){return esc(e.name)+" "+money(e.alp)+" · "+dl(e.deals);});
+  var total=people.length>1?" · Total "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals):"";
+  return '<p class="notranked">Unassigned: '+(parts.length?parts.join(" · "):money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals))+total+'</p>';
+}
 function raceRailHTML(withId){
   return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race today"><div class="racehead"><h2 class="fd">'+window.__vtrThemeDef().race+'</h2>'+
   '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(TEAMS[0].name)+'</span><span class="co-margin">leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></p>'+railTabsHTML("race")+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
-  '<p class="notranked">'+(UNASSIGNED.deals?"Not ranked: "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals)+" · "+UNASSIGNED.agents+" agents with no team yet.":"Every agent has a team today.")+'</p></section>';
+  unassignedLineHTML()+'</section>';
 }
 function monthRailHTML(withId){
   /* AP TV Top Producers panel, month only, sized to the right half.
@@ -6029,7 +6042,7 @@ function incentivesHTML(){
 function raceHTML(){
   return '<main class="screen race-screen" aria-label="Team race screen"><div class="screenhead"><h2 class="fd">'+window.__vtrThemeDef().raceScreen+'</h2>'+
   '<span class="redpill fd" role="status">'+esc(TEAMS[0].name)+' leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></div><div class="biglanes">'+
-  TEAMS.map(function(t,i){return laneHTML(t,i,true);}).join("")+'</div><h3 class="fd">🏆 Andrew\'s Office Incentives</h3>'+
+  TEAMS.map(function(t,i){return laneHTML(t,i,true);}).join("")+'</div>'+unassignedLineHTML()+'<h3 class="fd">🏆 Andrew\'s Office Incentives</h3>'+
   incentivesHTML()+'</main>';
 }
 function closersPanel(title,entries,total,deals,period,note){
@@ -8201,6 +8214,7 @@ function applyBoard(d,failed){
       color:REF_TEAMCOLOR[t.name]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
       mvp:t.topAgentName||null,mvpAlp:num(t.topAgentAlp)};});
   TEAMCOLOR={};TEAMS.forEach(function(t){TEAMCOLOR[t.name]=t.color;});
+  TEAMS=TEAMS.filter(function(t){return !isUnassignedTeam(t.name);});
   var today=d.today||{};
   TOT={today:num(today.alp),deals:num(today.deals),
     avg:num(today.deals)?num(today.alp)/num(today.deals):0,
@@ -8220,9 +8234,11 @@ function applyBoard(d,failed){
   RECENT=Array.isArray(d.recentSales)?d.recentSales:[];
   AGENT_NOTES=(d.agentNotes&&typeof d.agentNotes==="object"&&!Array.isArray(d.agentNotes))?d.agentNotes:{};
   LATEST=d.latestSale||null;
-  UNASSIGNED={alp:d.unassignedToday?num(d.unassignedToday.alp):0,
-    deals:d.unassignedToday?num(d.unassignedToday.deals):0,
-    agents:TODAY.filter(function(p){return !p.team;}).length};
+  var unPeople=TODAY.filter(function(p){return isUnassignedTeam(p.team);})
+    .map(function(p){return {name:p.name,alp:p.alp,deals:p.deals};});
+  UNASSIGNED={alp:d.unassignedToday?num(d.unassignedToday.alp):unPeople.reduce(function(a,e){return a+e.alp;},0),
+    deals:d.unassignedToday?num(d.unassignedToday.deals):unPeople.reduce(function(a,e){return a+e.deals;},0),
+    agents:unPeople.length,people:unPeople};
 
   applyEmptyTodayDefault();
   var _yp=document.getElementById("vYday");if(_yp)_yp.textContent="📅 "+ydayLabel();

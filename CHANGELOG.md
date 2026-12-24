@@ -14,6 +14,14 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 23, 2026
+- Unassigned is not a team card anymore (Roman, Dec 23, 2026). Agents
+  with no team no longer rank in the team race. They show as one
+  small line at the bottom of the race with names, AP and deals, and
+  their deals still count in every total and on the producer boards.
+  Rollback: restore index.html from backup branch
+  backup-2026-12-23-pre-unassigned-line in a new commit.
+
 ## Dec 22, 2026
 - Fix Olympus theme header squeezed under the top cards and polish all
   themes (Roman, Dec 22, 2026). Olympus hid the lights and bell lane,
