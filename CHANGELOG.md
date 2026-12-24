@@ -15,6 +15,15 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 24, 2026
+- Tap the big month number to play the celebration (Roman, Dec 24,
+  2026). The gold month to date pill is now a glowing button that
+  says Tap to celebrate and replays the month celebration with the
+  exact posted AP in split-flap digits and the posted deal count,
+  clearly labeled month to date on every screen, never a fake sale.
+  Producer amounts tap into their own celebration as before, with
+  clearer labels. The celebration got burgundy and plum bokeh, a
+  gold light sweep and a refined burst. Numbers unchanged. Rollback
+  branch backup-2026-12-24-pre-celebration-tap.
 - Keep the Christmas month board from being switched away by an
   old shared screen setting (Dot cross-review, Dec 24, 2026). A
   theme or volume change on another screen no longer reapplies a

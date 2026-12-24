@@ -5911,6 +5911,22 @@ function raceRailHTML(withId){
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
   unassignedLineHTML()+'</section>';
 }
+
+/* Month aggregate pill (Roman, Dec 24, 2026): a true button that
+   replays the month celebration for the exact posted AP and posted
+   deal count in the feed. Zero month means disabled, no fake amount
+   celebration. The hub event kind stays month-celebration, clearly
+   labeled month to date on every screen, never a sale. */
+function monthPillHTML(monthName){
+  var label=(monthName?monthName+" ":"")+"month to date";
+  if(!isFinite(TOT.month)||TOT.month<=0)
+    return '<button type="button" class="ap-period ap-period-btn" disabled aria-label="'+esc(label)+', no posted deals yet">'+
+     '<span class="ap-period-amt">'+money(0)+' AP</span><span class="ap-period-cue">No posted deals yet</span></button>';
+  return '<button type="button" class="ap-period ap-period-btn" data-month-celebrate="1" title="Tap to celebrate '+esc(label)+'"'+
+   ' aria-label="Tap to celebrate '+esc(label)+': '+moneyCents(TOT.month)+' posted AP, '+TOT.monthDeals+' posted deals">'+
+   '<span class="ap-period-amt">'+money(TOT.month)+' AP</span>'+
+   '<span class="ap-period-cue" aria-hidden="true">✦ Tap to celebrate</span></button>';
+}
 function monthRailHTML(withId,full){
   /* AP TV Top Producers panel, month only, sized to the right half.
      MONTHRANKED and TOT.month are VTR Winter Park WhatsApp posts only. */
@@ -5939,7 +5955,7 @@ function monthRailHTML(withId,full){
   return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race month-rail" aria-label="Top producers for the month">'+
    '<section class="ap-panel" aria-label="Top producers">'+
    '<div class="ap-phead"><h2>Top Producers</h2><span class="ap-month">'+esc(monthName)+(full?' Month to Date':'')+'</span>'+
-   '<span class="ap-period">'+money(TOT.month)+' AP</span>'+(full?'':railTabsHTML("month"))+'</div>'+
+   monthPillHTML(monthName)+(full?'':railTabsHTML("month"))+'</div>'+
    (podium?'<div class="ap-podium">'+podium+'</div>':'<div class="ap-empty">Month totals in the feed. Ranked producers show here when sent.</div>')+
    '<div class="ap-roll"><div class="ap-rhead">'+
    '<span class="t">'+(full?esc(monthName)+' Month to Date · #1-'+rows.length:'This Month · #1-20')+'</span>'+
@@ -6147,7 +6163,7 @@ function apFace(e){
 function apBtn(e,period,cls,inner,label){
   return '<button type="button" class="'+cls+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+
    '" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+period+
-   '" aria-label="'+esc(label||("Replay the celebration for "+e.name))+'">'+inner+'</button>';
+   '" aria-label="'+esc(label||("Replay the celebration for "+e.name+", "+period+", "+money(e.alp)+" AP, "+e.deals+(e.deals===1?" deal":" deals")))+'">'+inner+'</button>';
 }
 function daysBetween(a,b){
   var x=Date.parse(a+"T12:00:00"),y=Date.parse(b+"T12:00:00");
@@ -6230,7 +6246,7 @@ function classicHTML(){
   var pmeta=period==="week"?wk:mo;
   var right='<section class="ap-panel" aria-label="Top producers">'+
    '<div class="ap-phead"><h2>Top Producers</h2><span class="ap-month">'+esc(monthName)+'</span>'+
-   '<span class="ap-period">'+money(TOT.month)+' AP</span></div>'+
+   monthPillHTML(monthName)+'</div>'+
    (podium?'<div class="ap-podium">'+podium+'</div>':'<div class="ap-empty">Month totals in the feed. Ranked producers show here when sent.</div>')+
    '<div class="ap-roll"><div class="ap-rhead"><span class="ap-dots"><i class="'+(period==="week"?"on":"")+'"></i><i class="'+(period==="month"?"on":"")+'"></i></span>'+
    '<span class="t">'+(period==="week"?"This Week":"This Month")+' · '+(period==="week"?"#4-20":"#1-20")+'</span>'+
@@ -7831,7 +7847,7 @@ function monthCelebrationHTML(){
   var d=mo.startDate?new Date(mo.startDate+"T12:00:00"):new Date();
   var monthName=isNaN(d)?"This month":d.toLocaleDateString("en-US",{month:"long",year:"numeric"});
   var sparks="";
-  for(var i=0;i<72;i++)
+  for(var i=0;i<56;i++)
     sparks+='<span class="ms-spark" aria-hidden="true" style="left:'+((i*29.3+3)%96)+
      '%;top:'+((i*17.9+4)%88)+'%;font-size:'+(15+(i%5)*9)+
      'px;animation-delay:'+((i%11)*.19)+'s">✦</span>';
@@ -7840,16 +7856,26 @@ function monthCelebrationHTML(){
     conf+='<span class="ms-confetti" aria-hidden="true" style="left:'+((j*31.7+2)%97)+
      '%;background:'+cols[j%cols.length]+';animation-delay:'+((j%10)*.23)+
      's;animation-duration:'+(2.7+(j%5)*.45)+'s"></span>';
-  return '<div class="milestone ms-month" role="status" aria-label="Month to date celebration, '+
-   moneyCents(TOT.month)+' submitted AP this month, '+dl(TOT.monthDeals)+'">'+
-   '<span class="ms-rays" aria-hidden="true"></span><span class="ms-sheen" aria-hidden="true"></span><span class="ms-gloss" aria-hidden="true"></span><span class="ms-glass" aria-hidden="true"></span>'+sparks+conf+
+  var monthOnly=isNaN(d)?"This month":d.toLocaleDateString("en-US",{month:"long"});
+  var bokeh="";var bokehAt=[[6,12,120],[88,8,150],[78,74,190],[12,80,170],[46,6,90],[94,44,110],[2,48,100],[62,90,130],[30,92,96],[70,30,80],[22,30,72],[54,64,88]];
+  for(var b2=0;b2<bokehAt.length;b2++)
+    bokeh+='<span class="ms-bokeh" aria-hidden="true" style="left:'+bokehAt[b2][0]+'%;top:'+bokehAt[b2][1]+'%;width:'+bokehAt[b2][2]+'px;height:'+bokehAt[b2][2]+'px;animation-delay:'+(b2*.55)+'s"></span>';
+  var exact=moneyCents(TOT.month),flip="",fn=0;
+  for(var fi=0;fi<exact.length;fi++){
+    var fc=exact[fi];
+    if(fc===","||fc===".")flip+='<span class="fsep" aria-hidden="true">'+fc+'</span>';
+    else flip+='<span class="ftile'+(fc==="$"?" fcur":"")+'" aria-hidden="true" style="--fi:'+(fn++)+'">'+fc+'</span>';
+  }
+  flip+='<span class="caplab" aria-hidden="true">AP</span>';
+  return '<div class="milestone ms-month" role="status" aria-label="'+esc(monthOnly)+' month to date celebration, '+
+   moneyCents(TOT.month)+' posted AP, '+TOT.monthDeals+' posted deals">'+
+   '<span class="ms-rays" aria-hidden="true"></span>'+bokeh+'<span class="ms-burst" aria-hidden="true"></span><span class="ms-sheen" aria-hidden="true"></span><span class="ms-gloss" aria-hidden="true"></span><span class="ms-glass" aria-hidden="true"></span>'+sparks+conf+
    '<div class="ms-copy">'+
-   '<div class="ms-kick">/// VTR Winter Park. '+esc(monthName)+'</div>'+
-   '<div class="ms-head">A '+money(TOT.month)+' month</div>'+
-   '<div class="ms-amt">'+moneyCents(TOT.month)+'</div>'+
-   '<p class="ms-sub">Submitted AP in VTR Winter Park this month. '+dl(TOT.monthDeals)+
-     ' on the board so far. Every deal from here builds the month.</p>'+
-   '<span class="ms-pill">Month to date</span></div>'+
+   '<div class="ms-kick">/// VTR Winter Park · '+esc(monthName)+' · Month to date</div>'+
+   '<div class="ms-head">'+esc(monthOnly)+' month to date</div>'+
+   '<div class="ms-flip" role="img" aria-label="'+moneyCents(TOT.month)+' AP">'+flip+'</div>'+
+   '<p class="ms-sub">'+TOT.monthDeals+' posted deals on the board so far. Submitted AP in VTR Winter Park this month. Every deal from here builds the month.</p>'+
+   '<span class="ms-pill">'+esc(monthOnly)+' MTD · posted deals</span></div>'+
    '<span class="ms-threshold">'+esc(monthName)+'</span></div>';
 }
 function startMonthCelebration(){
@@ -7880,6 +7906,7 @@ document.addEventListener("click",function(ev){
 document.addEventListener("keydown",function(ev){
   if(ev.key!=="Enter"&&ev.key!==" ")return;
   var t=ev.target&&ev.target.closest?ev.target.closest("[data-month-celebrate]"):null;
+  if(t&&t.tagName==="BUTTON")return; /* native button: Enter/Space fire click once */
   if(t){ev.preventDefault();replayMonthCelebration();
     if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"month-celebration"});}
 });
@@ -8903,6 +8930,76 @@ html[data-layout=portrait] body #vtrAudioDock{left:50%;bottom:calc(8px + env(saf
 html[data-layout=portrait] body #vtrMusicPanel{bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 84px);overflow:auto}
 html[data-layout=phone] body #vtrMusicPanel{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 86px)!important;overflow:auto}
 html:not([data-layout=stage]) .hist-link{min-height:44px;display:inline-flex;align-items:center}
+
+/* Tap the big number (Roman, Dec 24, 2026): the month aggregate pill
+   is a real button with a gold pulse and shimmer so it reads tappable
+   at a glance. It fires the existing month celebration replay, exact
+   posted AP and posted deals, never a fake sale. */
+button.ap-period-btn{position:relative;overflow:hidden;isolation:isolate;min-height:44px;max-width:100%;
+ display:inline-flex;align-items:center;justify-content:center;gap:.55em;flex-wrap:wrap;text-align:center;
+ border:1.5px solid rgba(255,243,196,.9);cursor:pointer;
+ background:linear-gradient(180deg,#f7dc8e,#e3b94e 55%,#c9962e);color:#241a05;
+ box-shadow:0 0 0 1px rgba(120,84,16,.35),0 6px 22px rgba(0,0,0,.35),0 0 18px rgba(232,196,106,.55),inset 0 1px 0 rgba(255,255,255,.8);
+ animation:apPillGlow 2.6s ease-in-out infinite;transition:transform .16s ease,filter .16s ease}
+button.ap-period-btn:before{content:"";position:absolute;inset:-40% -70%;z-index:0;pointer-events:none;
+ background:linear-gradient(104deg,transparent 40%,rgba(255,255,244,.0) 46%,rgba(255,255,244,.75) 50%,rgba(255,246,210,.25) 54%,transparent 60%);
+ animation:apPillShimmer 3.4s cubic-bezier(.4,0,.2,1) infinite}
+button.ap-period-btn>*{position:relative;z-index:1}
+.ap-period-cue{font-size:.62em;font-weight:850;letter-spacing:.14em;opacity:.82;white-space:nowrap}
+button.ap-period-btn:hover{filter:brightness(1.07)}
+button.ap-period-btn:active{transform:scale(.97);filter:brightness(1.12)}
+button.ap-period-btn:focus-visible{outline:3px solid #fff3c4;outline-offset:3px;box-shadow:0 0 0 5px rgba(36,26,5,.55),0 0 26px rgba(232,196,106,.9)}
+button.ap-period-btn:disabled{cursor:default;animation:none;filter:saturate(.35) brightness(.92);box-shadow:none}
+button.ap-period-btn:disabled:before{display:none}
+@keyframes apPillGlow{0%,100%{box-shadow:0 0 0 1px rgba(120,84,16,.35),0 6px 22px rgba(0,0,0,.35),0 0 14px rgba(232,196,106,.45),inset 0 1px 0 rgba(255,255,255,.8)}
+ 50%{box-shadow:0 0 0 1px rgba(120,84,16,.35),0 6px 24px rgba(0,0,0,.35),0 0 30px rgba(244,205,109,.85),inset 0 1px 0 rgba(255,255,255,.9)}}
+@keyframes apPillShimmer{0%{transform:translateX(-46%)}55%,100%{transform:translateX(46%)}}
+/* Producer amounts already sit inside celebration buttons; a soft
+   lift on hover or focus says the whole card, amount included, taps. */
+button[data-celebrate] .ap-amt,button[data-celebrate] .amt,button[data-celebrate] .closer-ap,button[data-celebrate] .top5-ap{transition:filter .16s ease,text-shadow .16s ease}
+button[data-celebrate]:hover .ap-amt,button[data-celebrate]:focus-visible .ap-amt,
+button[data-celebrate]:hover .amt,button[data-celebrate]:focus-visible .amt,
+button[data-celebrate]:hover .closer-ap,button[data-celebrate]:focus-visible .closer-ap,
+button[data-celebrate]:hover .top5-ap,button[data-celebrate]:focus-visible .top5-ap{filter:brightness(1.18);text-shadow:0 0 16px rgba(232,196,106,.75)}
+/* Month celebration, cinematic pass: soft burgundy and plum bokeh
+   over the brushed gold, one refined burst ring, a stronger gold
+   light sweep, and exact split-flap digits including cents. Theme
+   accent tints the sweep and tile edge; type stays dark on gold. */
+.milestone.ms-month{background:
+  radial-gradient(46% 38% at 16% 88%,rgba(123,33,50,.34),transparent 70%),
+  radial-gradient(42% 36% at 88% 12%,rgba(88,44,110,.30),transparent 70%),
+  radial-gradient(90% 70% at 68% 18%,rgba(255,252,232,.95),rgba(255,240,190,.35) 42%,transparent 68%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 1px,transparent 1px 3px,rgba(120,84,16,.05) 3px 4px,transparent 4px 7px),
+  linear-gradient(112deg,#c9962e 0%,#e9c15c 26%,#f7dc8e 48%,#e3b94e 68%,#c08d24 100%)}
+.ms-bokeh{position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(2px);
+ background:radial-gradient(circle at 38% 34%,rgba(255,243,196,.85),rgba(123,33,50,.42) 55%,rgba(88,44,110,.18) 78%,transparent 82%);
+ animation:msBokeh 7s ease-in-out infinite alternate}
+@keyframes msBokeh{from{transform:translateY(10px) scale(.94);opacity:.5}to{transform:translateY(-14px) scale(1.06);opacity:.9}}
+.ms-burst{position:absolute;left:50%;top:46%;width:min(72vmin,760px);aspect-ratio:1;z-index:0;pointer-events:none;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,rgba(255,252,225,.55) 0deg 2deg,transparent 2deg 14deg);
+ -webkit-mask:radial-gradient(circle,transparent 34%,#000 52%,transparent 72%);mask:radial-gradient(circle,transparent 34%,#000 52%,transparent 72%);
+ animation:msBurst 1.5s cubic-bezier(.16,1,.3,1) .18s both}
+@keyframes msBurst{from{transform:translate(-50%,-50%) scale(.55) rotate(-8deg);opacity:0}45%{opacity:.85}to{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:.32}}
+.milestone.ms-month .ms-gloss{background:linear-gradient(104deg,transparent 36%,rgba(255,255,244,0) 43%,rgba(255,255,244,.92) 50%,rgba(255,214,120,.4) 55%,transparent 63%)}
+.ms-flip{display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(3px,.55vw,9px);margin-top:2.6vh;max-width:100%}
+.ms-flip .ftile{min-width:0;padding:.14em .1em .11em;font-size:clamp(30px,7.4vw,118px);line-height:1;
+ border-color:rgba(255,243,196,.92);box-shadow:0 16px 34px rgba(74,40,4,.42),0 0 26px rgba(232,196,106,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.ms-flip .fsep{font-size:clamp(26px,6vw,96px);color:#3d0f20;padding-bottom:.06em}
+.ms-flip .caplab{font-size:clamp(13px,1.5vw,24px);letter-spacing:.22em;font-weight:850;color:rgba(38,28,6,.85);margin-left:.35em}
+@media(max-width:700px){.ms-kick{font-size:10px;letter-spacing:.18em;line-height:1.7;white-space:normal}.ms-flip .ftile{font-size:clamp(24px,8.6vw,44px)}.ms-flip .fsep{font-size:clamp(20px,7vw,36px)}
+ .milestone.ms-month .ms-head{font-size:11vw}}
+/* Single celebration gold sweep across the copy half, staged once. */
+#celebrate .cinfo:after{content:"";position:absolute;inset:-20% -60%;z-index:1;pointer-events:none;
+ background:linear-gradient(104deg,transparent 40%,rgba(255,243,196,0) 46%,rgba(255,243,196,.34) 50%,rgba(232,196,106,.12) 54%,transparent 60%);
+ animation:msgloss 2.4s cubic-bezier(.4,0,.2,1) .35s both}
+@media(prefers-reduced-motion:reduce){
+ button.ap-period-btn,button.ap-period-btn:before,.ms-bokeh,.ms-burst,#celebrate .cinfo:after{animation:none!important}
+ button.ap-period-btn:before,.ms-burst,#celebrate .cinfo:after{display:none!important}
+ .ms-bokeh{opacity:.45}}
+html[data-layout=stage] button.ap-period-btn,html[data-layout=portrait] button.ap-period-btn{min-height:44px}
+html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;line-height:1.15}
+@media(max-width:360px){html[data-layout=phone] button.ap-period-btn{font-size:17px;padding:8px 12px;gap:.4em}}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
