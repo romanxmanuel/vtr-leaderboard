@@ -6606,6 +6606,7 @@ function rollShownAll(){
    screen the loop parks itself and a slow watcher restarts it. */
 var rollPos=0,rollRaf=0,rollMiss=0,rollWatch=0;
 function driveRoll(now){
+  if(document.documentElement.dataset.layout==="phone"){rollDone=true;rollRaf=0;return;}
   rollRaf=requestAnimationFrame(driveRoll);
   var sc=document.querySelector(".ap-scroll");
   var tr=sc?sc.querySelector(".ap-track"):null;
@@ -8630,6 +8631,35 @@ html[data-layout=phone] .metrics-table th:first-child{width:38%}
 html[data-layout=phone] .metrics-table .mcol-callsToday{width:28%}
 html[data-layout=phone] .metrics-table .mcol-closeRate{width:22%}
 html[data-layout=phone] .metrics-table .mcol-checkedIn{width:12%}
+
+/* Mobile fix, Dec 23, 2026 (Roman's iPhone screenshots): month list
+   rendered mid-scroll, producer cards giant, hero full-height,
+   music panel overlapping the dock. Phone only, desktop untouched. */
+html[data-layout=phone] .month-rail .ap-scroll{overflow:visible!important;max-height:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+html[data-layout=phone] .month-rail .ap-track{animation:none!important;transform:none!important}
+html[data-layout=phone] .month-rail .ap-dup{display:none!important}
+html[data-layout=phone] .ap-podium{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:10px!important}
+html[data-layout=phone] .ap-pcard{padding:7px 4px 0!important}
+html[data-layout=phone] .ap-pcard .ap-photo{height:82px!important;min-height:0!important}
+html[data-layout=phone] .ap-pcard .ap-name{font-size:13px!important;line-height:1.15}
+html[data-layout=phone] .ap-pcard .ap-amt{font-size:17px!important}
+html[data-layout=phone] .ap-pcard .ap-meta{font-size:10px!important}
+html[data-layout=phone] .ap-pcard .ap-cap{padding:6px 2px 8px!important}
+html[data-layout=phone] .tablesplit{display:flex!important;flex-direction:column!important;gap:12px!important}
+html[data-layout=phone] .bt .tablegrid{display:flex!important;flex-direction:column!important;gap:7px!important}
+html[data-layout=phone] .bt .card{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:58px!important;height:auto!important;padding:8px 11px 8px 9px!important;text-align:left!important;width:100%}
+html[data-layout=phone] .bt .card .facewrap{width:40px!important;height:40px!important;flex:none}
+html[data-layout=phone] .bt .card .rk{position:static!important;width:26px;height:26px;font-size:12px;flex:none}
+html[data-layout=phone] .bt .card .cr{display:none!important}
+html[data-layout=phone] .kids-table .card{min-height:54px!important}
+html[data-layout=phone] .top5-photo{min-height:120px!important}
+html[data-layout=phone] .top5-card.r1 .top5-photo{min-height:140px!important}
+html[data-layout=phone] body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+html[data-layout=phone] body #vtrMusicPanel.mini{display:none!important}
+html[data-layout=phone] body #vtrMusicPanel{left:10px!important;right:10px!important;width:auto!important;bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 76px)!important}
+html[data-layout=phone] body #vtrAudioDock{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:90}
+html[data-layout=phone] #santa .art{width:104px!important}
+html[data-layout=phone] .bubble{font-size:12px!important;max-width:138px!important;padding:7px 9px!important}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
