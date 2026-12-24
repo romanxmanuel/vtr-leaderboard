@@ -15,6 +15,13 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 24, 2026
+- Stop the bottom bar covering the ticker and music panel on
+  shorter screens (Dot QA, Dec 24, 2026). The sound dock now sits
+  in its own reserved band under the past-day row, the music panel
+  opens above the switcher and ticker with its own scroll, and
+  phone and portrait reserve room so the ticker scrolls clear.
+  Calls from a prior day now say the date, like Calls Taken
+  Dec 23, instead of Calls Taken Today. Counts unchanged.
 - Say no deals yet today instead of connecting forever when the
   board is live and synced but today is still empty (Dot QA,
   Dec 24, 2026). The error message for a real connection failure

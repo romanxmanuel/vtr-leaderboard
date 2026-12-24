@@ -5621,12 +5621,26 @@ function callsTakenToday(){
   });
   return seen?sum:null;
 }
+/* Display only (Dec 24, 2026): when the metrics snapshot is from a
+   prior ET day, say so instead of implying those calls happened
+   today. Source, definitions and counts are untouched. */
+function callsDayLabel(m){
+  var today="Calls Taken Today";
+  if(!m||!m.generatedAt)return {label:today,stale:false,short:"today"};
+  var d=new Date(m.generatedAt);
+  if(isNaN(d))return {label:today,stale:false,short:"today"};
+  var fmt=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"});
+  if(fmt.format(d)===fmt.format(new Date()))return {label:today,stale:false,short:"today"};
+  var short=d.toLocaleDateString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric"});
+  return {label:"Calls Taken "+short,stale:true,short:short};
+}
 function renderStats(){
   var calls=callsTakenToday();
+  var callsLabel=callsDayLabel((typeof METRICS!=="undefined"&&METRICS)||window.__vtrLastMetrics).label;
   document.getElementById("stats").innerHTML=[
    ["Office Today",money(TOT.today),1,1],["Deals",TOT.deals,0],
    ["On The Board",TOT.agents,0],["Avg Ticket",money(TOT.avg),0],
-   ["Calls Taken Today",calls==null?"—":calls,0]].map(function(x){
+   [callsLabel,calls==null?"—":calls,0]].map(function(x){
     /* The Office Today stat carries data-ms-replay: tapping it replays
        today's milestone celebration (see replayMilestone). */
     return '<div class="stat"'+(x[3]?' data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration"':"")+'><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
@@ -6386,8 +6400,9 @@ function metricsHTML(){
   });
   /* Calls taken today and close rate always show, dashing what the
      portal does not expose for an agent. Checked in shows only when sent. */
+  var dayLabel=callsDayLabel(METRICS);
   var cols=[
-    ["callsToday","Calls Taken Today",function(a){var n=metricNum(a.callsToday);return n==null?null:esc(n);}],
+    ["callsToday",dayLabel.label,function(a){var n=metricNum(a.callsToday);return n==null?null:esc(n);}],
     ["closeRate","Close rate",function(a){var v=closeRateHTML(a);return v==null?null:esc(v);}]
   ];
   if(agents.some(function(a){return a.checkedIn!=null;}))
@@ -6399,7 +6414,7 @@ function metricsHTML(){
   }
   var meta='<div class="metrics-meta">'+
     (METRICS.source?'<span>Source: <b>'+esc(METRICS.source)+'</b></span>':"")+
-    '<span>Calls Taken Today: <b>VTR</b></span>'+
+    '<span>'+esc(dayLabel.label)+': <b>VTR</b></span>'+
     (asof?'<span>As of <b>'+esc(asof)+'</b></span>':"")+
     (METRICS.stale?'<span class="staleflag">STALE</span>':"")+
     '<span>'+agents.length+' agents</span></div>';
@@ -6422,7 +6437,7 @@ function metricsHTML(){
   }
   return '<main class="screen metrics-screen" aria-label="Calls">'+head+meta+
     '<div class="metrics-cols">'+table(agents.slice(0,half))+table(agents.slice(half))+'</div>'+
-    '<div class="metrics-foot"><b>Close rate</b> is WhatsApp deals today divided by calls taken today. '+
+    '<div class="metrics-foot"><b>Close rate</b> is WhatsApp deals divided by calls taken '+(dayLabel.stale?'on '+esc(dayLabel.short):'today')+'. '+
     'WhatsApp deals can come from other lead sources too, so a close rate can go over 100%. '+
     'A dash means the portal does not show it for that agent.</div>'+
     '</main>'; /* cache notes stay in the JSON, never dumped on the TV */
@@ -8816,6 +8831,24 @@ html[data-layout=phone] #celebrate{backdrop-filter:none;-webkit-backdrop-filter:
  html[data-layout=phone] .stat .v{font-size:19px}
  html[data-layout=phone] .stat:first-child .v{font-size:29px}
 }
+/* Height and safe-area dock spacing (Dec 24, 2026). The fixed audio
+   dock sat at bottom:92px, which lands on the switcher row at laptop
+   heights and on the ticker at 1080p, and the music panel covered
+   the ticker and switcher when open. Stage now reserves a dock band
+   under the past-day row inside the 100dvh grid, the dock lives in
+   that band, and the panel opens above the whole bottom chrome
+   (switcher, bell lane, ticker, past-day) with its own scroll.
+   Phone and portrait keep scrolling, with the panel clear of the
+   dock and end-of-page reserve so the ticker scrolls clear. */
+html,body{overflow-x:clip}
+html[data-layout=stage] .wrap{padding-bottom:calc(var(--safe-y) + 52px + env(safe-area-inset-bottom,0px))}
+html[data-layout=stage] body #vtrAudioDock{left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+html[data-layout=stage] body #vtrMusicPanel{bottom:calc(110px + var(--u)*175 + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 122px - var(--u)*175);overflow:auto}
+html[data-layout=portrait] body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html[data-layout=portrait] body #vtrAudioDock{left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+html[data-layout=portrait] body #vtrMusicPanel{bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 84px);overflow:auto}
+html[data-layout=phone] body #vtrMusicPanel{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 86px)!important;overflow:auto}
+html:not([data-layout=stage]) .hist-link{min-height:44px;display:inline-flex;align-items:center}
 </style>
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
