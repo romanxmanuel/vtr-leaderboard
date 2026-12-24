@@ -2682,6 +2682,15 @@ html:is([data-theme=minimal],[data-theme=marble]) .railtabs button[aria-pressed=
 html[data-layout=phone] .railtabs{display:none}
 html[data-layout=phone] .month-rail{order:4}
 html[data-layout=phone] .month-rail .ap-phead{flex-wrap:wrap}
+/* Christmas break MTD default (Roman, Dec 24, 2026): the existing
+   month panel takes the whole main area Dec 24-27 ET, then the
+   daily default returns on its own Dec 28. Same panel, same data,
+   every ranked producer in the roll instead of the rail top 20. */
+.mtdmain{height:100%;min-height:0;display:flex}
+.mtdmain .month-rail{flex:1;min-width:0;min-height:0}
+.mtdmain .ap-track{animation-duration:75s}
+html[data-layout=phone] .mtdmain{height:auto}
+html[data-layout=stage][data-screen=month] #main{min-height:0}
 /* AP TV celebration: silver card, circular photo, money rain. Our
    longer timing, notes, split screen and cha-ching still win. */
 html[data-theme=aptv] .ccard{padding-top:calc(var(--cu)*52)}
@@ -4011,6 +4020,7 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
       <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
+      <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
@@ -5901,7 +5911,7 @@ function raceRailHTML(withId){
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
   unassignedLineHTML()+'</section>';
 }
-function monthRailHTML(withId){
+function monthRailHTML(withId,full){
   /* AP TV Top Producers panel, month only, sized to the right half.
      MONTHRANKED and TOT.month are VTR Winter Park WhatsApp posts only. */
   var mo=BOARD_META.month||{};
@@ -5916,7 +5926,7 @@ function monthRailHTML(withId){
   /* Roman, Dec 17, 2026, evening: the roll itself starts at #1, not
      #4. The podium above still shows the top 3, and the scroll now
      repeats them on its way through everyone, #1 to #20. */
-  var rows=MONTHRANKED.slice(0,20);
+  var rows=full?MONTHRANKED:MONTHRANKED.slice(0,20);
   var maxRow=Math.max(1,rows.length?rows[0].alp:1);
   function rollHTML(dup){
     return rows.map(function(e,i){
@@ -5928,16 +5938,19 @@ function monthRailHTML(withId){
   }
   return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race month-rail" aria-label="Top producers for the month">'+
    '<section class="ap-panel" aria-label="Top producers">'+
-   '<div class="ap-phead"><h2>Top Producers</h2><span class="ap-month">'+esc(monthName)+'</span>'+
-   '<span class="ap-period">'+money(TOT.month)+' AP</span>'+railTabsHTML("month")+'</div>'+
+   '<div class="ap-phead"><h2>Top Producers</h2><span class="ap-month">'+esc(monthName)+(full?' Month to Date':'')+'</span>'+
+   '<span class="ap-period">'+money(TOT.month)+' AP</span>'+(full?'':railTabsHTML("month"))+'</div>'+
    (podium?'<div class="ap-podium">'+podium+'</div>':'<div class="ap-empty">Month totals in the feed. Ranked producers show here when sent.</div>')+
    '<div class="ap-roll"><div class="ap-rhead">'+
-   '<span class="t">This Month · #1-20</span>'+
+   '<span class="t">'+(full?esc(monthName)+' Month to Date · #1-'+rows.length:'This Month · #1-20')+'</span>'+
    (mo.startDate?'<span class="d">'+fmtDay(mo.startDate)+' - '+fmtDay(mo.endDate)+'</span>':"")+
    '<span class="tot">'+shortMoney(TOT.month)+' <small>'+TOT.monthDeals+' policies</small></span></div>'+
    (rows.length?'<div class="ap-scroll"><div class="ap-track'+(rows.length<=6?" static":"")+'">'+rollHTML(false)+(rows.length>6?rollHTML(true):"")+'</div></div>'
                :'<div class="ap-empty">No ranked rows in the feed yet.</div>')+
    '</div></section></section>';
+}
+function monthBoardHTML(){
+  return '<main class="mtdmain" aria-label="Month to date producers">'+monthRailHTML(false,true)+'</main>';
 }
 /* Week and Month Top Closers plus totals (Roman, Dec 16, 2026).
    WhatsApp deal posts only, straight from board.json weekRanked and
@@ -6492,11 +6505,41 @@ var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen
    today deal returns an untouched board to Board before its celebration
    overlay fires. Any tab click in this session, or an explicit
    ?screen= choice, is manual and is never overridden. */
-var manualScreenChoice=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0,
-    autoYesterday=false,screenDefaultChanged=false;
+/* Christmas break MTD default (Roman, Dec 24, 2026, 11:04 AM): no
+   sales and no dialer until after Christmas, so a fresh load opens
+   on December month to date for everyone Dec 24-27 Eastern, Sunday
+   included. Mon Dec 28, 2026 ET the normal daily default returns on
+   its own, including on a TV left open across midnight, because
+   this runs on every feed poll. Eastern date, never viewer local.
+   Any manual tab or period click, and any explicit screen, rail or
+   period URL param, wins and is never overridden back. The forced
+   MTD pick is session state only, nothing is saved to preferences. */
+function etDateKey(now){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",
+    year:"numeric",month:"2-digit",day:"2-digit"}).format(now||new Date());
+}
+function breakMTDActive(now){
+  var d=etDateKey(now);
+  return d>="2026-12-24"&&d<="2026-12-27";
+}
+var explicitViewParam=BOARD_PARAMS.get("screen")||BOARD_PARAMS.get("period")||BOARD_PARAMS.get("rail");
+var manualScreenChoice=!!explicitViewParam,
+    autoYesterday=false,autoMonth=false,screenDefaultChanged=false;
+if(explicitViewParam==="month")view="month";
+else if(explicitViewParam==="yesterday")view="yesterday";
+window.__vtrBreakMTD={active:breakMTDActive,etDateKey:etDateKey,
+  get auto(){return autoMonth;},get manual(){return manualScreenChoice;}};
 function applyEmptyTodayDefault(){
   screenDefaultChanged=false;
   if(manualScreenChoice)return;
+  if(breakMTDActive()&&MONTHRANKED.length){
+    if(view!=="month"||screen!=="board")screenDefaultChanged=true;
+    view="month";screen="board";autoMonth=true;autoYesterday=false;
+    return;
+  }
+  if(autoMonth){
+    view="live";screen="board";autoMonth=false;screenDefaultChanged=true;
+  }
   if(TOT.deals===0&&YDAY&&YDAYRANKED.length){
     if(view!=="yesterday"||screen!=="board")screenDefaultChanged=true;
     view="yesterday";screen="board";autoYesterday=true;
@@ -6506,8 +6549,9 @@ function applyEmptyTodayDefault(){
 }
 var lastMainHTML=null;
 function render(preserveTimer){
-  document.documentElement.dataset.screen=view==="yesterday"?"yesterday":screen;
-  var nextHTML = screen==="metrics"&&view==="live" ? metricsHTML()
+  document.documentElement.dataset.screen=view==="month"?"month":view==="yesterday"?"yesterday":screen;
+  var nextHTML = view==="month"&&MONTHRANKED.length ? monthBoardHTML()
+    : screen==="metrics"&&view==="live" ? metricsHTML()
     : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
     : !TODAY.length||!TEAMS.length ?
@@ -6521,6 +6565,7 @@ function render(preserveTimer){
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
   document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",view==="live"&&b.dataset.screen===screen?"true":"false");});
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
+  document.getElementById("vMonth").setAttribute("aria-pressed",view==="month"?"true":"false");
   if(domChanged){bindCelebrations();requestAnimationFrame(startOrnament);
     var hb=document.getElementById("histBack");
     if(hb)hb.addEventListener("click",function(){
@@ -6744,7 +6789,7 @@ document.addEventListener("scroll",function(ev){
 },true);
 window.__vtrRoll={get done(){return rollDone;},get holdUntil(){return railHoldUntil;},shownAll:rollShownAll};
 document.querySelectorAll("[data-screen]").forEach(function(b){
-  b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;screen=b.dataset.screen;view="live";render();
+  b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;screen=b.dataset.screen;view="live";render();
     if(window.__vtrControlPublish)window.__vtrControlPublish({screen:screen});});
 });
 document.getElementById("autoBtn").textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
@@ -6763,8 +6808,10 @@ window.__vtrAuto={get:function(){return auto;},set:function(v){
   b.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
   railSince=Date.now();arm();
 }};
-document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;view="yesterday";render();
+document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
+document.getElementById("vMonth").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;view="month";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});});
 /* Past-day picker (Dec 21, 2026): a local view only, never published
    to the shared control, so Jeanne checking a past day on her phone
    does not move the office TV. Max is today ET, set here from the
@@ -6797,8 +6844,9 @@ if(_ht&&_hpw){
    never publishes, so two boards can never bounce a change back and
    forth. */
 window.__vtrSetScreen=function(name){
-  manualScreenChoice=true;autoYesterday=false;
-  if(name==="yesterday")view="yesterday";
+  manualScreenChoice=true;autoYesterday=false;autoMonth=false;
+  if(name==="month")view="month";
+  else if(name==="yesterday")view="yesterday";
   else if(ORDER.indexOf(name)>=0){screen=name;view="live";}
   else return;
   render();
@@ -11637,7 +11685,12 @@ function applyState(st){
   try{
     if(st.theme&&window.__vtrTheme&&window.__vtrTheme.current()!==st.theme)
       window.__vtrTheme.apply(st.theme,true);
-    if(st.screen&&document.documentElement.dataset.screen!==st.screen&&
+    /* Christmas break MTD default: on first sync only, a stale hub
+       screen from before the break does not stomp the MTD opening
+       view. Later shared changes are real manual taps and win. */
+    var breakHold=window.__vtrControlFirstSync&&window.__vtrBreakMTD&&
+      window.__vtrBreakMTD.active()&&!window.__vtrBreakMTD.manual&&st.screen!=="month";
+    if(st.screen&&!breakHold&&document.documentElement.dataset.screen!==st.screen&&
        window.__vtrSetScreen)window.__vtrSetScreen(st.screen);
     var A=window.VTR_AUDIO;
     if(A){
@@ -11687,7 +11740,7 @@ function handle(d){
        off, a slider left low), and a load must heal that drift from
        the hub, never the other way around. Applying never publishes
        (the setters are plain), so adopting cannot echo. */
-    applyState(d.state);
+    window.__vtrControlFirstSync=true;applyState(d.state);window.__vtrControlFirstSync=false;
     /* Auto-rotate is always on (Roman, Dec 18, 2026, 5:31 PM): an
        off saved on the hub never survives a load. The toggle still
        works for the moment on a live screen, but every fresh load

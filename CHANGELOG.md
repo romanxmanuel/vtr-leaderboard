@@ -15,6 +15,13 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 24, 2026
+- Show month to date numbers for everyone over the Christmas
+  break (Roman, Dec 24, 2026). A fresh load opens on the December
+  month to date ranking Dec 24-27 Eastern, Sunday included, with
+  every ranked producer in the list. Mon Dec 28 Eastern the normal
+  daily board returns on its own. Tapping Board, Team Race, Calls,
+  Yesterday or Month always wins, and a Month button joins the
+  switcher. Numbers and data definitions unchanged.
 - Stop the bottom bar covering the ticker and music panel on
   shorter screens (Dot QA, Dec 24, 2026). The sound dock now sits
   in its own reserved band under the past-day row, the music panel
