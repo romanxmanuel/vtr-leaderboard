@@ -14,6 +14,9 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 25, 2026
+- Add Gold & Black theme to the board (Roman, Dec 25, 2026). New permanent selectable theme, matte black with champagne gold foil, thin gold rules and matching celebration. Existing themes, data and holiday month logic unchanged. Rollback branch backup-2026-12-25-pre-gold-black.
+
 ## Dec 24, 2026
 - Tap the big month number to play the celebration (Roman, Dec 24,
   2026). The gold month to date pill is now a glowing button that

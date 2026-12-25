@@ -259,7 +259,19 @@ THEMES.emerald={label:"Emerald Onyx",swatch:"linear-gradient(135deg,#04120c 45%,
  bubbleTop:"{top} sits atop Emerald Onyx today. 💎",bubbleLead:"{lead} leads the climb. ❧",bubbleGoal:"{goal} to the goal. Keep climbing! 💎",
  bubble:["One team, one vision. 💎","I can, I will, I must.","That race is heating up! ❧","Earn the laurel. 💎"],
  emblem:"VTR",emblemText:"EMERALD ONYX",tickerText:"#f4fbff",tickerAccent:"#e8c476"};
-var ORDER=["olympus","aurora","emerald","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street"];
+THEMES.goldblack={label:"Gold & Black",swatch:"linear-gradient(135deg,#070605 48%,#8a6428 72%,#f3d894)",title:"Gold & Black · VTR Financial Group",
+ mast:"THE GOLD & BLACK LEDGER",gazette:"The Gold & Black Ledger",musicSub:"You sell, you DJ!",panelTitle:"VTR OFFICE MUSIC",
+ left:"🎅 Santa’s Table (The Top 10)",right:"The Kid's Table",race:"Team Race · Today",raceScreen:"The Team Race · Today",
+ gate:"AT THE GATE",mvp:"No MVP yet, first sale names one",marker:"◆",seatIcon:"◆",
+ seats:["Room for you","A seat is held for you","Your name here next","Reserved for a closer","One call from this chair","Future headline spot"],
+ celebrateKick:"VTR Winter Park · Gold & Black",
+ celebrate:["Quietly excellent.","A closer at work.","Signed, sealed, protected.","First sale takes the room."],
+ emptyIcon:"◆",empty:"Preparing the room",quiet:"The room is ready, the feed is quiet",yesterdayIcon:"◆",
+ connecting:"CONNECTING TO THE LIVE BOARD",monthIcon:"◆",recentIcon:"◆",
+ bubbleTop:"{top} leads today.",bubbleLead:"{lead} leads the team race.",bubbleGoal:"{goal} to the goal.",
+ bubble:["One team, one vision.","I can, I will, I must.","The race is close.","Keep going."],
+ emblem:"VTR",emblemText:"GOLD & BLACK",tickerText:"#f7ecd2",tickerAccent:"#e8c476"};
+var ORDER=["goldblack","olympus","aurora","emerald","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street"];
 /* Roman, Dec 15, 2026: Thanksgiving is the default. The storage key moved
    from v1 to v2 on purpose, a one time migration: the first load after
    this update lands on Thanksgiving even where v1 had Christmas saved,
@@ -7220,7 +7232,7 @@ function celebrationLights(){
     thanksgiving:["#f4c177","#d98a2b","#e07a3e","#ffe3b3"],
     tron:["#19d7f2","#5ee7f7","#ff8a1e","#19d7f2"],
     street:["#ff2e88","#ffd21f","#00c8ff","#ff7a1a"],
-    luxe:["#e6c98a","#fff3d6","#c9a45c"],minimal:["#2451c6","#9db6ec"],
+    luxe:["#e6c98a","#fff3d6","#c9a45c"],goldblack:["#f3d894","#fff3d6","#c9a45c","#8a6428"],minimal:["#2451c6","#9db6ec"],
     sleek:["#38bdf8","#818cf8","#dbeafe"],empire:["#e8c476","#c94f5e","#fff0cf"],
     marble:["#c8a15c","#8a5a1d","#f0e2c4"],carbon:["#ff6a2a","#f2f3f5","#b91c1c"],
     vtr:["#d6bd8d"]}[theme]||["#ffd75e"];
@@ -7495,6 +7507,7 @@ function celebrationScene(){
    carbon:["speed","#1e1f24","#0c0d10",["#ff6a2a","#f2f3f5","#b91c1c"]],
    vtr:["dust","#1a2538","#0b111c",["#d6bd8d","#7d8ea6"]],
    blacktie:["dust","#171719","#0a0a0c",["#c8a96a","#ece7dd"]],
+   goldblack:["dust","#17120a","#050403",["#f3d894","#fff3d6","#c9a45c"]],
    aptv:["dust","#1d1d24","#08080c",["#e6e7ec","#f5d27a","#9aa3b2"]]};
   return S[t]||S.christmas;
 }
@@ -8835,6 +8848,30 @@ html[data-theme=emerald]{--gold:#c9a24a;--goldb:#e8c476;--cream:#fbf0e2;--sage:#
  --th-mast:linear-gradient(120deg,#06402c,#0b6e4f);--th-ticker:linear-gradient(180deg,rgba(4,22,15,.90),rgba(26,5,12,.93));
  --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(232,196,118,.24),transparent 60%),linear-gradient(180deg,#33101c,#18050b);
  --th-panel-bg:linear-gradient(165deg,rgba(10,56,38,.96),rgba(3,20,13,.97) 62%);--th-glow:rgba(232,196,118,.24)}
+/* Gold & Black (Roman, Dec 25, 2026): matte velvet black, champagne foil, thin gold rules, restrained edge bokeh. Original styling, no reference branding or assets. */
+html[data-theme=goldblack]{--gold:#b98a3e;--goldb:#f3d894;--cream:#f8efdb;--sage:#cbbb9a;--border:rgba(216,178,106,.46);--marble:rgba(18,15,11,.62);--marble2:rgba(12,10,8,.68);--ink:#f8efdb;--inksoft:#cbbb9a;--shadow:0 22px 54px rgba(0,0,0,.72);
+ --th-accent:#f3d894;--th-accent2:#8a6428;--th-muted:#cbbb9a;--th-line:rgba(216,178,106,.52);--th-radius:12px;
+ --th-font:Didot,"Bodoni MT",Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(520px 300px at 0% 18%,rgba(243,216,148,.13),transparent 62%),radial-gradient(520px 300px at 100% 14%,rgba(243,216,148,.11),transparent 62%),radial-gradient(900px 460px at 50% -14%,rgba(185,138,62,.16),transparent 64%),linear-gradient(180deg,#11100d,#070605 52%,#030302);
+ --th-panel:linear-gradient(165deg,rgba(255,240,205,.055),transparent 42%),linear-gradient(170deg,rgba(28,24,18,.52),rgba(14,12,10,.58) 58%,rgba(8,7,6,.64));
+ --th-card:linear-gradient(165deg,rgba(255,240,205,.06),transparent 44%),linear-gradient(165deg,rgba(30,26,20,.82),rgba(16,14,12,.86) 62%,rgba(9,8,7,.9));
+ --th-arena:radial-gradient(680px 320px at 50% -8%,rgba(243,216,148,.15),transparent 62%),linear-gradient(180deg,rgba(24,20,15,.44),rgba(7,6,5,.54) 76%);
+ --th-plaque:linear-gradient(165deg,rgba(38,32,24,.94),rgba(16,14,12,.96) 72%);--th-pillar:linear-gradient(180deg,rgba(86,68,38,.94),rgba(42,34,22,.96) 20%,rgba(20,17,13,.98));
+ --th-left:radial-gradient(440px 230px at 50% -8%,rgba(243,216,148,.17),transparent 64%),linear-gradient(170deg,rgba(138,100,40,.14),rgba(10,9,8,.5) 58%);
+ --th-right:linear-gradient(170deg,rgba(255,240,205,.035),rgba(6,5,5,.54));
+ --th-motto:linear-gradient(90deg,#090806,#3a2c14 24%,#d8b26a 50%,#3a2c14 76%,#090806);--th-motto-text:#171106;
+ --th-music:radial-gradient(280px 160px at 8% 0%,rgba(243,216,148,.16),transparent 64%),linear-gradient(120deg,rgba(34,29,21,.92),rgba(12,11,10,.94) 62%);
+ --th-mast:linear-gradient(120deg,#17130d,#3a2c14);--th-ticker:linear-gradient(180deg,rgba(16,14,12,.94),rgba(5,5,5,.97));
+ --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(243,216,148,.18),transparent 60%),linear-gradient(180deg,#100e0b,#030302);
+ --th-panel-bg:linear-gradient(165deg,rgba(28,24,18,.97),rgba(8,7,6,.98) 62%);--th-glow:rgba(216,178,106,.2)}
+html[data-theme=goldblack] body{box-shadow:inset 0 0 0 1px rgba(216,178,106,.28),inset 0 0 120px rgba(0,0,0,.72)}
+html[data-theme=goldblack] h1,html[data-theme=goldblack] h2,html[data-theme=goldblack] .fd{letter-spacing:.01em}
+html[data-theme=goldblack] h1{background:linear-gradient(100deg,#8a6428,#f7e3ae 38%,#fff8e2 50%,#d8b26a 64%,#8a6428);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html[data-theme=goldblack] .panel,html[data-theme=goldblack] header,html[data-theme=goldblack] .card,html[data-theme=goldblack] .lane{border-color:rgba(216,178,106,.42)}
+html[data-theme=goldblack] #celebrate .ccard{border-color:rgba(243,216,148,.9);background:radial-gradient(760px 400px at 16% 0%,rgba(243,216,148,.2),transparent 62%),linear-gradient(160deg,rgba(28,24,18,.98),rgba(10,9,8,.99) 58%,rgba(4,4,4,.99));box-shadow:0 34px 90px rgba(0,0,0,.78),0 0 0 6px rgba(0,0,0,.6),0 0 54px rgba(216,178,106,.24),inset 0 1px 0 rgba(255,240,205,.34)}
+html[data-theme=goldblack] #celebrate .ftile{background:linear-gradient(180deg,#2b2419,#17130d 49%,#090807 51%,#1d1811);border-color:rgba(243,216,148,.92);color:#fff3d6}
+html[data-theme=goldblack] #vtrMusicPanel,html[data-theme=goldblack] body #vtrMusicPanel,html[data-theme=goldblack] body #vtrNowPlaying{background:linear-gradient(165deg,rgba(28,24,18,.9),rgba(8,7,6,.94) 62%)}
+@media(prefers-reduced-motion:reduce){html[data-theme=goldblack] *,html[data-theme=goldblack] *:before,html[data-theme=goldblack] *:after{animation:none!important;transition:none!important}}
 /* shared premium detail, every theme */
 .stat .v,.pap,.laneap,.card .ap,.cap,.flip i{font-variant-numeric:tabular-nums}
 :focus-visible{outline:3px solid var(--goldb);outline-offset:2px;border-radius:6px}
@@ -9215,7 +9252,7 @@ function playSaleSound(count,fnb){
   if(!chaBuffer){decodeChaChing();return playSynthSaleSound(count,fnb);}
   var n=Math.max(1,Math.min(4,Math.round(count)||1));
   var theme=document.documentElement.dataset.theme||"";
-  var quiet=["luxe","minimal","marble","vtr"].indexOf(theme)>=0;
+  var quiet=["luxe","goldblack","minimal","marble","vtr"].indexOf(theme)>=0;
   var plays=fnb?2:1,t=ctx.currentTime+0.02;
   for(var i=0;i<plays;i++){
     var src=ctx.createBufferSource();src.buffer=chaBuffer;
@@ -9240,7 +9277,7 @@ function playSynthSaleSound(count,fnb){
   if(ctx.state==="suspended")ctx.resume();
   var n=Math.max(1,Math.min(4,Math.round(count)||1));
   var theme=document.documentElement.dataset.theme||"";
-  var quiet=["luxe","minimal","marble","vtr"].indexOf(theme)>=0;
+  var quiet=["luxe","goldblack","minimal","marble","vtr"].indexOf(theme)>=0;
   var level=quiet?0.62:1, norm=1/Math.sqrt(n), t=ctx.currentTime+0.02;
   if(quiet){
     filteredNoise(t,0.035,"bandpass",2600,0.05);          /* one soft key */
@@ -11335,6 +11372,8 @@ var GSCENES={
    cols:["#d6bd8d","#7d8ea6","#e7ecf3"]},
  blacktie:{sky:["#101012","#0c0c0e","#09090b"],decor:"bokeh",n:22,v0:3,v1:7,mode:"rise",shape:"dust",alpha:.5,
    cols:["#c8a96a","#ece7dd","#e3cf9f"]},
+ goldblack:{sky:["#0d0b08","#070605","#030302"],decor:"bokeh",n:20,v0:2,v1:6,mode:"rise",shape:"dust",alpha:.42,
+   cols:["#f3d894","#fff3d6","#c9a45c"]},
  aptv:{sky:["#0b0b10","#08080c","#040407"],decor:"scan",n:32,v0:5,v1:11,mode:"rise",shape:"dust",alpha:.6,
    cols:["#e6e7ec","#9aa3b2","#e6e7ec","#f5d27a"]},
  aurora:{sky:["#071426","#0a1f3a","#050f22"],decor:"ribbons",n:38,v0:5,v1:12,mode:"drift",shape:"mote",alpha:.8,
