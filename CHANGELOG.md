@@ -15,6 +15,7 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 26, 2026
+- Fix the board on phones and TVs, make celebrations loop smoothly and faces sharper, and replace Secret Santa with a team hangout vote sign (Roman, Dec 26, 2026). Faster object opening, seamless looping scenes for all 20 themes, sharper photos, expired Christmas falls back to New Year's while a deliberately picked theme stays, Dec 28 daily board returns on its own, Team Hangout shows Vote coming soon with no link or QR yet. Numbers and producer unchanged. Rollback is the prior commit 2294a1a / Netlify deploy 6b2f53b8854228351b6d9782, older rollback de1f7e6 / 6b2ef9ea62d2241fb3f43a11.
 - Make deal celebrations drop in with funny sales lines and show notes as written (Roman, Dec 25-26, 2026). All 20 themes including Karate Dojo, object drops then dangles, animation stays inside the name and AP panel, portrait on the right, rotating life insurance quips, long team notes shown as written in a bounded box, faster wake-up when a deal posts with normal polling as fallback. Numbers unchanged. Rollback Netlify deploy 6b2ef9ea62d2241fb3f43a11 and branch backup-2026-12-25-pre-celebration-cinema.
 
 ## Dec 25, 2026
