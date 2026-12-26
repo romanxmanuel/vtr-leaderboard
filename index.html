@@ -4078,10 +4078,11 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
   <nav class="switcher" aria-label="Board screens" id="switcher">
     <div class="row">
       <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
-      <button type="button" class="pill" data-screen="race" aria-pressed="false">🏁 Team Race</button>
+      <button type="button" class="pill" data-screen="race" aria-pressed="false" aria-label="Team Race">🏁 <span class="tw">Team </span>Race</button>
       <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
+      <button type="button" class="pill" id="moreBtn" aria-expanded="false" aria-label="More: sound, music, theme, auto-rotate, past day">⚙️ More</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
       <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
@@ -7606,23 +7607,14 @@ function noteDateLabel(card){
   if(isNaN(dt))return "";
   return " · "+dt.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 }
-function noteHTML(card,side){
+/* The note is plain text under the amount (Roman, Dec 26, 2026: "just the text with glow around the text instead of a
+   whole box"). No label, no box; every word as written. A note too long for the space scrolls inside itself. */
+function noteHTML(card){
   var note=card.note||"",quotes=card.quotes||[];
   if(!note&&!quotes.length)return "";
-  var size=note.length+30*(note.split("\n").length-1);
-  var len=(size>160?" note-xlong note-full":size>120?" note-xlong":size>70?" note-long":"")+
-    (quotes.length>1?" cnote-multi":"");
-  var lab=function(t){return '<div class="cnote-lab"><span class="cnote-icon" aria-hidden="true">💬</span>'+t+'</div>';};
-  var body=quotes.length
-    ?lab(quotes.length>1?"Quotes":"Quote")+
-      quotes.map(function(q){return '<p class="cfixed-quote">“'+esc(q)+'”</p>';}).join("")+
-      (note?'<div class="cnote-extra">'+lab("Deal note")+'<p><span class="nt">“'+esc(note)+'”</span></p></div>':"")
-    :lab("Deal note")+'<p><span class="nt">“'+esc(note)+'”</span></p>';
-  return '<aside class="cnote '+(side?"cnote-side":"cnote-block")+
-    ((card.agentCard&&quotes.length)?" cnote-glass":"")+len+
-    '" aria-label="'+(quotes.length?"Quotes":"Deal note")+'">'+body+
-    (side&&note?'<div class="cnote-who">From '+esc(cFirst(card.name))+'’s deal post'+noteDateLabel(card)+'</div>':"")+
-    '</aside>';
+  var all=quotes.concat(note?[note]:[]),size=all.reduce(function(n,s){return n+s.length+30*(s.split("\n").length-1);},30*(all.length-1));
+  return '<div class="cquote'+(size>160?" q-full":size>120?" q-xlong":size>70?" q-long":"")+'" role="note" aria-label="'+(quotes.length?"Quote":"Deal note")+'"><div class="cq-in">'+
+    all.map(function(s){return "<p>“"+esc(s)+"”</p>";}).join("")+'</div></div>';
 }
 function fnbStampHTML(card){
   return card.fnb?'<div class="fnb-stamp" role="img" aria-label="FNB, First New Business"><span class="fnb-big">FNB</span><span class="fnb-sub">First New Business</span></div>':"";
@@ -7858,7 +7850,7 @@ function startCelebrationMotion(root){
 }
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
-  return '<div class="csingle'+((card.note||(card.quotes||[]).length)?" has-note":"")+(card.fnb?" is-fnb":"")+'">'+
+  return '<div class="csingle'+((card.note||(card.quotes||[]).length)?" with-note":"")+(card.fnb?" is-fnb":"")+'">'+
    '<div class="ccard">'+
    '<div class="cinfo"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="ccopy">'+celebrationLights()+
@@ -7869,17 +7861,18 @@ function singleCelebrationHTML(card){
    '<div class="cap" aria-label="'+money(alp)+' AP">'+flipHTML(alp,card.plus)+'</div>'+
    cPillsHTML(card)+
    (card.details.length?'<div class="cdetails">'+card.details.map(function(d){return "<span>"+d+"</span>";}).join("")+'</div>':"")+
+   noteHTML(card)+
    '<button type="button" class="cclose" id="cclose" aria-label="Let’s go! Back to the board">Let’s go!</button>'+
    '</div></div>'+
    '<div class="cphoto'+(card.isTeam?" cteam":"")+'">'+celebrationPhoto(card)+
-   '<span class="cshade" aria-hidden="true"></span>'+fnbStampHTML(card)+noteHTML(card,true)+'</div>'+
+   '<span class="cshade" aria-hidden="true"></span>'+fnbStampHTML(card)+'</div>'+
    '<span class="cdivider" aria-hidden="true"><i></i></span>'+
    '</div></div>';
 }
 function blockCelebrationHTML(card){
   return '<section class="cblock'+(card.fnb?" is-fnb":"")+'" aria-label="'+esc(card.name)+', '+money(card.alp)+' AP'+(card.fnb?", FNB, First New Business":"")+'">'+
    '<div class="cb-photo">'+celebrationPhoto(card,true)+'<span class="cshade" aria-hidden="true"></span>'+
-   fnbStampHTML(card)+noteHTML(card,false)+'</div>'+
+   fnbStampHTML(card)+'</div>'+
    '<span class="cb-divider" aria-hidden="true"></span>'+
    '<div class="cb-info"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="cb-copy">'+
@@ -7887,7 +7880,7 @@ function blockCelebrationHTML(card){
    (card.meta?'<div class="cb-meta">'+esc(card.meta)+'</div>':"")+
    (card.context?'<div class="cb-context">'+(card.team?crest(card.team,30):"")+'<span>'+esc(card.context)+'</span></div>':"")+
    '<div class="cb-money"><div class="cb-ap" aria-label="'+money(card.alp)+' AP">'+flipHTML(card.alp,true)+'</div>'+
-   (card.details.length?'<div class="cb-details">'+card.details.map(function(d){return "<span>"+d+"</span>";}).join("")+'</div>':"")+'</div>'+
+   (card.details.length?'<div class="cb-details">'+card.details.map(function(d){return "<span>"+d+"</span>";}).join("")+'</div>':"")+'</div>'+noteHTML(card)+
    '</div></div></section>';
 }
 function batchCelebrationHTML(cards){
@@ -8177,6 +8170,8 @@ if(BOARD_PARAMS.get("celebrationTest")==="1"){
    steps until the full quote, full note and full deal details fit.
    Shrink only, so a second pass after fonts load is safe. */
 function cFitScale(root,needs){
+  (root.__fit||[]).forEach(function(e){["fontSize","marginTop","marginBottom","paddingTop","paddingBottom",
+    "paddingLeft","paddingRight","minWidth","minHeight"].forEach(function(k){e.style[k]="";});});root.__fit=null;
   var els=[root].concat(Array.prototype.slice.call(root.querySelectorAll("*")));
   var base=els.map(function(e){
     var c=getComputedStyle(e),o={e:e};
@@ -8186,31 +8181,25 @@ function cFitScale(root,needs){
     return o;
   });
   for(var scale=1;scale>0.34&&needs();scale-=0.04){
+    root.__fit=els;
     var next=Math.max(0.34,scale-0.04);
     base.forEach(function(o){
       if(o.fontSize)o.e.style.fontSize=(o.fontSize*next)+"px";
       ["marginTop","marginBottom","paddingTop","paddingBottom"].forEach(function(k){
         if(o[k])o.e.style[k]=(o[k]*next)+"px";});
-      if(o.e.classList&&(o.e.classList.contains("ftile")||o.e.classList.contains("cnote"))){
+      if(o.e.classList&&o.e.classList.contains("ftile")){
         if(o.minWidth)o.e.style.minWidth=(o.minWidth*next)+"px";
         if(o.paddingLeft)o.e.style.paddingLeft=(o.paddingLeft*next)+"px";
         if(o.paddingRight)o.e.style.paddingRight=(o.paddingRight*next)+"px";
       }
       if(o.minHeight&&o.e.classList&&o.e.classList.contains("cclose"))
-        o.e.style.minHeight=(o.minHeight*next)+"px";
+        o.e.style.minHeight=Math.max(Math.min(44,o.minHeight),o.minHeight*next)+"px";
     });
   }
 }
 function fitCelebrationText(el){
   if(!el||!el.classList.contains("on"))return;
   if(window.__vtrCelUnits)window.__vtrCelUnits();
-  Array.prototype.forEach.call(el.querySelectorAll(".cnote"),function(b){
-    var parent=b.parentElement;if(!parent||!parent.clientHeight)return;
-    var bottom=parseFloat(getComputedStyle(b).bottom)||0;
-    var avail=Math.max(70,parent.clientHeight-bottom-14);
-    cFitScale(b,function(){
-      return b.offsetHeight>avail||b.scrollWidth>b.clientWidth+2;});
-  });
   Array.prototype.forEach.call(el.querySelectorAll(".ccopy,.cb-copy"),function(copy){
     if(!copy.clientHeight)return;
     var kids=Array.prototype.filter.call(copy.children,function(k){
@@ -8227,6 +8216,7 @@ function fitCelebrationText(el){
       return wide||(bottom-top)>copy.clientHeight-8||top<-1||bottom>copy.clientHeight+1;
     });
   });
+  if(window.__vtrCelFrame)window.__vtrCelFrame();
 }
 window.addEventListener("resize",function(){
   fitCelebrationText(document.getElementById("celebrate"));});
@@ -8663,7 +8653,7 @@ function applyBoard(d,failed){
   var synced=etTime(d.generatedAt||d.feedFetchedAt,true);
   document.getElementById("asof").innerHTML='<span class="dot"></span><b>Live</b><span>· '+esc(dateText)+'</span>'+
     (dailyIsFallback()?'<span class="daily-fallback-asof">· Last active day '+esc(dailyShortDate(DISPLAY_DAY.date))+'</span>':"")+
-    (synced?'<span class="synced">· '+(failed?"last synced ":"board synced ")+esc(synced)+' ET</span>':"")+
+    (synced?'<span class="synced">· '+(failed?"last synced ":"<i class=\"sw\">board </i>synced ")+esc(synced)+' ET</span>':"")+
     (failed||boardIsPast||boardStale(d)?' <span class="staleflag">STALE DATA</span>':"");
 
   var facts=["💰 AGENCY "+dailyLabel().toUpperCase()+" "+money(TOT.today)+" · "+TOT.deals+" DEALS · "+TOT.agents+" ON THE BOARD",
@@ -8771,7 +8761,7 @@ function pollBoard(){
     if(!changed&&!firstLoad&&!boardWasFailed){
       window.__vtrPerf.rendersSkipped++;
       var sy=document.querySelector("#asof .synced"),t=etTime(d.generatedAt||d.feedFetchedAt,true);
-      if(sy&&t)sy.textContent="\u00b7 board synced "+t+" ET";
+      if(sy&&t)sy.innerHTML="\u00b7 <i class=\"sw\">board </i>synced "+esc(t)+" ET";
       /* Date boundary on an unchanged feed: a TV left open across
          Dec 28 midnight ET must still exit the break Month default
          (and enter it Dec 24) even when no sale changed the feed. */
@@ -12736,7 +12726,7 @@ function measure(){
 function glide(){
   clearTimeout(noteT);noteT=0;if(mq.matches||!cur)return;
   noteT=setTimeout(function(){
-    Array.prototype.forEach.call(el.querySelectorAll(".note-full p>.nt"),function(n){
+    Array.prototype.forEach.call(el.querySelectorAll(".cquote>.cq-in"),function(n){
       var q=n.parentNode,over=q.scrollHeight-q.clientHeight;
       if(over<4||q.scrollTop||!n.animate||getComputedStyle(q).overflowY!=="auto")return;
       var left=cur&&cur.deadline?cur.deadline-Date.now()-1500:9000;
@@ -12905,10 +12895,11 @@ window.addEventListener("resize",fitBig);
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",fitBig);
 function frames(){
   Array.prototype.forEach.call(el.querySelectorAll(".ccard,.cblock,.milestone"),function(n){
-    if(n.querySelector(":scope>.cvf"))return;
+    var home=n.querySelector(".cinfo")||n;
+    if(home.querySelector(":scope>.cvf"))return;
     var f=document.createElement("i");
     f.className="cvf";f.setAttribute("aria-hidden","true");f.innerHTML="<b></b><b></b><b></b><b></b>";
-    n.appendChild(f);
+    home.appendChild(f);
     var ph=n.querySelector(".cphoto");
     if(ph){var d=document.createElement("i");d.className="cvd";d.setAttribute("aria-hidden","true");ph.appendChild(d);}
     if(ro)ro.observe(n);
@@ -12995,6 +12986,7 @@ html[data-layout=portrait] body #vtrAudioDock button{font-size:15px!important;mi
 /* ---- header ---- */
 html[data-layout=phone] header{padding:12px 12px 12px;gap:8px}
 html[data-layout=phone] .hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+html .asof .sw{font-style:normal}
 html[data-layout=phone] .vtr-main-logo{width:58px!important;height:66px!important;object-fit:contain;margin:0;grid-row:1}
 html[data-layout=phone] .treebox{display:none!important}
 html[data-layout=phone] .titlebox{grid-column:2;grid-row:1;min-width:0}
@@ -13483,5 +13475,240 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",functio
 })();
 </script>
 <!-- end fit layer -->
+<style id="vtr-v9-css">
+/* ===== v9, Dec 26, 2026 (Roman: photo fills the right side, no quote box, phone board easier to read) =====
+   Celebration: the card is the whole screen. Words, amount and the note are one column on the moving scene; the
+   portrait is the other column and runs to the edges. Delete this block, its script and .cquote to roll back.
+   One unit everywhere: --cq is --cu on a TV or desktop and --f on a phone, both set in measured pixels. */
+html[data-cfit=tv] #celebrate :is(.csingle,.cbatch){--cq:var(--cu)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate :is(.csingle,.cbatch){--cq:var(--f)}
+html[data-cfit] #celebrate#celebrate#celebrate.on{padding:0;overflow:hidden}
+html[data-cfit] #celebrate#celebrate#celebrate .csingle,html[data-cfit] #celebrate#celebrate#celebrate .csingle .ccard{width:100%;height:100%;max-width:none;max-height:none;margin:0}
+html[data-cfit] #celebrate#celebrate#celebrate .csingle{display:block}
+html[data-cfit] #celebrate#celebrate#celebrate .csingle .cinfo{position:relative;min-width:0;min-height:0;overflow:hidden}
+/* the metal frame goes around the words only, so nothing is drawn over the portrait */
+html[data-cfit] #celebrate#celebrate .cinfo>.cvf{--fw:max(1.5px,calc(var(--cq)*2.5));z-index:0;box-shadow:none;
+ inset:calc(var(--cq)*12) calc(var(--cq)*12) max(calc(var(--cq)*12),env(safe-area-inset-bottom,0px)) max(calc(var(--cq)*12),env(safe-area-inset-left,0px))}
+html[data-cfit=tv] #celebrate#celebrate .cinfo>.cvf{--fs:calc(var(--cq)*62)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate .cinfo>.cvf{--fs:calc(var(--cq)*30);inset:calc(var(--cq)*6) calc(var(--cq)*6) max(calc(var(--cq)*6),env(safe-area-inset-bottom,0px)) max(calc(var(--cq)*6),env(safe-area-inset-left,0px))}
+#celebrate .cinfo>.ccopy{z-index:1}
+
+/* ---- portrait: every pixel of its side ---- */
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo){position:relative;animation:none!important;transform:none;display:block;overflow:hidden;box-sizing:border-box;padding:0;margin:0;min-width:0;min-height:0;border-radius:0;clip-path:none;
+ background:radial-gradient(75% 62% at 50% 40%,color-mix(in srgb,var(--fm) 46%,transparent),transparent 72%),linear-gradient(180deg,rgba(6,6,10,.5),rgba(6,6,10,.74)),var(--cvp,none) center/cover,color-mix(in srgb,var(--fd) 34%,#08080c)}
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo)>img.full:not([data-logo]){position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;contain:none;
+ aspect-ratio:auto;object-fit:cover;object-position:50% 16%;border:0;border-radius:0;box-shadow:none;transform:none;filter:none;background:none}
+/* placed by framePhotos(): face centre and size measured once per picture, true proportions kept */
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo)>img.full.framed:not([data-logo]){inset:auto;left:var(--px);top:var(--py);width:var(--pw);height:var(--ph)}
+/* team shield or crest, or somebody without a photo: whole, centred, never cropped */
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo)>:is(img.medal,.medal,img.full[data-logo]){position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;box-sizing:border-box;padding:9%;object-fit:contain;object-position:center;border:0;box-shadow:none;border-radius:0;transform:none;background:none;animation:none}
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo)>:is(.cb-bg,.cshade){display:none}
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo):after{display:none}
+/* portrait still loading: the shield on the same backdrop */
+#celebrate#celebrate#celebrate#celebrate :is(.cphoto,.cb-photo):has(>img.full[src^="data:image/gif"]:not([srcset])){background:url(assets/vtr-shield-tight.svg) center/auto 56% no-repeat,color-mix(in srgb,var(--fd) 34%,#08080c)}
+#celebrate .cvd{z-index:3}
+
+/* ---- the note: words with a glow, no box ---- */
+.cquote{--qc:color-mix(in srgb,var(--fl) 62%,#fff);--qs:rgba(4,4,8,.95);position:relative;box-sizing:border-box;flex:none;width:100%;min-width:0;max-width:100%;margin:calc(var(--cq)*22) 0 0;padding:0;
+ background:none;border:0;border-radius:0;box-shadow:none;color:var(--qc);scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cquote::-webkit-scrollbar{display:none}
+.cquote .cq-in{padding:calc(var(--cq)*4) calc(var(--cq)*4) calc(var(--cq)*6)}
+.cquote p{margin:0;font-family:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;font-style:italic;font-weight:600;line-height:1.3;white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty;
+ text-shadow:0 0 calc(var(--cq)*1.5) var(--qs),0 0 calc(var(--cq)*7) var(--fm),0 0 calc(var(--cq)*16) var(--fm),0 0 calc(var(--cq)*30) color-mix(in srgb,var(--fm) 70%,transparent)!important}   /* Black Tie strips every shadow; the glow is the point here */
+.cquote p+p{margin-top:.45em}
+html:is([data-theme=minimal],[data-theme=marble]) .cquote{--qc:var(--fd);--qs:rgba(var(--fi-ink),.98)}
+html[data-theme=marble] .cquote{--qc:color-mix(in srgb,var(--fd) 50%,#1a1206)}
+html:is([data-theme=sleek],[data-theme=tron],[data-theme=carbon],[data-theme=minimal]) .cquote p{font-family:var(--dt-body,system-ui),-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-style:italic}
+/* only a note too long for the space left scrolls, inside itself; name, amount and button never move for it */
+.cquote:is(.q-xlong,.q-full){flex:0 1 auto;min-height:3.95em;overflow:hidden auto}
+.cquote.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.1em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.1em),transparent)}
+.cquote.more .cq-in{padding-bottom:1.1em}
+#celebrate :is(.ccopy,.cb-copy)>:not(.cquote){flex-shrink:0}
+html[data-cfit=tv] .csingle .cquote{font-size:calc(var(--cq)*40);max-width:calc(var(--cq)*980)}
+html[data-cfit=tv] .csingle .cquote.q-long{font-size:calc(var(--cq)*36)}
+html[data-cfit=tv] .csingle .cquote:is(.q-xlong,.q-full){font-size:calc(var(--cq)*32)}
+html:is([data-cfit=port],[data-cfit=land]) .cquote{font-size:max(calc(var(--cq)*17),calc(var(--pz,1)*14px));margin-top:calc(var(--cq)*8)}
+html:is([data-cfit=port],[data-cfit=land]) .cquote:is(.q-long,.q-xlong,.q-full){font-size:max(calc(var(--cq)*15.5),calc(var(--pz,1)*14px))}
+
+/* ---- one deal, TV and desktop ---- */
+html[data-cfit=tv] #celebrate#celebrate#celebrate .csingle .ccopy{padding:calc(var(--cu)*48) calc(var(--cu)*52) calc(var(--cu)*104) calc(var(--cu)*84)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .csingle .cclose{left:calc(var(--cu)*84);bottom:calc(var(--cu)*38)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cagent{font-size:calc(var(--cu)*124)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cagent.name-long{font-size:calc(var(--cu)*104)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cagent.name-xlong{font-size:calc(var(--cu)*86)}
+html:is([data-theme=tron],[data-theme=street])[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cagent{font-size:calc(var(--cu)*88)}
+html:is([data-theme=tron],[data-theme=street])[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cagent:is(.name-long,.name-xlong){font-size:calc(var(--cu)*70)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cap{font-size:calc(var(--cu)*158);margin-top:calc(var(--cu)*24)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .csingle.with-note .cpills{margin-top:calc(var(--cu)*22)}
+
+/* ---- one deal, phone ---- */
+html[data-cfit=land] #celebrate#celebrate#celebrate .csingle .ccard{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+html[data-cfit=port] #celebrate#celebrate#celebrate .csingle .ccard{grid-template-rows:minmax(38%,1fr) minmax(0,auto)}
+html[data-cfit=port] #celebrate#celebrate#celebrate .csingle .cinfo{max-height:100%}
+html[data-cfit=port] #celebrate#celebrate#celebrate .csingle .ccopy{height:auto;max-height:62cqh;padding:calc(var(--f)*16) calc(var(--f)*20) max(calc(var(--f)*18),calc(env(safe-area-inset-bottom,0px) + var(--f)*8))}
+html[data-cfit=land] #celebrate#celebrate#celebrate .csingle .ccopy{padding:calc(var(--f)*18) calc(var(--f)*20) max(calc(var(--f)*15),calc(env(safe-area-inset-bottom,0px) + var(--f)*6)) max(calc(var(--f)*26),calc(env(safe-area-inset-left,0px) + var(--f)*14))}
+html[data-cfit=land] #celebrate#celebrate#celebrate .csingle.with-note .ckick{display:none}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate#celebrate .csingle.with-note .cap{font-size:calc(var(--f)*50);margin-top:calc(var(--f)*7)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .csingle.with-note :is(.cpills,.cclose){margin-top:calc(var(--f)*8)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .csingle .cpill{font-size:calc(var(--f)*10.5);padding:calc(var(--f)*3) calc(var(--f)*7)}
+
+/* ---- several deals: same idea in every block ---- */
+html[data-cfit] #celebrate#celebrate#celebrate .cbatch{width:100%;height:100%;max-width:none;max-height:none;margin:0;box-sizing:border-box}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .cbatch{padding:calc(var(--cu)*14)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .cbatch{padding:max(calc(var(--f)*6),env(safe-area-inset-top,0px)) max(calc(var(--f)*6),env(safe-area-inset-right,0px)) max(calc(var(--f)*6),env(safe-area-inset-bottom,0px)) max(calc(var(--f)*6),env(safe-area-inset-left,0px))}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .cbatch .cblock{grid-template-columns:minmax(0,1fr) 36%;grid-template-rows:minmax(calc(var(--f)*124),1fr)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate#celebrate .cbatch .cb-photo{grid-column:2;grid-row:1;height:auto}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .cbatch .cb-info{grid-column:1;grid-row:1}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .cbatch .cquote{margin-top:calc(var(--f)*6);font-size:max(calc(var(--f)*13),calc(var(--pz,1)*13px))}
+html[data-cfit=port] #celebrate#celebrate#celebrate :is(.cbatch-n3,.cbatch-n4) .cquote:is(.q-xlong,.q-full){max-height:calc(var(--f)*88)}
+html[data-cfit=land] #celebrate#celebrate#celebrate :is(.cbatch-n3,.cbatch-n4) .cquote:is(.q-xlong,.q-full){max-height:calc(var(--f)*72)}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate#celebrate#celebrate .cbatch .cb-copy{padding:calc(var(--f)*12) calc(var(--f)*12) calc(var(--f)*12) calc(var(--f)*18)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .cbatch .cb-photo{width:auto;height:auto}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .cbatch .cb-info{min-width:0;min-height:0;height:auto}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .cbatch .cb-copy{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--cu)*26) calc(var(--cu)*28) calc(var(--cu)*26) calc(var(--cu)*38)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate :is(.cbatch-n2,.cbatch-n4) .cblock{grid-template-columns:minmax(0,1fr) 40%;grid-template-rows:minmax(0,1fr)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate :is(.cbatch-n2,.cbatch-n4) :is(.cb-info,.cb-photo){grid-row:1}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate :is(.cbatch-n2,.cbatch-n4) .cb-info{grid-column:1}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate :is(.cbatch-n2,.cbatch-n4) .cb-photo{grid-column:2}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .cbatch-n2 .cblock{grid-template-columns:minmax(0,57fr) minmax(0,43fr)}
+/* three abreast: portrait across the top, words under it. Two: words left, portrait right, like one deal */
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .cbatch-n3 .cblock{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,49fr) minmax(0,51fr)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .cbatch-n3 .cb-photo{grid-column:1;grid-row:1}
+html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate .cbatch-n3 .cb-info{grid-column:1;grid-row:2}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .cbatch .cquote{font-size:calc(var(--cu)*25);margin-top:calc(var(--cu)*12)}
+html[data-cfit=tv] #celebrate#celebrate#celebrate .cbatch-n2 .cquote{font-size:calc(var(--cu)*30)}
+
+/* ===== Phone board, 320 to 680 wide =====
+   One compact header, one row of screens, everything secondary behind "More", then the ranking. */
+#moreBtn{display:none}
+html[data-layout=phone] #moreBtn{display:flex}
+html[data-layout=phone] .asof .sw{display:none}
+html[data-layout=phone] .switcher .tw{display:none}
+html[data-layout=phone] .wrap{gap:8px;padding-top:max(8px,env(safe-area-inset-top,0px))}
+html[data-layout=phone] .motto{order:6;padding:6px 12px}                       /* kept, under the lists */
+html[data-layout=phone] header{padding:8px 9px 9px;gap:6px;border-radius:14px}
+html[data-layout=phone] header .vtr-orn{display:none}
+html[data-layout=phone] .hrow{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px}
+html[data-layout=phone] .vtr-main-logo{width:32px!important;height:37px!important}
+html[data-layout=phone] h1{line-height:1.1;margin:0 0 2px;letter-spacing:-.01em}
+html[data-layout=phone]:not([data-wide]) .titlebox{grid-column:2/-1}
+html[data-layout=phone]:not([data-wide]) h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc((var(--vw,390px) - 88px)/19.4)}
+html[data-layout=phone] .asof{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;letter-spacing:-.01em;font-size:clamp(9px,calc(var(--vw,390px)*.0275),11.5px);line-height:1.25;white-space:nowrap;padding-right:calc(var(--vw,390px)*.235)}
+html[data-layout=phone] .asof>*{flex:none;margin:0}
+html[data-layout=phone] .asof>:is(.synced,.staleflag){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* the phone shows the time itself; the board's date stays, on the live line */
+html[data-layout=phone]:not([data-wide]) .clockbox{position:absolute;right:9px;top:26px;padding:0;border:0;display:block}
+html[data-layout=phone]:not([data-wide]) :is(.clock-time,.clock-dow){display:none}
+html[data-layout=phone]:not([data-wide]) .clock-date{font-size:clamp(10px,calc(var(--vw,390px)*.031),13px);letter-spacing:.02em}
+html[data-layout=phone] .stats{grid-template-columns:1.45fr .8fr .85fr 1fr .95fr;gap:4px}
+html[data-layout=phone] .stat,html[data-layout=phone] .stat:first-child{grid-column:auto;grid-row:auto;padding:4px 5px;border-radius:7px;justify-content:space-between;min-height:42px}
+html[data-layout=phone] .stat .l{font-size:9px;letter-spacing:.01em;line-height:1.1;white-space:normal!important}
+html[data-layout=phone] .stat .v{font-size:clamp(14px,calc(var(--vw,390px)*.043),17px);margin-top:1px;line-height:1.15}
+html[data-layout=phone] .stat:first-child .v{font-size:clamp(17px,calc(var(--vw,390px)*.053),21px)}
+html[data-layout=phone] header>.qrtile{min-height:44px;padding:3px 5px!important;border-radius:9px}
+html[data-layout=phone] header>.qrtile .qr-slot{width:clamp(24px,calc(var(--vw,390px)*.082),34px)!important;height:clamp(25px,calc(var(--vw,390px)*.082),34px)!important;border-radius:4px}
+html[data-layout=phone] header>.qrtile .qr-title{font-size:clamp(9.8px,calc(var(--vw,390px)*.0295),12.5px)!important}
+/* screens: a tab bar, picture over word */
+html[data-layout=phone] .switcher .row{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,.94fr) minmax(0,.94fr) minmax(0,1.08fr) minmax(0,.96fr) minmax(0,.94fr)!important;gap:4px}
+html[data-layout=phone] .switcher .row>*{grid-column:auto}
+html[data-layout=phone] .switcher .pill{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px!important;padding:3px 1px!important;border-radius:9px!important;box-shadow:none!important;transform:none!important;
+ font:600 clamp(9.3px,calc(var(--vw,390px)*.0292),12px)/1.25 var(--dt-body,system-ui),-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none;word-spacing:100vw;white-space:normal}
+html[data-layout=phone] #moreBtn{position:relative}
+html[data-layout=phone] #moreBtn.dot:after{content:"";position:absolute;right:7px;top:6px;width:8px;height:8px;border-radius:50%;background:#ff4a3d;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+html[data-layout=phone]:not([data-more]) :is(#vtrThemeDock,.switcher .auto,.hist-corner){display:none!important}
+html[data-layout=phone]:not([data-more]) body #vtrAudioDock{display:none!important}
+html[data-layout=phone] .switcher .row>#vtrThemeDock{grid-column:1/span 3}
+html[data-layout=phone] .switcher .row>.auto{grid-column:4/-1;font-size:12.5px!important}
+html[data-layout=phone] .switcher .row>.auto,html[data-layout=phone] #vtrThemeBtn{border-radius:9px!important}
+html[data-layout=phone] body #vtrAudioDock{gap:4px;order:4;margin-top:-4px}   /* opens under the tabs, so they stay put */
+html[data-layout=phone] body #vtrAudioDock button{border-radius:9px!important}
+html[data-layout=phone] .hist-corner{order:4;text-align:center;margin:0;padding:0;min-height:0}
+html[data-layout=phone] .drainwrap{margin-top:3px}
+/* month heading and leaders */
+html[data-layout=phone] .month-rail .ap-phead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:5px 6px 5px 10px;align-items:center}
+html[data-layout=phone] .month-rail .ap-phead h2{grid-column:1;grid-row:1;align-self:end;font-size:clamp(12.5px,calc(var(--vw,390px)*.0615 - 6px),19px);line-height:1.15;margin:0;white-space:nowrap}
+html[data-layout=phone] .month-rail .ap-month{grid-column:1;grid-row:2;align-self:start;font-size:clamp(9px,calc(var(--vw,390px)*.027),11px);letter-spacing:.01em;margin:0}
+html[data-layout=phone] .month-rail .ap-period,html[data-layout=phone]:not([data-wide]) .month-rail .ap-period{grid-column:2;grid-row:1/span 2;width:auto;margin:0;min-height:44px;padding:3px calc(var(--vw,390px)*.026);border-radius:9px!important;flex-direction:column!important;gap:0;font-size:clamp(15px,calc(var(--vw,390px)*.0435),18px);line-height:1.15;animation:none}
+html[data-layout=phone] .month-rail .ap-period-cue{font-size:10px;letter-spacing:0}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-phead h2:before{width:.9em;height:.9em;margin-right:.2em;vertical-align:-.12em}
+html[data-layout=phone] .month-rail .ap-podium{gap:6px!important;padding:6px 8px!important}
+html[data-layout=phone] .month-rail .ap-pcard{padding:5px!important}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard .ap-photo{width:46px;height:56px!important}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard.r1 .ap-photo{width:68px;height:78px!important}
+html[data-layout=phone] .month-rail .ap-pcard .ap-medal{width:20px;height:20px;font-size:12px;left:2px;top:2px}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard.r1 .ap-amt{font-size:32px!important}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard:not(.r1) .ap-amt{font-size:19px!important}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard:not(.r1) .ap-name{font-size:clamp(11.5px,calc(var(--vw,390px)*.0345),14px)!important}
+html[data-layout=phone] .month-rail .ap-rhead{flex-wrap:nowrap;padding:5px 11px 4px;align-items:baseline}
+html[data-layout=phone] .month-rail .ap-rhead .t{display:none}
+html[data-layout=phone] .month-rail .ap-rhead :is(.wk,.tot){font-size:clamp(12px,calc(var(--vw,390px)*.036),14.5px)!important;white-space:nowrap}
+html[data-layout=phone] .month-rail .ap-rhead small{font-size:.8em!important}
+html[data-layout=phone] .month-rail .ap-scroll{margin:0 8px 8px}
+html[data-layout=phone] .month-rail .ap-track{gap:4px}
+html[data-layout=phone] .month-rail .ap-rrow{min-height:46px;padding-top:3px;padding-bottom:3px}
+html[data-layout=phone] .month-rail .ap-rrow .ap-face{width:36px;height:36px}
+/* on its side: title, totals and the three links share one strip */
+html[data-layout=phone][data-wide] header{grid-template-columns:minmax(0,1fr) repeat(3,80px);gap:5px;padding:6px 8px;align-items:stretch}
+html[data-layout=phone][data-wide] .header-main{grid-column:1}
+html[data-layout=phone][data-wide] .hrow{gap:4px 8px}
+html[data-layout=phone][data-wide] .clockbox{padding-right:5px}
+html[data-layout=phone][data-wide] .vtr-main-logo{width:28px!important;height:32px!important}
+html[data-layout=phone][data-wide] h1{font-size:16px}
+html[data-layout=phone][data-wide] .asof{padding-right:0;font-size:10.5px}
+html[data-layout=phone][data-wide] .clock-time{font-size:18px}
+html[data-layout=phone][data-wide] .clock-date{font-size:12px}
+html[data-layout=phone][data-wide] .stats{grid-template-columns:1.35fr .8fr 1fr 1fr 1.2fr}
+html[data-layout=phone][data-wide] .stat{min-height:34px;padding:2px 7px}
+html[data-layout=phone][data-wide] .stat .v,html[data-layout=phone][data-wide] .stat:first-child .v{font-size:16px;margin:0}
+html[data-layout=phone][data-wide] header>.qrtile{flex-direction:column!important;gap:3px!important;padding:4px 2px!important;min-height:0}
+html[data-layout=phone][data-wide] header>.qrtile .qr-copy{flex:none;width:100%;text-align:center;align-items:center;justify-content:center}
+html[data-layout=phone][data-wide] header>.qrtile .qr-title{font-size:10px!important;text-align:center;white-space:nowrap}
+html[data-layout=phone][data-wide] .switcher .pill{min-height:44px!important;font-size:12.5px!important;word-spacing:normal;white-space:nowrap}
+html[data-layout=phone][data-wide] .switcher .auto{font-size:12.5px!important}
+html[data-layout=phone][data-wide] .month-rail .ap-pcard .ap-photo,html[data-layout=phone][data-wide] .month-rail .ap-pcard.r1 .ap-photo{width:50px;height:60px!important}
+/* heading of Team Race and Calls: a solid band, it was gold words on fireworks */
+html[data-layout=phone] .screenhead{box-sizing:border-box;padding:7px 11px;margin:0 0 8px;border-radius:9px;background:rgba(var(--bi),.92);border:1px solid color-mix(in srgb,var(--fm) 55%,transparent)}
+html[data-layout=phone] .screenhead h2{font-size:18px;line-height:1.2;margin:0}
+html:is([data-theme=tron],[data-theme=street],[data-theme=carbon])[data-layout=phone]:not([data-wide]) .month-rail .ap-phead h2{font-size:clamp(12px,calc(var(--vw,390px)*.038),16px);letter-spacing:0}
+</style>
+<script>
+/* Portraits fill their side with the face where the eye expects it. FACE: centre x, centre y and height of the face as
+   shares of the picture, measured once on this Mac from the approved files; the last two, where present, cut black bars that are
+   part of the file. A picture that is not listed fills its side from the top, as before. Only position and size: never a stretch. */
+(function(){
+"use strict";
+var FACE={"abraham-suid":[.555,.274,.149],"adrien":[.434,.238,.153],"alberto-velasquez-leon":[.476,.405,.325],"alexis-granda":[.439,.485,.450],"andrea":[.491,.352,.381],"andrew-macgregor":[.628,.291,.334],"anthony-manuel":[.394,.334,.473],"ashton":[.519,.210,.221],"austin-may":[.477,.409,.389],"baldemar-pilo":[.481,.152,.206],"berto":[.511,.405,.232],"brittany-vinje":[.487,.457,.427],"caden":[.422,.334,.135],"carson":[.380,.295,.278],"cayden":[.542,.358,.241],"charley":[.490,.379,.367],"chris-amour":[.495,.398,.431],"chris-bosco":[.670,.480,.450],"christopher-jimenez-arango":[.466,.229,.247],"corey-w":[.489,.266,.361],"danny-k":[.536,.246,.194],"dylan-n":[.410,.500,.488],"emily-fonseca-2":[.570,.340,.310],"erick-orellana-reyes":[.456,.450,.324],"estevan-castro":[.496,.243,.255],"fatima":[.472,.398,.386],"felipe-inoa":[.520,.480,.523],"frances":[.533,.320,.140,.096,.905],"hector":[.355,.272,.259],"ingrid":[.513,.519,.461],"jackson":[.490,.392,.220],"jake-garrow":[.476,.333,.303],"javi":[.507,.192,.127],"jomar":[.525,.614,.552],"jordan-b":[.504,.358,.339],"jose-carrero":[.333,.243,.245],"kelvin-colon":[.474,.370,.428],"leo":[.501,.548,.249],"lucien":[.478,.215,.231],"nik":[.519,.459,.488],"nitza":[.547,.367,.386],"noah-h":[.410,.178,.171],"rachel-armengol":[.541,.306,.427],"railyn-fowler":[.458,.309,.293],"ramon-gil":[.481,.441,.384],"riley":[.667,.337,.366],"roman-manuel-2":[.517,.428,.422],"roos":[.379,.482,.335],"rosemary-medrano":[.484,.384,.351],"sam-m":[.376,.438,.423],"samantha-finkelstein":[.428,.493,.492]};
+var el=document.getElementById("celebrate");if(!el)return;
+function frame(i){
+  var m=/\/([^\/?#]+)\.\w+$/.exec(i.getAttribute("data-alt")||""),k=m&&m[1],q=k&&Object.prototype.hasOwnProperty.call(FACE,k)?FACE[k]:null,
+    hd=q&&window.__vtrPhotoHD&&window.__vtrPhotoHD[m[0].slice(1)],w=i.parentNode.clientWidth,h=i.parentNode.clientHeight,a=hd?hd[0]/1000:0;
+  if(q&&i.naturalWidth>1&&Math.abs(i.naturalHeight/i.naturalWidth/(a||1)-1)>.03)q=null;     /* not the measured picture */
+  if(!q||!a||!w||!h||i.hasAttribute("data-logo")){i.classList.remove("framed");return;}
+  var t=q[3]||0,b=q[4]||1,W=Math.max(w,h/(a*(b-t))),H=W*a,f=q[2]*H;
+  if(f<h*.24){var z=Math.min(1.25,h*.24/f);W*=z;H*=z;f*=z;}                                   /* someone far from the camera */
+  var y=Math.min(q[1]*H-h*.43,(q[1]-q[2]*.95)*H-h*.02);y=Math.max(y,(q[1]+q[2]*.62)*H-h);
+  y=Math.max(t*H,Math.min(y,b*H-h));var x=Math.max(0,Math.min(q[0]*W-w/2,W-w)),s=i.style;
+  s.setProperty("--pw",(W/w*100).toFixed(3)+"%");s.setProperty("--ph",(H/h*100).toFixed(3)+"%");
+  s.setProperty("--px",(-x/w*100).toFixed(3)+"%");s.setProperty("--py",(-y/h*100).toFixed(3)+"%");i.classList.add("framed");
+}
+function photos(){Array.prototype.forEach.call(el.querySelectorAll(":is(.cphoto,.cb-photo)>img.full"),function(i){
+  frame(i);if(!i.__fr){i.__fr=1;i.addEventListener("load",function(){frame(i);});}});}
+/* a note that really is longer than its space gets the soft lower edge */
+function notes(){Array.prototype.forEach.call(el.querySelectorAll(".cquote"),function(n){
+  n.classList.remove("more");if(n.scrollHeight>n.clientHeight+3&&getComputedStyle(n).overflowY==="auto"){n.classList.add("more");n.tabIndex=0;}});}
+window.__vtrCelFrame=function(){photos();notes();};
+var root=document.documentElement,more=document.getElementById("moreBtn");
+function vw(){root.style.setProperty("--vw",Math.round((window.innerWidth||390)/(parseFloat(root.style.getPropertyValue("--pz"))||1))+"px");}
+vw();window.addEventListener("resize",vw);
+/* red dot on More while sound still needs its first tap. A class, not html:has(): that one made every frame restyle the page */
+var snd=document.getElementById("vtrSoundBtn");
+function dot(){if(more&&snd)more.classList.toggle("dot",snd.classList.contains("needs-click"));}
+dot();if(snd)new MutationObserver(dot).observe(snd,{attributes:true,attributeFilter:["class"]});
+if(more)more.addEventListener("click",function(){
+  var on=!root.hasAttribute("data-more");if(on)root.setAttribute("data-more","");else root.removeAttribute("data-more");
+  more.setAttribute("aria-expanded",on?"true":"false");});
+})();
+</script>
+<!-- end v9 layer -->
 </body>
 </html>
