@@ -14,6 +14,9 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 26, 2026
+- Make deal celebrations drop in with funny sales lines and show notes as written (Roman, Dec 25-26, 2026). All 20 themes including Karate Dojo, object drops then dangles, animation stays inside the name and AP panel, portrait on the right, rotating life insurance quips, long team notes shown as written in a bounded box, faster wake-up when a deal posts with normal polling as fallback. Numbers unchanged. Rollback Netlify deploy 6b2ef9ea62d2241fb3f43a11 and branch backup-2026-12-25-pre-celebration-cinema.
+
 ## Dec 25, 2026
 - Add Gold & Black theme to the board (Roman, Dec 25, 2026). New permanent selectable theme, matte black with champagne gold foil, thin gold rules and matching celebration. Existing themes, data and holiday month logic unchanged. Rollback branch backup-2026-12-25-pre-gold-black.
 
