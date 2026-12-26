@@ -7428,16 +7428,16 @@ function cNum(v){
 function cFirst(name){return String(name||"").trim().split(/\s+/)[0]||"";}
 function celebrationLights(){
   var theme=document.documentElement.dataset.theme||"christmas";
-  var cols={christmas:["#ff5147","#ffd75e","#3dff8f","#5eb0ff","#ff8ac2","#fff3c4"],
-    newyear:["#f2d894","#fff6da","#d7dbe6","#e8c46a","#b3a6f7"],
-    halloween:["#f07d18","#8b5cf6","#46c878","#ffd696","#f07d18"],
-    thanksgiving:["#f4c177","#d98a2b","#e07a3e","#ffe3b3"],
-    tron:["#19d7f2","#5ee7f7","#ff8a1e","#19d7f2"],
-    street:["#ff2e88","#ffd21f","#00c8ff","#ff7a1a"],
-    luxe:["#e6c98a","#fff3d6","#c9a45c"],goldblack:["#f3d894","#fff3d6","#c9a45c","#8a6428"],minimal:["#2451c6","#9db6ec"],
-    sleek:["#38bdf8","#818cf8","#dbeafe"],empire:["#e8c476","#c94f5e","#fff0cf"],
-    marble:["#c8a15c","#8a5a1d","#f0e2c4"],carbon:["#ff6a2a","#f2f3f5","#b91c1c"],
-    dojo:["#e3bf78","#e0533f","#f8efdc"],
+  var cols={christmas:["christmas-cinematic.450cdb01dd1c.mp4","christmas-cinematic.1dda6488b8cb.jpg","#3dff8f","#5eb0ff","#ff8ac2","#fff3c4"],
+    newyear:["newyear-cinematic.38f0ab549998.mp4","newyear-cinematic.d67c2c4ff90c.jpg","#d7dbe6","#e8c46a","#b3a6f7"],
+    halloween:["halloween-cinematic.a69adc5c04a0.mp4","halloween-cinematic.b9c07f72a57f.jpg","#46c878","#ffd696","#f07d18"],
+    thanksgiving:["thanksgiving-cinematic.c1156e009e31.mp4","thanksgiving-cinematic.ec382ce4aa7c.jpg","#e07a3e","#ffe3b3"],
+    tron:["tron-cinematic.1e18cd780ed3.mp4","tron-cinematic.8463f08b4251.jpg","#ff8a1e","#19d7f2"],
+    street:["street-cinematic.d4c99ccc4d69.mp4","street-cinematic.03b6e67ccde4.jpg","#00c8ff","#ff7a1a"],
+    luxe:["luxe-cinematic.984676c3fd01.mp4","luxe-cinematic.6ea6bf4a7cbe.jpg","#c9a45c"],goldblack:["goldblack-cinematic.867b29157652.mp4","goldblack-cinematic.3f8f88a3dc10.jpg","#c9a45c","#8a6428"],minimal:["minimal-cinematic.bef8698b5714.mp4","minimal-cinematic.4ff87620cd92.jpg"],
+    sleek:["sleek-cinematic.041692383409.mp4","sleek-cinematic.3500fb628107.jpg","#dbeafe"],empire:["empire-cinematic.d82bdb69d259.mp4","empire-cinematic.75149df28b87.jpg","#fff0cf"],
+    marble:["marble-cinematic.7447278d908c.mp4","marble-cinematic.0a273e6c8f0a.jpg","#f0e2c4"],carbon:["carbon-cinematic.bcf6e993ddb2.mp4","carbon-cinematic.c22ed7a28e8d.jpg","#b91c1c"],
+    dojo:["dojo-cinematic.881bce124fd3.mp4","dojo-cinematic.4e2cceb969c5.jpg","#f8efdc"],
     vtr:["#d6bd8d"]}[theme]||["#ffd75e"];
   var swags=4,wire="",bulbs="",n=0;
   for(var k=0;k<swags;k++){
@@ -7728,10 +7728,10 @@ function celebrationScene(){
    minimal:["dust","#ffffff","#edf1f7",["#2451c6","#9db6ec","#c7d4f2"]],
    sleek:["waves","#1a2636","#0c1119",["#38bdf8","#818cf8","#dbeafe"]],
    carbon:["speed","#1e1f24","#0c0d10",["#ff6a2a","#f2f3f5","#b91c1c"]],
-   vtr:["dust","#1a2538","#0b111c",["#d6bd8d","#7d8ea6"]],
-   blacktie:["dust","#171719","#0a0a0c",["#c8a96a","#ece7dd"]],
+   vtr:["vtr-cinematic.6639a375f37a.mp4","vtr-cinematic.a77ace689cd3.jpg","#0b111c",["#d6bd8d","#7d8ea6"]],
+   blacktie:["blacktie-cinematic.93a66040edf2.mp4","blacktie-cinematic.52bcccec6037.jpg","#0a0a0c",["#c8a96a","#ece7dd"]],
    goldblack:["dust","#17120a","#050403",["#f3d894","#fff3d6","#c9a45c"]],
-   aptv:["dust","#1d1d24","#08080c",["#e6e7ec","#f5d27a","#9aa3b2"]]};
+   aptv:["aptv-cinematic.1535a75b8e35.mp4","aptv-cinematic.3dabdf57d6c4.jpg","#08080c",["#e6e7ec","#f5d27a","#9aa3b2"]]};
   return S[t]||S.christmas;
 }
 function startCelebrationMotion(root){
@@ -12671,12 +12671,12 @@ html[data-layout=phone] #vtrThemeMenu{position:fixed;left:12px;right:12px;top:au
 "use strict";
 var DIR="assets/celebration/",M={
  aptv:["aptv-loop.fe8f7300cb17.mp4","aptv.f88ec9d54343.jpg",0,"motifs/aptv.1e7be4376ea4.svg"],
- aurora:["aurora-loop.faaed37c9f0a.mp4","aurora.606cff9e0eaa.jpg",0,"motifs/aurora.2fa9174f5768.svg"],
+ aurora:["aurora-cinematic.0edb0660c291.mp4","aurora-cinematic.d25937f04afd.jpg",0,"motifs/aurora.2fa9174f5768.svg"],
  blacktie:["blacktie-loop.476aae8d201b.mp4","blacktie.f53056b3e9ab.jpg",0,"motifs/blacktie.9ed40e026ebe.svg"],
  carbon:["carbon-loop.8654f1d176f4.mp4","carbon.e02254375382.jpg",0,"motifs/carbon.f3c972753817.svg"],
  christmas:["christmas-loop.70b5c52c318d.mp4","christmas.1bc37f0fef20.jpg",0,""],
  dojo:["dojo-loop.ae0cd1513169.mp4","dojo.f16a214e2642.jpg",0,"motifs/dojo.e12a4b6d6d6e.svg"],
- emerald:["emerald-loop.2b9deeb9950b.mp4","emerald.b208abe95bb7.jpg",0,"motifs/emerald.fa7517f3b1ed.svg"],
+ emerald:["emerald-cinematic.2b476242c0d9.mp4","emerald-cinematic.9feac7507c82.jpg",0,"motifs/emerald.fa7517f3b1ed.svg"],
  empire:["empire-loop.933095ef19c6.mp4","empire.2d5da04e3b14.jpg",0,"motifs/empire.fa2bb0200970.svg"],
  goldblack:["goldblack-loop.a868fb7e7a3d.mp4","goldblack.212b7399d3dd.jpg",0,"motifs/goldblack.ed7f64827591.svg"],
  halloween:["halloween-loop.af3aca46c450.mp4","halloween.dfdba6cfd818.jpg",0,"motifs/halloween.56d8af410220.svg"],
@@ -12684,7 +12684,7 @@ var DIR="assets/celebration/",M={
  marble:["marble-loop.83bbed8d293d.mp4","marble.403c8ba5c8a5.jpg",0,"motifs/marble.e8932f187d42.svg"],
  minimal:["minimal-loop.ffe7f01f587c.mp4","minimal.5f7fb44714a6.jpg",0,"motifs/minimal.07761cc5a25f.svg"],
  newyear:["newyear-loop.45c87e9edb08.mp4","newyear.a2778e5544fa.jpg",0,"motifs/newyear.028ea41c20e3.svg"],
- olympus:["olympus-loop.ffe6ce60fd1f.mp4","olympus.6f39c3dbcc3f.jpg",0,"motifs/olympus.ff826f9b3f5f.svg"],
+ olympus:["olympus-cinematic.d65e6d838eab.mp4","olympus-cinematic.50f364f2b900.jpg",0,"motifs/olympus.ff826f9b3f5f.svg"],
  sleek:["sleek-loop.4bf5342fe580.mp4","sleek.770528159c56.jpg",0,"motifs/sleek.29efc23af154.svg"],
  street:["street-loop.dfd08db59123.mp4","street.78b8daffc19c.jpg",0,"motifs/street.e7b44e1ab98c.svg"],
  thanksgiving:["thanksgiving-loop.8bdf2be07cd5.mp4","thanksgiving.d3eab24a9867.jpg",0,"motifs/thanksgiving.eed8472e8fce.svg"],
@@ -13835,5 +13835,5 @@ new MutationObserver(function(){
 <script>
 (function(){var seen=new WeakSet();new MutationObserver(function(){document.querySelectorAll(".gong").forEach(function(n){if(seen.has(n))return;seen.add(n);n.classList.add('hitstop');var f=document.createElement('div');f.className='flash';n.appendChild(f);});}).observe(document.body,{childList:true,subtree:true});})();
 </script>
-</body>
+<style>.cvs{opacity:0;animation:celebIn .7s 3.15s cubic-bezier(.2,.9,.25,1) both}</style></body>
 </html>
