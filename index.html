@@ -13782,5 +13782,36 @@ new MutationObserver(function(){
 }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<style>
+/* cinematic gong + themed celebration backdrop */
+.cvs{background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--goldb) 38%,transparent),transparent 55%),radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--gold) 30%,transparent),transparent 60%),linear-gradient(180deg,rgba(5,5,18,.72),rgba(5,5,18,.88))!important;backdrop-filter:blur(3px) saturate(1.3)}
+.cvs-in{--oh:46vh!important;top:2vh!important}
+html[data-cfit=port] .cvs-in{--oh:min(38vh,92vw)!important}
+.gong .frame{position:absolute;inset:-4% -10%;border-left:14px solid #2a1608;border-right:14px solid #2a1608;border-top:16px solid #3a1e0a;border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,210,120,.35),0 40px 80px rgba(0,0,0,.7)}
+.gong .frame:before,.gong .frame:after{content:"";position:absolute;top:-26px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9a441 55%,#6e470e);box-shadow:0 0 34px rgba(255,190,70,.95)}
+.gong .frame:before{left:-24px}.gong .frame:after{right:-24px}
+.gong .rays{position:absolute;inset:-45%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,215,130,.20) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,transparent 32%,#000 45%,transparent 72%);mask:radial-gradient(circle,transparent 32%,#000 45%,transparent 72%);animation:rays 7s linear both;opacity:0}
+@keyframes rays{0%{opacity:0;transform:rotate(0) scale(.8)}18%{opacity:1}100%{opacity:.25;transform:rotate(38deg) scale(1.08)}}
+.gong .disc{inset:2%;background:radial-gradient(circle at 36% 28%,#fffbe8 0,#ffe9a8 12%,#e8bc5a 30%,#a8731f 52%,#5c3a0c 74%,#241503 100%);box-shadow:0 40px 90px rgba(0,0,0,.8),0 0 140px rgba(255,205,90,.75),inset 0 0 0 8px rgba(60,36,4,.9),inset 0 0 0 20px rgba(255,232,170,.4),inset 0 -40px 70px rgba(0,0,0,.65),inset 24px 24px 50px rgba(255,255,255,.4)}
+.gong .boss{width:30%;height:30%}
+.gong .spark{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 18px 5px rgba(255,200,80,.9);opacity:0;animation:spark 1.5s .55s ease-out both}
+@keyframes spark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+</style>
+<script>
+(function(){
+var audio=new Audio('gong.mp3');audio.preload='auto';audio.volume=1;
+var seen=new WeakSet();
+new MutationObserver(function(){
+ document.querySelectorAll(".cvs-in>.bl-swing .gong").forEach(function(n){
+  if(seen.has(n))return;seen.add(n);
+  var f=document.createElement('div');f.className='frame';n.prepend(f);
+  var r=document.createElement('div');r.className='rays';n.prepend(r);
+  for(var i=0;i<26;i++){var sp=document.createElement('i');sp.className='spark';var a=Math.random()*6.283,d=120+Math.random()*260;sp.style.setProperty('--dx',Math.cos(a)*d+'px');sp.style.setProperty('--dy',Math.sin(a)*d+'px');sp.style.animationDelay=(.55+Math.random()*.15)+'s';n.appendChild(sp);}
+  setTimeout(function(){try{audio.currentTime=0;audio.play();}catch(e){}},520);
+ });
+}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
