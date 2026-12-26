@@ -1365,6 +1365,7 @@ html[data-layout=phone] .flip i{font-size:calc(var(--u)*46)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .feed-note{padding:calc(var(--u)*18) calc(var(--u)*8);font-weight:800;line-height:1.5;color:var(--inksoft);font-size:calc(var(--u)*16);text-align:center}
 .staleflag{color:#fecaca;background:#991b1b;border:1px solid #fca5a5;border-radius:999px;padding:1px 9px;font-weight:900;letter-spacing:.08em}
+.daily-fallback-date{font-size:.42em;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;opacity:.92}.daily-fallback-asof{font-weight:800}
 </style>
 <style>
 /* ===== Board themes. Christmas above stays exactly as it was. Every other
@@ -5490,8 +5491,125 @@ var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Realit
 function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:team||null};}
 var TODAY=[],WEEKTOP=[],MONTHTOP=[],TEAMS=[],RECENT=[],LATEST=null,UNASSIGNED={alp:0,deals:0,agents:0};
 var WEEKRANKED=[],MONTHRANKED=[],YDAY=null,YDAYRANKED=[],BOARD_META={};
-var TOT={today:0,deals:0,avg:0,agents:0,week:0,weekDeals:0,month:0,monthDeals:0};
+var TOT={today:0,deals:0,avg:0,agents:0,actualToday:0,actualDeals:0,actualAgents:0,week:0,weekDeals:0,month:0,monthDeals:0};
 var TEAMCOLOR={},LOAD_STATE="loading",WEEK_IS_TODAY=false;
+/* Daily fallback (Roman, Dec 26, 2026): when Eastern today has no
+   verified deals yet, every daily view shows the most recent actual
+   nonempty sales day, clearly dated as Last active day. This is
+   display only. Actual today, week and month totals never change,
+   old deals never celebrate as new, and the first real deal today
+   switches the same views back to today. The full day comes from
+   the authorized day.json history, built from the same WhatsApp
+   posts as board.json; no producer or schema change. */
+var DISPLAY_DAY={date:null,actualDate:null,isFallback:false,deals:0,alp:0,agents:0};
+var FALLBACK_DAY=null,FALLBACK_KEY="",FALLBACK_LOADING_KEY="",
+    FALLBACK_FAILED_KEY="",FALLBACK_FAILED_AT=0,FALLBACK_TOKEN=0;
+function validDateKey(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v+"T12:00:00"));}
+function addDaysKey(v,n){var d=new Date(v+"T12:00:00");d.setDate(d.getDate()+n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dailyShortDate(v){var d=new Date(String(v||"")+"T12:00:00");
+  return isNaN(d)?"":d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});}
+function dailyIsFallback(){return !!DISPLAY_DAY.isFallback;}
+function dailyLabel(){return dailyIsFallback()?"Last active day · "+dailyShortDate(DISPLAY_DAY.date):"Today";}
+function dailyPeriod(){return dailyIsFallback()?"last active day "+dailyShortDate(DISPLAY_DAY.date):"today";}
+function dailyTitle(todayText,fallbackText){return dailyIsFallback()?fallbackText:todayText;}
+function raceTitle(text){text=String(text||"Team Race");
+  return dailyIsFallback()?text.replace(/\s*·\s*Today$/,"")+" · Last active day "+dailyShortDate(DISPLAY_DAY.date):text;}
+function etDateOfSale(x){
+  var ms=x&&(x.tsMs||Date.parse(x.ts||""));if(ms==null||!isFinite(ms)||ms<=0)return null;
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",
+    year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ms));}
+function fallbackCandidate(d,todayDate){
+  var dates=[];
+  [d&&d.latestSale].concat((d&&d.recentSales)||[]).forEach(function(x){
+    var v=etDateOfSale(x);if(validDateKey(v)&&v<todayDate)dates.push(v);});
+  dates.sort();return dates.length?dates[dates.length-1]:null;}
+function validateFallbackDay(day,todayDate,expectedDate){
+  if(!day||typeof day!=="object"||!validDateKey(day.date)||day.date>=todayDate)return null;
+  if(expectedDate&&day.date!==expectedDate)return null;
+  var totals=day.totals||{},deals=num(totals.deals),alp=num(totals.alp);
+  if(!(deals>0)||!Array.isArray(day.ranked)||!day.ranked.length)return null;
+  var ranked=day.ranked.filter(function(e){return e&&e.name&&isFinite(+e.alp)&&isFinite(+e.deals)&&+e.alp>=0&&+e.deals>0;});
+  if(ranked.length!==day.ranked.length)return null;
+  var rd=ranked.reduce(function(a,e){return a+num(e.deals);},0),
+      ra=ranked.reduce(function(a,e){return a+num(e.alp);},0);
+  if(rd!==deals||Math.abs(ra-alp)>0.011)return null;
+  if(Array.isArray(day.sales)&&day.sales.length){
+    var sa=day.sales.reduce(function(a,e){return a+num(e&&e.alp);},0);
+    if(day.sales.length!==deals||Math.abs(sa-alp)>0.011)return null;}
+  return {date:day.date,totals:{deals:deals,alp:Math.round(alp*100)/100},
+    ranked:ranked,sales:Array.isArray(day.sales)?day.sales:[]};}
+function fallbackTeams(day,knownTeams){
+  var by={},order=[];
+  (knownTeams||[]).forEach(function(t){if(t&&t.name&&!isUnassignedTeam(t.name)&&!by[t.name]){
+    by[t.name]={name:t.name,alp:0,deals:0,agents:0,color:t.color||REF_TEAMCOLOR[t.name]||"#f4cd6d",mvp:null,mvpAlp:0};order.push(t.name);}});
+  (day.ranked||[]).forEach(function(e){
+    if(isUnassignedTeam(e.team))return;
+    if(!by[e.team]){by[e.team]={name:e.team,alp:0,deals:0,agents:0,
+      color:e.teamColor||REF_TEAMCOLOR[e.team]||"#f4cd6d",mvp:null,mvpAlp:0};order.push(e.team);}
+    var t=by[e.team];t.alp+=num(e.alp);t.deals+=num(e.deals);t.agents++;
+    if(!t.mvp||num(e.alp)>t.mvpAlp){t.mvp=e.name;t.mvpAlp=num(e.alp);}});
+  return order.map(function(n){var t=by[n];t.alp=Math.round(t.alp*100)/100;return t;})
+    .sort(function(a,b){return b.alp-a.alp||b.deals-a.deals||a.name.localeCompare(b.name);});}
+function fallbackUnassigned(day){
+  var people=(day.ranked||[]).filter(function(e){return isUnassignedTeam(e.team);})
+    .map(function(e){return {name:e.name,alp:num(e.alp),deals:num(e.deals)};});
+  return {alp:Math.round(people.reduce(function(a,e){return a+e.alp;},0)*100)/100,
+    deals:people.reduce(function(a,e){return a+e.deals;},0),agents:people.length,people:people};}
+function fallbackCacheKey(){return "vtr-last-active-day-v1:"+DATA_URL;}
+function loadFallbackCache(){
+  try{var raw=JSON.parse(localStorage.getItem(fallbackCacheKey())||"null");
+    var today=etDateKey(new Date());
+    var day=validateFallbackDay(raw,today,null);
+    if(day)FALLBACK_DAY=day;}catch(e){}}
+function saveFallbackCache(day){
+  try{localStorage.setItem(fallbackCacheKey(),JSON.stringify(
+    {date:day.date,totals:day.totals,ranked:day.ranked}));}catch(e){}}
+function fetchFallbackDay(date,todayDate){
+  var ctl=window.AbortController?new AbortController():null;
+  var to=ctl?setTimeout(function(){ctl.abort();},8000):null;
+  return fetch(DAY_URL+"?date="+encodeURIComponent(date),{cache:"no-store",
+    signal:ctl?ctl.signal:undefined}).then(function(r){
+      if(to)clearTimeout(to);if(!r.ok)throw new Error("day "+r.status);return r.json();},
+    function(e){if(to)clearTimeout(to);throw e;})
+    .then(function(d){return validateFallbackDay(d,todayDate,date);});}
+function findFallbackDay(candidate,todayDate){
+  if(candidate)return fetchFallbackDay(candidate,todayDate).then(function(day){
+    if(day)return day;
+    /* Latest-sale hint did not reconcile. Walk back from it, never
+       combine dates and never trust a partial day. */
+    return walkFallbackDays(addDaysKey(candidate,-1),todayDate,62);});
+  return walkFallbackDays(addDaysKey(todayDate,-1),todayDate,62);}
+function walkFallbackDays(start,todayDate,left){
+  if(left<=0||!validDateKey(start))return Promise.resolve(null);
+  var batch=[];for(var i=0;i<Math.min(6,left);i++)batch.push(addDaysKey(start,-i));
+  return Promise.all(batch.map(function(date){
+    return fetchFallbackDay(date,todayDate).catch(function(){return null;});}))
+    .then(function(days){
+      for(var i=0;i<days.length;i++)if(days[i])return days[i];
+      return walkFallbackDays(addDaysKey(start,-batch.length),todayDate,left-batch.length);});}
+function ensureFallbackDay(d,todayDate,candidate,boardDate){
+  var key=todayDate+"|"+String(d.dataVersion||"")+"|"+String(candidate||"");
+  if(FALLBACK_KEY===key||FALLBACK_LOADING_KEY===key)return;
+  if(FALLBACK_FAILED_KEY===key&&Date.now()-FALLBACK_FAILED_AT<60000)return;
+  FALLBACK_LOADING_KEY=key;var token=++FALLBACK_TOKEN;
+  findFallbackDay(candidate,todayDate).then(function(day){
+    if(token!==FALLBACK_TOKEN)return;
+    FALLBACK_LOADING_KEY="";
+    if(!day){FALLBACK_FAILED_KEY=key;FALLBACK_FAILED_AT=Date.now();return;}
+    FALLBACK_DAY=day;FALLBACK_KEY=key;FALLBACK_FAILED_KEY="";saveFallbackCache(day);
+    /* Reapply only if the live board is still that same empty today.
+       A first real deal in the meantime wins and is never overwritten. */
+    if(lastGood&&lastGood.today&&lastGood.today.date===(boardDate||todayDate)&&
+       ((boardDate&&boardDate<todayDate)||num(lastGood.today.deals)===0)&&
+       String(lastGood.dataVersion||"")===String(d.dataVersion||"")){
+      applyBoard(lastGood,boardWasFailed);render(true);}
+  }).catch(function(){
+    if(token!==FALLBACK_TOKEN)return;
+    FALLBACK_LOADING_KEY="";FALLBACK_FAILED_KEY=key;FALLBACK_FAILED_AT=Date.now();});}
+window.__vtrDailyFallback={validate:validateFallbackDay,teams:fallbackTeams,
+  unassigned:fallbackUnassigned,candidate:fallbackCandidate,
+  get display(){return DISPLAY_DAY;},get fallback(){return FALLBACK_DAY;}};
 
 
 function money(n){return "$"+Math.round(n).toLocaleString("en-US");}
@@ -5729,12 +5847,12 @@ function renderStats(){
   var calls=callsTakenToday();
   var callsLabel=callsDayLabel((typeof METRICS!=="undefined"&&METRICS)||window.__vtrLastMetrics).label;
   document.getElementById("stats").innerHTML=[
-   ["Office Today",money(TOT.today),1,1],["Deals",TOT.deals,0],
+   [dailyIsFallback()?"Last Active Day "+dailyShortDate(DISPLAY_DAY.date):"Office Today",money(TOT.today),1,1],["Deals",TOT.deals,0],
    ["On The Board",TOT.agents,0],["Avg Ticket",money(TOT.avg),0],
    [callsLabel,calls==null?"—":calls,0]].map(function(x){
     /* The Office Today stat carries data-ms-replay: tapping it replays
        today's milestone celebration (see replayMilestone). */
-    return '<div class="stat"'+(x[3]?' data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration"':"")+'><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
+    return '<div class="stat"'+(x[3]&&!dailyIsFallback()?' data-ms-replay="1" role="button" tabindex="0" title="'+(dailyIsFallback()?"Last active day total":"Replay today\'s milestone celebration")+'"':"")+'><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
   }).join("");
 }
 renderStats();
@@ -5904,11 +6022,11 @@ function arenaLights(){
 }
 function podiumHTML(){
   var gear=[CROWN_BIG,ART_HELMET,ART_SANTAHAT],labels=["1st","2nd","3rd"];
-  return '<section class="arena" aria-label="Today\'s top three closers"><span class="aurora"></span><span class="moon"></span><span class="pines"></span>'+sparkles(16,5)+arenaLights()+
-  '<span class="podbanner">⚔️ TODAY\'S PODIUM</span><div class="stage">'+
+  return '<section class="arena" aria-label="'+dailyLabel()+' top three closers"><span class="aurora"></span><span class="moon"></span><span class="pines"></span>'+sparkles(16,5)+arenaLights()+
+  '<span class="podbanner">⚔️ '+(dailyIsFallback()?"LAST ACTIVE DAY · "+dailyShortDate(DISPLAY_DAY.date).toUpperCase():"TODAY\'S PODIUM")+'</span><div class="stage">'+
   TODAY.slice(0,3).map(function(e,i){
     var share=Math.max(3,Math.round(e.alp/TODAY[0].alp*100));
-    return '<button type="button" class="slot r'+(i+1)+'" data-splat data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
+    return '<button type="button" class="slot r'+(i+1)+'" data-splat data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+dailyPeriod()+'" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
     '<span class="fighter" style="animation-delay:'+(i*.55)+'s">'+(i===0?'<span class="burst"></span>':'<span class="halo"></span>')+podiumProps(i)+
     face(e.name,gear[i])+
     (i===0?'<span class="chamribbon">👑 CHAMPION</span>':"")+'</span>'+
@@ -5922,7 +6040,7 @@ function podiumHTML(){
   }).join("")+'</div></section>';
 }
 function producerCardHTML(e,rank,i){
-  return '<button type="button" class="card" data-splat style="--tc:'+(TEAMCOLOR[e.team]||"#f4cd6d")+';--pd:'+(i*55)+'ms;--bd:'+((i%7)*.53)+'s;--sd:'+((i%9)*.83)+'s" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+rank+', '+money(e.alp)+'">'+
+  return '<button type="button" class="card" data-splat style="--tc:'+(TEAMCOLOR[e.team]||"#f4cd6d")+';--pd:'+(i*55)+'ms;--bd:'+((i%7)*.53)+'s;--sd:'+((i%9)*.83)+'s" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+dailyPeriod()+'" aria-label="Replay the celebration for '+esc(e.name)+', rank '+rank+', '+money(e.alp)+'">'+
   '<span class="rk">'+rank+'</span>'+(e.team?'<span class="cr">'+crest(e.team,44)+'</span>':"")+face(e.name)+
   '<span class="cardtext"><span class="nm">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+'<span class="ap">'+money(e.alp)+'</span>'+
   '<span class="mt">'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</span></span></button>';
@@ -5940,7 +6058,7 @@ function bigTableHTML(){
     :kids.length<=2?' style="grid-template-columns:minmax(0,1.55fr) minmax(0,.45fr)"'
     :kids.length<=5?' style="grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)"'
     :"";
-  return '<section class="panel snowcap bt" aria-label="Today\'s producers, '+window.__vtrThemeDef().left+" and "+window.__vtrThemeDef().right+'"><div class="bthead"><h2 class="fd">🏆 Today\'s Producers</h2>'+
+  return '<section class="panel snowcap bt" aria-label="'+dailyLabel()+' producers, '+window.__vtrThemeDef().left+" and "+window.__vtrThemeDef().right+'"><div class="bthead"><h2 class="fd">🏆 '+(dailyIsFallback()?"Last Active Day Producers · "+dailyShortDate(DISPLAY_DAY.date):"Today\'s Producers")+'</h2>'+
   '<span class="countpill">'+TOT.agents+' on the board · '+TOT.deals+' policies</span></div>'+
   '<div class="tablesplit"'+splitStyle+'>'+
   '<div class="tablecol santa-table"><h3 class="fd">'+window.__vtrThemeDef().left+'</h3><div class="tablegrid" id="btgrid" style="--trows:'+Math.max(1,santa.length)+'">'+
@@ -5982,13 +6100,13 @@ function isUnassignedTeam(name){return !name||String(name).trim().toLowerCase()=
 function unassignedLineHTML(){
   var people=(UNASSIGNED.people||[]).slice().sort(function(a,b){return b.alp-a.alp;});
   if(!people.length&&!UNASSIGNED.deals)
-    return '<p class="notranked">Every agent has a team today.</p>';
+    return '<p class="notranked">Every agent has a team '+(dailyIsFallback()?"on "+dailyShortDate(DISPLAY_DAY.date):"today")+'.</p>';
   var parts=people.map(function(e){return esc(e.name)+" "+money(e.alp)+" · "+dl(e.deals);});
   var total=people.length>1?" · Total "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals):"";
   return '<p class="notranked">Unassigned: '+(parts.length?parts.join(" · "):money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals))+total+'</p>';
 }
 function raceRailHTML(withId){
-  return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race today"><div class="racehead"><h2 class="fd">'+window.__vtrThemeDef().race+'</h2>'+
+  return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race '+dailyPeriod()+'"><div class="racehead"><h2 class="fd">'+raceTitle(window.__vtrThemeDef().race)+'</h2>'+
   '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(TEAMS[0].name)+'</span><span class="co-margin">leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></p>'+railTabsHTML("race")+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
   unassignedLineHTML()+'</section>';
@@ -6080,13 +6198,13 @@ function totalCardHTML(label,total,sub,extra,replay,month){
 }
 function closersRailHTML(withId){
   var wk=BOARD_META.week||{},mo=BOARD_META.month||{};
-  var weekRows=WEEKRANKED.length?WEEKRANKED:(WEEK_IS_TODAY?TODAY:[]);
+  var weekRows=WEEKRANKED.length?WEEKRANKED:(WEEK_IS_TODAY&&!dailyIsFallback()?TODAY:[]);
   return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race closers-rail" aria-label="Top closers and totals">'+
    '<div class="racehead"><h2 class="fd">Top Closers</h2>'+railTabsHTML("closers")+'</div>'+
    closerPanelHTML("Week's Top Closers",weekRows,wk,"this week","Week closers show here when the feed sends them.")+
    closerPanelHTML("Month's Top Closers",MONTHRANKED,mo,"this month","Month closers show here when the feed sends them.")+
    '<div class="totals-row">'+
-   totalCardHTML("Today",TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg),true)+
+   totalCardHTML(dailyLabel(),TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg),!dailyIsFallback())+
    totalCardHTML("Month to date",TOT.month,dl(TOT.monthDeals)+" this month","Week "+money(TOT.week)+" · "+dl(TOT.weekDeals),false,true)+
    '</div></section>';
 }
@@ -6101,8 +6219,8 @@ function boardRailHTML(){
    hero size, Santa's Table below still 1 to 10, Kid's Table 11 to end.
    Replaces the old small podium. AP TV keeps its copied layout. */
 function top5HTML(){
-  return '<section class="arena top5" aria-label="Top five producers today">'+
-  '<div class="top5-head"><span class="top5-kick">TOP 5 TODAY</span>'+
+  return '<section class="arena top5" aria-label="Top five producers '+dailyPeriod()+'">'+
+  '<div class="top5-head"><span class="top5-kick">'+(dailyIsFallback()?"TOP 5 · LAST ACTIVE DAY "+dailyShortDate(DISPLAY_DAY.date).toUpperCase():"TOP 5 TODAY")+'</span>'+
   (TODAY[0]&&TODAY[1]?'<span class="top5-lead">#1 leads by '+money(TODAY[0].alp-TODAY[1].alp)+'</span>':"")+'</div>'+
   '<div class="top5-grid" style="--n:'+Math.min(5,Math.max(1,TODAY.length))+'">'+
   TODAY.slice(0,5).map(function(e,i){
@@ -6111,7 +6229,7 @@ function top5HTML(){
       +'<img class="top5-fg" src="'+esc(PHOTO_URLS[e.name])+'"'+hdAttrs(e.name,"(min-width:900px) 12vw, 380px")+' data-alt="'+esc(PHOTO_ALT[e.name]||"")+'" alt="'+esc(e.name)+'" decoding="async" '+(i<2?'fetchpriority="high" ':"")+'onerror="photoErr(this)">'
       :'<img class="top5-bg" src="assets/vtr-shield-tight.svg" alt="" aria-hidden="true" decoding="async">'
       +'<span class="top5-init"><img src="assets/vtr-shield-tight.svg" alt="VTR shield"></span>';
-    return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
+    return '<button type="button" class="top5-card r'+(i+1)+'" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+dailyPeriod()+'" aria-label="Replay the celebration for '+esc(e.name)+', rank '+(i+1)+', '+money(e.alp)+'">'+
     '<span class="top5-photo">'+photo+'<span class="top5-rank">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
     '<span class="top5-cap"><span class="top5-name">'+esc(e.name)+'</span>'+
     '<span class="top5-ap">'+money(e.alp)+'</span>'+
@@ -6190,7 +6308,7 @@ function incentivesHTML(){
     active:function(){return Array.prototype.filter.call(document.querySelectorAll(".raffle .prize-img img"),function(x){return x.className;}).length;}};
 })();
 function raceHTML(){
-  return '<main class="screen race-screen" aria-label="Team race screen"><div class="screenhead"><h2 class="fd">'+window.__vtrThemeDef().raceScreen+'</h2>'+
+  return '<main class="screen race-screen" aria-label="Team race screen, '+dailyPeriod()+'"><div class="screenhead"><h2 class="fd">'+raceTitle(window.__vtrThemeDef().raceScreen)+'</h2>'+
   '<span class="redpill fd" role="status">'+esc(TEAMS[0].name)+' leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></div><div class="biglanes">'+
   TEAMS.map(function(t,i){return laneHTML(t,i,true);}).join("")+'</div>'+unassignedLineHTML()+'<h3 class="fd">🏆 Andrew\'s Office Incentives</h3>'+
   incentivesHTML()+'</main>';
@@ -6206,7 +6324,7 @@ var SEATS=["Room for you","Seat by the fire","Stocking saved for you","Hot cocoa
 function rankedTable(title,entries,offset,dark){
   var rows="";
   for(var i=0;i<Math.max(10,entries.length);i++){var e=entries[i];
-    rows+= e?'<li><button type="button" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="today" aria-label="Replay the celebration for '+esc(e.name)+'">'+
+    rows+= e?'<li><button type="button" data-celebrate="'+esc(e.name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+dailyPeriod()+'" aria-label="Replay the celebration for '+esc(e.name)+'">'+
       '<span class="rk">'+(offset+i+1)+'</span>'+face(e.name)+'<span class="nm">'+esc(e.name)+'<small>'+pol(e.deals)+(e.team?" · "+esc(e.team):"")+'</small></span>'+fnbBadgeHTML(e)+(e.team?crest(e.team,38):"")+'<span class="ap">'+money(e.alp)+'</span></button></li>'
       :'<li><span class="emptyseat"><span class="rk" style="font-family:Georgia,serif;width:28px">'+(offset+i+1)+'</span>'+window.__vtrThemeDef().seatIcon+" "+window.__vtrThemeDef().seats[(offset+i)%window.__vtrThemeDef().seats.length]+'</span></li>';
   }
@@ -6216,7 +6334,7 @@ function closersHTML(){
   var leftCount=Math.min(10,TODAY.length); /* dead screen, same Top 10 / 11+ split */
   return '<main class="screen closers-screen" aria-label="Closers screen"><div class="screenhead"><h2 class="fd">🏆 Closers · Week, Month &amp; The Tables</h2></div>'+
   '<div class="twocol">'+closersPanel("Week's Top Closers",WEEKTOP,TOT.week,TOT.weekDeals,"this week","The public feed carries week totals. Ranked week closers show here when the week is today.")+closersPanel("Month",MONTHTOP,TOT.month,TOT.monthDeals,"this month","Month totals from the live feed. Ranked month closers are not in the public feed yet.")+'</div>'+
-  '<div class="twocol tablesrow">'+rankedTable(window.__vtrThemeDef().left+" · Today",TODAY.slice(0,leftCount),0,true)+rankedTable(window.__vtrThemeDef().right,TODAY.slice(leftCount),leftCount,false)+'</div></main>';
+  '<div class="twocol tablesrow">'+rankedTable(window.__vtrThemeDef().left+" · "+dailyLabel(),TODAY.slice(0,leftCount),0,true)+rankedTable(window.__vtrThemeDef().right,TODAY.slice(leftCount),leftCount,false)+'</div></main>';
 }
 
 /* ===== AP TV board and Jeanne Yesterday (Dec 16, 2026) ===== */
@@ -6274,21 +6392,21 @@ function classicHTML(){
   var calls=callsTakenToday();
   var clock=new Date().toLocaleString("en-US",{timeZone:"America/New_York",weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   var hero='<div class="ap-hero"><section class="ap-totals" aria-label="Board totals">'+
-   '<div><div class="ap-lab">Total AP Today</div><div class="ap-lead-v ap-silver" data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration">'+money(TOT.today)+'</div>'+
+   '<div><div class="ap-lab">'+(dailyIsFallback()?"Total AP · Last Active Day "+dailyShortDate(DISPLAY_DAY.date):"Total AP Today")+'</div><div class="ap-lead-v ap-silver" data-ms-replay="1" role="button" tabindex="0" title="Replay today\'s milestone celebration">'+money(TOT.today)+'</div>'+
    '<div class="ap-sub">'+TOT.deals+' policies · '+TOT.agents+' agents writing</div></div>'+
    '<div class="ap-grid22">'+
    '<div><span class="ap-lab">Policies</span><b>'+TOT.deals+'</b></div>'+
    '<div><span class="ap-lab">Avg AP</span><b>'+money(TOT.avg)+'</b></div>'+
    '<div><span class="ap-lab">Week'+(wk.startDate?" "+fmtDay(wk.startDate)+"-"+fmtDay(wk.endDate):"")+'</span><b>'+shortMoney(TOT.week)+'</b></div>'+
    '<div><span class="ap-lab">Month'+(mo.startDate?" "+fmtDay(mo.startDate).split(" ")[0]:"")+'</span><b>'+shortMoney(TOT.month)+'</b></div></div>'+
-   '<div class="ap-chart" aria-hidden="true">'+bar(TOT.today,"Today","today")+bar(wkAvg,"Wk avg")+bar(moAvg,"Mo avg")+'</div>'+
+   '<div class="ap-chart" aria-hidden="true">'+bar(TOT.today,dailyIsFallback()?dailyShortDate(DISPLAY_DAY.date):"Today","today")+bar(wkAvg,"Wk avg")+bar(moAvg,"Mo avg")+'</div>'+
    '<div class="ap-pace"><span class="ap-pill">'+(calls==null?TOT.agents+" on the board":calls+" calls today")+'</span>'+
    '<small>Week <b>'+dl(TOT.weekDeals)+'</b><br>Month <b>'+dl(TOT.monthDeals)+'</b></small></div></section>'+
    '<div class="ap-brand"><img src="'+esc(boardLogoSrc())+'" alt="VTR shield"><div>'+
    '<div class="ap-group">VTR FINANCIAL GROUP</div><h2 class="ap-silver">AP TV</h2>'+
    '<div class="ap-clock">'+esc(clock)+'</div></div></div><div aria-hidden="true"></div></div>';
   var top5=TODAY.slice(0,5).map(function(e,i){
-    return apBtn(e,"today","ap-tile r"+(i+1),
+    return apBtn(e,dailyPeriod(),"ap-tile r"+(i+1),
       '<span class="ap-rank">'+(i===0?"★ ":"")+(i+1)+'</span>'+
       '<span class="ap-photo">'+apPhoto(e)+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
       '<span class="ap-cap"><span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
@@ -6296,14 +6414,14 @@ function classicHTML(){
       '<span class="ap-meta" style="display:block">'+e.deals+(e.deals===1?" policy":" policies")+'</span></span>');
   }).join("");
   var more=TODAY.slice(5).map(function(e,i){
-    return apBtn(e,"today","ap-row",
+    return apBtn(e,dailyPeriod(),"ap-row",
       '<span class="n">'+(i+6)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
       '<span class="amt">'+shortMoney(e.alp)+'</span>');
   }).join("");
-  var left='<section class="ap-panel" aria-label="Agent leaderboard today">'+
-   '<div class="ap-phead"><h2>Agent Leaderboard</h2><span class="ap-period">Today</span></div>'+
+  var left='<section class="ap-panel" aria-label="Agent leaderboard '+dailyPeriod()+'">'+
+   '<div class="ap-phead"><h2>Agent Leaderboard</h2><span class="ap-period">'+dailyLabel()+'</span></div>'+
    (TODAY.length?'<div class="ap-top5">'+top5+'</div><div class="ap-more">'+more+'</div>'
-                :'<div class="ap-empty">No deals yet</div>')+'</section>';
+                :'<div class="ap-empty">No deals yet today</div>')+'</section>';
   var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
   var podium=MONTHRANKED.slice(0,3).map(function(e,i){
     return apBtn(e,"this month","ap-pcard r"+(i+1),
@@ -6365,7 +6483,7 @@ function jeanneHTML(){
   if(!YDAY||!YDAYRANKED.length){
     return '<main class="j-poster" aria-label="Yesterday">'+head("")+
      '<div class="j-empty"><h2 class="j-chrome">Yesterday</h2>'+
-     '<p>Yesterday is not in the public live feed yet.<br>Today is live: '+money(TOT.today)+' · '+dl(TOT.deals)+' so far.</p></div>'+foot+'</main>';
+     '<p>Yesterday is not in the public live feed yet.<br>Today is live: '+money(TOT.actualToday)+' · '+dl(TOT.actualDeals)+' so far.</p></div>'+foot+'</main>';
   }
   var mvp=YDAYRANKED[0];
   var _yd=new Date(String(YDAY.date||"")+"T12:00:00");
@@ -6555,14 +6673,14 @@ function metricsHTML(){
     '</main>'; /* cache notes stay in the JSON, never dumped on the TV */
 }
 var metricsETag=null,metricsFetching=false;
-function fetchJSON(url,etag,ms){
+function fetchJSON(url,etag,ms,cacheMode){
   var ctl=window.AbortController?new AbortController():null;
   var to=ctl?setTimeout(function(){ctl.abort();},ms||8000):null;
   /* no-cache = always revalidate. Browsers forbid setting If-None-Match
      by hand; with a stored ETag Chrome sends it itself and a 304 comes
      back as the cached board for a few hundred bytes. Without an ETag
      this is a normal fresh fetch. Backend must not send no-store. */
-  return fetch(url,{cache:"no-cache",signal:ctl?ctl.signal:undefined}).then(function(res){
+  return fetch(url,{cache:cacheMode||"no-cache",signal:ctl?ctl.signal:undefined}).then(function(res){
     if(to)clearTimeout(to);
     if(res.status===304)return {notModified:true,etag:res.headers.get("ETag")||etag};
     if(!res.ok)throw new Error("HTTP "+res.status);
@@ -6640,10 +6758,14 @@ function applyEmptyTodayDefault(){
   if(autoMonth){
     view="live";screen="board";autoMonth=false;screenDefaultChanged=true;
   }
-  if(TOT.deals===0&&YDAY&&YDAYRANKED.length){
+  if(TOT.actualDeals===0&&dailyIsFallback()){
+    /* Daily board itself carries the last active day. Return an
+       auto-Yesterday board to live once; manual views never move. */
+    if(autoYesterday){view="live";screen="board";autoYesterday=false;screenDefaultChanged=true;}
+  }else if(TOT.actualDeals===0&&YDAY&&YDAYRANKED.length){
     if(view!=="yesterday"||screen!=="board")screenDefaultChanged=true;
     view="yesterday";screen="board";autoYesterday=true;
-  }else if(TOT.deals>0&&autoYesterday){
+  }else if(TOT.actualDeals>0&&autoYesterday){
     view="live";screen="board";autoYesterday=false;screenDefaultChanged=true;
   }
 }
@@ -7269,8 +7391,10 @@ function burstDots(cls,n,dist,grav){
   if(REDUCED)return;
   function lines(){
     var th=window.__vtrThemeDef(),top=TODAY[0],lead=TEAMS[0],out=th.bubble.slice();
-    if(top)out.unshift(th.bubbleTop.split("{top}").join(top.name));
-    if(lead&&lead.alp)out.push(th.bubbleLead.split("{lead}").join(lead.name));
+    if(top)out.unshift(th.bubbleTop.split("{top}").join(top.name)
+      .replace(/\btoday\b/i,dailyPeriod()));
+    if(lead&&lead.alp)out.push(th.bubbleLead.split("{lead}").join(lead.name)
+      +(dailyIsFallback()?" Last active day "+dailyShortDate(DISPLAY_DAY.date)+".":""));
     return out;
   }
   var cookieLines=["Wait… who ate my cookies?! 🍪","Santa counts his cookies, you know. 👀🍪","An elf owes me a cookie. 🍪"];
@@ -7440,12 +7564,14 @@ function saleCard(x,latest){
     meta:[cText(x.carrier),cText(x.product)].filter(Boolean).join(" · "),
     context:[latest?"Latest deal":"",x.team||"",when?when+" ET":""].filter(Boolean).join(" · "),
     when:when||"",
-    dealsToday:(TODAY.filter(function(e){return e.name===x.name;})[0]||{}).deals||0,
+    dealsToday:(!dailyIsFallback()&&etDateOfSale(x)===etDateKey()?
+      (TODAY.filter(function(e){return e.name===x.name;})[0]||{}).deals||0:0),
     details:details,note:safeCelebrationNote(x.note),quotes:fixedCelebrationQuotes(x.name),
     fnb:x.fnb===true,key:saleKey(x)};
 }
 function totalsCard(name,alp,deals,team,period,fnb){
   var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total"};
+  titles[dailyPeriod()]=dailyIsFallback()?"Last active day total · "+dailyShortDate(DISPLAY_DAY.date):"Today’s total";
   /* Fixed quote wins on the tap card (the Dub it trio and Danny).
      Everyone else gets their latest celebration note when the board
      has one. Neither means the card renders with no plaque at all. */
@@ -7463,7 +7589,7 @@ function teamCard(t){
     tagline:celebrationQuip("team",[t.name,t.alp,t.deals].join("|")),
     name:t.name,team:t.name,isTeam:true,plus:false,alp:t.alp,
     meta:[dl(t.deals),t.agents>0?t.agents+" on the board":""].filter(Boolean).join(" · "),
-    context:"Today · VTR Winter Park",
+    context:dailyLabel()+" · VTR Winter Park",
     details:t.mvp?['<span class="cdim">Led by</span> '+esc(t.mvp)+(t.mvpAlp>0?' <span class="cdim">·</span> '+money(t.mvpAlp):"")]:[]};
 }
 /* Team notes are shown as written (Roman, Dec 25, 2026): any wording, jokes, emoji, line breaks
@@ -7840,7 +7966,7 @@ function msETDate(){
   return p.year+"-"+p.month+"-"+p.day;
 }
 function checkMilestones(){
-  var date=msETDate(),total=TOT.today;
+  var date=msETDate(),total=TOT.actualToday;
   if(!date||!isFinite(total))return;
   if(!MS.prev||MS.prev.date!==date){
     var first=!MS.prev;
@@ -7859,8 +7985,8 @@ function checkMilestones(){
   if(!crossed.length)return;
   crossed.forEach(function(t){MS.seen[t]=1;});
   msSave(date);
-  MS.queue.push({at:crossed[crossed.length-1],total:total,deals:TOT.deals,
-    agents:TOT.agents,date:date});
+  MS.queue.push({at:crossed[crossed.length-1],total:total,deals:TOT.actualDeals,
+    agents:TOT.actualAgents,date:date});
   maybeShowMilestone();
 }
 function maybeShowMilestone(){
@@ -7882,11 +8008,12 @@ function milestoneForTotal(total){
   return at;
 }
 function replayMilestone(){
-  var total=TOT.today;
+  if(dailyIsFallback())return;
+  var total=TOT.actualToday;
   if(!isFinite(total))return;
   var at=milestoneForTotal(total);
   if(at==null)return;
-  var m={at:at,total:total,deals:TOT.deals,agents:TOT.agents,date:msETDate()};
+  var m={at:at,total:total,deals:TOT.actualDeals,agents:TOT.actualAgents,date:msETDate()};
   if(celebState&&celebState.kind==="milestone"){startMilestone(m);return;}
   if(celebState||celebQueue.length){MS.queue.push(m);return;}
   startMilestone(m);
@@ -8266,8 +8393,8 @@ function agentTapCard(d){
      later non FNB deal does not borrow an earlier FNB stamp. */
   var rankedFnb=false;
   if(!sale){
-    var lists={"today":TODAY,"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
-      "this month":MONTHRANKED};
+    var lists={"today":TODAY};lists[dailyPeriod()]=TODAY;lists=Object.assign(lists,{"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
+      "this month":MONTHRANKED});
     var row=(lists[d.period]||[]).filter(function(e){return e.name===d.celebrate;})[0];
     rankedFnb=!!(row&&row.fnb===true);
   }
@@ -8286,8 +8413,8 @@ function fireAgentTap(name,period){
     if(!btn&&b.dataset.celebrate===name&&b.dataset.period===period)btn=b;
   });
   if(btn){celebrate(agentTapCard(btn.dataset),"replay");return;}
-  var lists={"today":TODAY,"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
-    "this month":MONTHRANKED};
+  var lists={"today":TODAY};lists[dailyPeriod()]=TODAY;lists=Object.assign(lists,{"this week":WEEKRANKED.length?WEEKRANKED:WEEKTOP,
+    "this month":MONTHRANKED});
   var row=((lists[period]||[]).filter(function(e){return e.name===name;})[0])||{};
   celebrate(agentTapCard({celebrate:name,period:period,alp:row.alp||0,
     deals:row.deals||0,team:row.team||""}),"replay");
@@ -8450,10 +8577,38 @@ function boardStale(d){
   return false;
 }
 function applyBoard(d,failed){
-  var ranked=(d.todayRanked||d.rankedToday||d.ranked||[]).slice().sort(function(a,b){
+  var actualRanked=(d.todayRanked||d.rankedToday||d.ranked||[]).slice().sort(function(a,b){
     return ((a.rank==null?999:a.rank)-(b.rank==null?999:b.rank))||num(b.alp)-num(a.alp);});
+  var today=d.today||{},boardDeals=num(today.deals),candidate=null,fallback=null;
+  var etToday=etDateKey(),boardIsPast=validDateKey(today.date)&&today.date<etToday;
+  var effectiveToday=boardIsPast?etToday:today.date;
+  var actualDeals=boardIsPast?0:boardDeals;
+  if(actualDeals===0&&validDateKey(effectiveToday)){
+    candidate=boardIsPast&&boardDeals>0?today.date:fallbackCandidate(d,effectiveToday);
+    if(boardIsPast&&boardDeals>0){
+      fallback=validateFallbackDay({date:today.date,
+        totals:{deals:boardDeals,alp:today.alp},ranked:actualRanked,sales:[]},
+        effectiveToday,today.date);
+      if(fallback){FALLBACK_DAY=fallback;saveFallbackCache(fallback);}}
+    if(FALLBACK_DAY&&FALLBACK_DAY.date<effectiveToday&&
+       (!candidate||FALLBACK_DAY.date===candidate))fallback=FALLBACK_DAY;
+    if(!fallback&&d.yesterday&&d.yesterday.date===addDaysKey(effectiveToday,-1)&&
+       num(d.yesterday.deals)>0&&(!candidate||candidate===d.yesterday.date)){
+      fallback=validateFallbackDay({date:d.yesterday.date,
+        totals:{deals:d.yesterday.deals,alp:d.yesterday.alp},
+        ranked:d.yesterdayRanked||[],sales:[]},effectiveToday,d.yesterday.date);
+      if(fallback){FALLBACK_DAY=fallback;saveFallbackCache(fallback);}}
+    if(!fallback||FALLBACK_KEY.indexOf(effectiveToday+"|"+String(d.dataVersion||"")+"|")!==0)
+      ensureFallbackDay(d,effectiveToday,candidate,today.date);
+  }else if(actualDeals>0){FALLBACK_TOKEN++;FALLBACK_LOADING_KEY="";}
+  var ranked=fallback?fallback.ranked.slice().sort(function(a,b){
+    return ((a.rank==null?999:a.rank)-(b.rank==null?999:b.rank))||num(b.alp)-num(a.alp);}):actualRanked;
+  DISPLAY_DAY=fallback?{date:fallback.date,actualDate:effectiveToday||null,isFallback:true,
+      deals:fallback.totals.deals,alp:fallback.totals.alp,agents:ranked.length}
+    :{date:effectiveToday||null,actualDate:effectiveToday||null,isFallback:false,
+      deals:actualDeals,alp:boardIsPast?0:num(today.alp),agents:boardIsPast?0:(today.agentsOnBoard==null?actualRanked.length:num(today.agentsOnBoard))};
   PHOTO_URLS={};PHOTO_ALT={};
-  (d.monthRanked||[]).concat(d.weekRanked||[],d.yesterdayRanked||[],ranked,d.recentSales||[],d.latestSale?[d.latestSale]:[]).forEach(function(p){
+  (d.monthRanked||[]).concat(d.weekRanked||[],d.yesterdayRanked||[],ranked,actualRanked,d.recentSales||[],d.latestSale?[d.latestSale]:[]).forEach(function(p){
     var u=p&&safePhoto(p.photo);if(u&&p.name){PHOTO_ALT[p.name]=u;
       var m=/\/([^\/?#]+)$/.exec(u),f=m?m[1]:null;
       if(f&&PHOTO_LOCAL[f])PHOTO_URLS[p.name]=PHOTO_BLOB[f]||PHOTO_PLACEHOLDER;
@@ -8461,20 +8616,23 @@ function applyBoard(d,failed){
       if(f)queuePhotoUpgrade(f);}});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
     e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
-  TEAMS=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
+  var actualTeams=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
     return {name:t.name,alp:num(t.alp),deals:num(t.deals),agents:num(t.agentsOnBoard),
       color:REF_TEAMCOLOR[t.name]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
       mvp:t.topAgentName||null,mvpAlp:num(t.topAgentAlp)};});
+  TEAMS=fallback?fallbackTeams(fallback,actualTeams)
+    :actualTeams.filter(function(t){return !isUnassignedTeam(t.name);});
   TEAMCOLOR={};TEAMS.forEach(function(t){TEAMCOLOR[t.name]=t.color;});
-  TEAMS=TEAMS.filter(function(t){return !isUnassignedTeam(t.name);});
-  var today=d.today||{};
-  TOT={today:num(today.alp),deals:num(today.deals),
-    avg:num(today.deals)?num(today.alp)/num(today.deals):0,
-    agents:today.agentsOnBoard==null?TODAY.length:num(today.agentsOnBoard),
+  TOT={today:DISPLAY_DAY.alp,deals:DISPLAY_DAY.deals,
+    avg:DISPLAY_DAY.deals?DISPLAY_DAY.alp/DISPLAY_DAY.deals:0,
+    agents:DISPLAY_DAY.agents,
+    actualToday:boardIsPast?0:num(today.alp),actualDeals:actualDeals,
+    actualAgents:boardIsPast?0:(today.agentsOnBoard==null?actualRanked.length:num(today.agentsOnBoard)),
     week:d.week?num(d.week.alp):0,weekDeals:d.week?num(d.week.deals):0,
     month:d.month?num(d.month.alp):0,monthDeals:d.month?num(d.month.deals):0};
   WEEK_IS_TODAY=!!(d.week&&today.date&&d.week.startDate===today.date&&d.week.endDate===today.date);
-  WEEKTOP=WEEK_IS_TODAY?TODAY.slice(0,10):[];
+  WEEKTOP=WEEK_IS_TODAY?actualRanked.slice(0,10).map(function(p){
+    var e=A(p.name,num(p.alp),num(p.deals),p.team||null);e.rank=p.rank;e.fnb=p.fnb===true;return e;}):[];
   MONTHTOP=[]; /* public feed has month totals only, never invented ranks */
   function rankedRows(list){return (Array.isArray(list)?list:[]).filter(function(p){return p&&p.name;})
     .slice().sort(function(a,b){return ((a.rank==null?999:a.rank)-(b.rank==null?999:b.rank))||num(b.alp)-num(a.alp);})
@@ -8482,32 +8640,36 @@ function applyBoard(d,failed){
   WEEKRANKED=rankedRows(d.weekRanked);MONTHRANKED=rankedRows(d.monthRanked);
   YDAY=(d.yesterday&&typeof d.yesterday==="object")?d.yesterday:null;
   YDAYRANKED=rankedRows(d.yesterdayRanked);
-  BOARD_META={todayDate:today.date||null,week:d.week||{},month:d.month||{}};
+  BOARD_META={todayDate:effectiveToday||null,boardDate:today.date||null,displayDate:DISPLAY_DAY.date,
+    isFallback:DISPLAY_DAY.isFallback,week:d.week||{},month:d.month||{}};
   RECENT=Array.isArray(d.recentSales)?d.recentSales:[];
   AGENT_NOTES=(d.agentNotes&&typeof d.agentNotes==="object"&&!Array.isArray(d.agentNotes))?d.agentNotes:{};
   LATEST=d.latestSale||null;
-  var unPeople=TODAY.filter(function(p){return isUnassignedTeam(p.team);})
-    .map(function(p){return {name:p.name,alp:p.alp,deals:p.deals};});
-  UNASSIGNED={alp:d.unassignedToday?num(d.unassignedToday.alp):unPeople.reduce(function(a,e){return a+e.alp;},0),
-    deals:d.unassignedToday?num(d.unassignedToday.deals):unPeople.reduce(function(a,e){return a+e.deals;},0),
-    agents:unPeople.length,people:unPeople};
+  if(fallback){UNASSIGNED=fallbackUnassigned(fallback);}
+  else{
+    var unPeople=TODAY.filter(function(p){return isUnassignedTeam(p.team);})
+      .map(function(p){return {name:p.name,alp:p.alp,deals:p.deals};});
+    UNASSIGNED={alp:d.unassignedToday?num(d.unassignedToday.alp):unPeople.reduce(function(a,e){return a+e.alp;},0),
+      deals:d.unassignedToday?num(d.unassignedToday.deals):unPeople.reduce(function(a,e){return a+e.deals;},0),
+      agents:unPeople.length,people:unPeople};}
 
   applyEmptyTodayDefault();
   var _yp=document.getElementById("vYday");if(_yp)_yp.textContent="📅 "+ydayLabel();
   var _hd2=document.getElementById("histDate");if(_hd2&&today.date)_hd2.max=today.date;
   fitLayout();renderStats();
   var dateText="today";
-  if(today.date){var dt=new Date(today.date+"T12:00:00");
+  if(effectiveToday){var dt=new Date(effectiveToday+"T12:00:00");
     if(!isNaN(dt))dateText=dt.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
   var synced=etTime(d.generatedAt||d.feedFetchedAt,true);
   document.getElementById("asof").innerHTML='<span class="dot"></span><b>Live</b><span>· '+esc(dateText)+'</span>'+
+    (dailyIsFallback()?'<span class="daily-fallback-asof">· Last active day '+esc(dailyShortDate(DISPLAY_DAY.date))+'</span>':"")+
     (synced?'<span class="synced">· '+(failed?"last synced ":"board synced ")+esc(synced)+' ET</span>':"")+
-    (failed||boardStale(d)?' <span class="staleflag">STALE DATA</span>':"");
+    (failed||boardIsPast||boardStale(d)?' <span class="staleflag">STALE DATA</span>':"");
 
-  var facts=["💰 AGENCY TODAY "+money(TOT.today)+" · "+TOT.deals+" DEALS · "+TOT.agents+" ON THE BOARD",
+  var facts=["💰 AGENCY "+dailyLabel().toUpperCase()+" "+money(TOT.today)+" · "+TOT.deals+" DEALS · "+TOT.agents+" ON THE BOARD",
     "🎟️ AVG TICKET "+money(TOT.avg)];
-  if(TODAY[0])facts.push("👑 TOP PRODUCER TODAY: "+String(TODAY[0].name).toUpperCase()+", "+money(TODAY[0].alp));
-  if(TEAMS[0]&&TEAMS[0].alp)facts.push("🏁 "+String(TEAMS[0].name).toUpperCase()+" LEADS THE TEAM RACE BY "+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0)));
+  if(TODAY[0])facts.push("👑 TOP PRODUCER "+dailyLabel().toUpperCase()+": "+String(TODAY[0].name).toUpperCase()+", "+money(TODAY[0].alp));
+  if(TEAMS[0]&&TEAMS[0].alp)facts.push("🏁 "+String(TEAMS[0].name).toUpperCase()+" LEADS THE TEAM RACE "+dailyLabel().toUpperCase()+" BY "+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0)));
   if(LATEST&&LATEST.name)facts.push("🔔 LATEST SALE: "+String(LATEST.name).toUpperCase()+" CLOSED "+money(LATEST.alp)+(LATEST.carrier?" · "+LATEST.carrier:""));
   RECENT.slice(0,8).forEach(function(x){
     facts.push(window.__vtrThemeDef().recentIcon+" "+x.name+" "+money(x.alp)+(x.carrier?" · "+x.carrier:"")+(x.team?" · "+x.team:"")+" · "+etTime(x.ts)+" ET");});
@@ -8587,11 +8749,14 @@ window.__vtrPerf={bell:{waits:0,wakes:0,holds:0,misses:0},polls:0,notModified:0,
 function pollBoard(){
   if(fetching||relayedBoard)return Promise.resolve(false);fetching=true;clearTimeout(boardTimer);bellStop();
   window.__vtrPerf.polls++;
-  return fetchJSON(DATA_URL,boardETag,8000).then(function(r){
+  var staleDate=!!(lastGood&&lastGood.today&&lastGood.today.date&&lastGood.today.date!==etDateKey());
+  if(staleDate)boardETag=null;
+  return fetchJSON(DATA_URL,boardETag,8000,staleDate?"reload":undefined).then(function(r){
     boardFailures=0;
     if(r.notModified){
       window.__vtrPerf.notModified++;
-      if(boardWasFailed&&lastGood){boardWasFailed=false;applyBoard(lastGood,false);}
+      if(!boardIsToday()&&lastGood){applyBoard(lastGood,true);render(true);}
+      else if(boardWasFailed&&lastGood){boardWasFailed=false;applyBoard(lastGood,false);}
       return true;
     }
     var d=r.data;
@@ -8610,8 +8775,9 @@ function pollBoard(){
       /* Date boundary on an unchanged feed: a TV left open across
          Dec 28 midnight ET must still exit the break Month default
          (and enter it Dec 24) even when no sale changed the feed. */
-      applyEmptyTodayDefault();
-      if(screenDefaultChanged)render();
+      var beforeDisplay=DISPLAY_DAY.date+"|"+DISPLAY_DAY.isFallback+"|"+TOT.today+"|"+TOT.deals;
+      applyBoard(d,false);
+      if(screenDefaultChanged||beforeDisplay!==DISPLAY_DAY.date+"|"+DISPLAY_DAY.isFallback+"|"+TOT.today+"|"+TOT.deals)render(true);
       return true;
     }
     boardWasFailed=false;
@@ -8654,6 +8820,7 @@ window.__vtrRenderBoard=function(){render(true);};
 /* Last good board from this browser, public data only. Shows instantly
    on bad wifi with a stale badge, live data replaces it. firstLoad stays
    true so old sales never re-celebrate. */
+loadFallbackCache();
 try{
   var _saved=JSON.parse(localStorage.getItem(BOARD_CACHE_KEY)||"null");
   if(validBoard(_saved)){lastGood=_saved;window.__vtrLastBoard=_saved;LOAD_STATE="live";
