@@ -13799,7 +13799,7 @@ html[data-cfit=port] .cvs-in{--oh:min(38vh,92vw)!important}
 </style>
 <script>
 (function(){
-var audio=new Audio('gong.mp3');audio.preload='auto';audio.volume=1;
+
 var seen=new WeakSet();
 new MutationObserver(function(){
  document.querySelectorAll(".cvs-in>.bl-swing .gong").forEach(function(n){
@@ -13807,7 +13807,7 @@ new MutationObserver(function(){
   var f=document.createElement('div');f.className='frame';n.prepend(f);
   var r=document.createElement('div');r.className='rays';n.prepend(r);
   for(var i=0;i<26;i++){var sp=document.createElement('i');sp.className='spark';var a=Math.random()*6.283,d=120+Math.random()*260;sp.style.setProperty('--dx',Math.cos(a)*d+'px');sp.style.setProperty('--dy',Math.sin(a)*d+'px');sp.style.animationDelay=(.55+Math.random()*.15)+'s';n.appendChild(sp);}
-  setTimeout(function(){try{if(window.VTR_AUDIO&&VTR_AUDIO.state&&VTR_AUDIO.state().muted)return;audio.currentTime=.95;audio.play();}catch(e){}},360);
+  setTimeout(function(){try{if(window.VTR_AUDIO&&VTR_AUDIO.state&&VTR_AUDIO.state().muted)return;if(document.querySelector('#celebrate .milestone'))return;var a=new Audio('gong.mp3');a.volume=.85;a.currentTime=.95;a.play();}catch(e){}},360);
  });
 }).observe(document.body,{childList:true,subtree:true});
 })();
