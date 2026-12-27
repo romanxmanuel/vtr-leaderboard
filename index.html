@@ -8058,6 +8058,7 @@ function milestoneHTML(m){
    '<span class="ms-threshold">'+money(m.at)+' milestone</span></div>';
 }
 function startMilestone(m){
+  manualGateToken++;
   var tier=MILESTONE_AT.indexOf(m.at)+1;
   celebState={kind:"milestone",milestone:m,
     card:{name:"VTR Winter Park",fnb:false},startedAt:Date.now()};
@@ -8119,6 +8120,7 @@ function monthCelebrationHTML(){
    '<span class="ms-threshold">'+esc(monthName)+'</span></div>';
 }
 function startMonthCelebration(){
+  manualGateToken++;
   celebState={kind:"month",
     card:{name:"VTR Winter Park",fnb:false},startedAt:Date.now()};
   var el=document.getElementById("celebrate");
@@ -8332,6 +8334,7 @@ function updateCelebrationNote(x){
   }
   var onScreen=celebState&&celebState.kind==="sale";
   if(onScreen)patch(celebState.sales,true);
+  if(coldGate)patch(coldGate.sales,false);
   patch(celebQueue,false);
   if(onScreen&&onScreenChanged){
     renderCelebration();
