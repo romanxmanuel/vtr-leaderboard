@@ -7850,7 +7850,7 @@ function startCelebrationMotion(root){
 }
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
-  return '<div class="csingle'+((card.note||(card.quotes||[]).length)?" with-note":"")+(card.fnb?" is-fnb":"")+'">'+
+  return '<div class="csingle'+(card.plus===false?" is-total":"")+((card.note||(card.quotes||[]).length)?" with-note":"")+(card.fnb?" is-fnb":"")+'">'+
    '<div class="ccard">'+
    '<div class="cinfo"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="ccopy">'+celebrationLights()+
@@ -8341,12 +8341,13 @@ function celebrate(card,soundKind){
   celebState={kind:"manual",card:card,startedAt:Date.now()};
   renderCelebration();
   scheduleCelebration(1,card.fnb===true);
-  celebrationSound(soundKind,1,card.fnb===true);
+  celebrationSound(card.plus===false?"total":"sale",1,card.fnb===true);
 }
 window.__vtrCelebration={
   timings:CELEB_MS,fnbExtraMs:CELEB_FNB_EXTRA_MS,max:CELEB_MAX,safeNote:safeCelebrationNote,
   state:function(){return {
     kind:celebState?celebState.kind:null,
+    total:!!celebState&&(celebState.kind==="milestone"||celebState.kind==="month"||(celebState.kind==="manual"&&celebState.card.plus===false)),
     names:celebState?(celebState.kind==="sale"
       ?celebState.sales.map(function(x){return x.name;}):[celebState.card.name]):[],
     queued:celebQueue.map(function(x){return x.name;}),
@@ -9564,16 +9565,52 @@ var lastSaleSound=null;
    late, decodes when sound turns on, and the old synthesized register
    below is only the fallback if the file ever fails, so a celebration
    never goes silent. An FNB rings it twice. */
-var chaBytes=null,chaBuffer=null,chaState="loading",chaDecoding=false;
+var chaBytes=null,chaBuffer=null,chaState="loading",chaDecoding=null,chaWaiting=0,gongBuffer=null;
+var voices=[],gongNext=0,GONG_GAIN=.45,GONG_GAP=.35,CHA_GAIN=.85;
+/* An offline context decodes without a tap. The buffers then play in the live context. */
+function decodeFile(bytes){
+  var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  return new Promise(function(ok,bad){
+    var p=new OC(2,1,48000).decodeAudioData(bytes.slice(0),ok,bad);if(p&&p.then)p.then(ok,bad);
+  });
+}
 function decodeChaChing(){
-  if(!ctx||!chaBytes||chaBuffer||chaDecoding||!ctx.decodeAudioData)return;
-  chaDecoding=true;
-  var done=function(buf){chaDecoding=false;
-    if(buf){chaBuffer=buf;chaState="ready";}else chaState="failed";};
-  try{
-    var r=ctx.decodeAudioData(chaBytes.slice(0),done,function(){done(null);});
-    if(r&&r.then)r.then(done,function(){done(null);});
-  }catch(e){done(null);}
+  if(!chaBytes||chaBuffer||chaDecoding)return;
+  chaDecoding=decodeFile(chaBytes).then(function(b){chaBuffer=b;chaState="ready";
+    if(Date.now()-chaWaiting<1500)playSaleSound(1,false);chaWaiting=0;},function(){chaState="failed";});
+}
+(function preloadGong(){
+  fetch("gong.mp3").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})
+    .then(decodeFile).then(function(b){gongBuffer=b;}).catch(function(){});
+})();
+/* One voice straight to the output: no compressor, never stopped early except by the Sound button. */
+function playVoice(buf,gain,at){
+  var v={s:ctx.createBufferSource(),g:ctx.createGain()};
+  v.s.buffer=buf;v.g.gain.value=gain;v.s.connect(v.g);v.g.connect(ctx.destination);
+  v.s.onended=function(){voices=voices.filter(function(x){return x!==v;});};
+  voices.push(v);v.s.start(at);
+}
+/* Run now, or as soon as the browser lets the context run. Over a second late is stale, so it is dropped. */
+function whenRunning(fn){
+  if(ctx.state==="running"){fn();return;}
+  var t=Date.now();
+  ctx.resume().then(function(){if(Date.now()-t<1000&&soundIsOn())fn();},function(){});
+}
+function strikeGongs(n){
+  if(!gongBuffer||!soundIsOn())return;
+  if(!ctx){
+    /* A TV nobody has touched: sounds if autoplay is allowed, otherwise put things back for the first tap. */
+    var c=ensureCtx();if(!c)return;
+    setTimeout(function(){if(ctx===c&&c.state!=="running"){c.close();ctx=null;master=null;}},500);
+  }
+  whenRunning(function(){for(var i=0;i<n;i++){
+    var at=Math.max(ctx.currentTime+0.02,gongNext);gongNext=at+GONG_GAP;
+    playVoice(gongBuffer,GONG_GAIN,at);
+  }});
+}
+function silenceVoices(){
+  gongNext=0;
+  voices.splice(0).forEach(function(v){v.g.gain.setTargetAtTime(0,ctx.currentTime,0.01);v.s.stop(ctx.currentTime+0.08);});
 }
 (function preloadChaChing(){
   try{
@@ -9587,20 +9624,15 @@ function decodeChaChing(){
   }catch(e){chaState="failed";}
 })();
 function playSaleSound(count,fnb){
-  if(!ctx||muted)return false;
-  if(ctx.state==="suspended")ctx.resume();
-  if(!chaBuffer){decodeChaChing();return playSynthSaleSound(count,fnb);}
+  if(!ctx||!soundIsOn())return false;
+  if(!chaBuffer){
+    if(chaState==="failed")return playSynthSaleSound(count,fnb);
+    chaWaiting=Date.now();ctx.resume();return true;   /* still loading: the real file plays when ready, never the synth */
+  }
   var n=Math.max(1,Math.min(4,Math.round(count)||1));
   var theme=document.documentElement.dataset.theme||"";
-  var quiet=["luxe","goldblack","minimal","marble","vtr"].indexOf(theme)>=0;
-  var plays=fnb?2:1,t=ctx.currentTime+0.02;
-  for(var i=0;i<plays;i++){
-    var src=ctx.createBufferSource();src.buffer=chaBuffer;
-    var g=ctx.createGain();g.gain.value=quiet?0.72:0.98;
-    src.connect(g);g.connect(master);
-    /* second FNB ring lands as the first drawer settles */
-    src.start(t+i*1.62);
-  }
+  var quiet=false,plays=1;
+  whenRunning(function(){playVoice(chaBuffer,CHA_GAIN,ctx.currentTime+0.02);});
   soundsPlayed++;
   lastSaleSound={source:"file",count:n,fnb:fnb===true,plays:plays,quiet:quiet,
     duration:chaBuffer.duration,theme:theme,at:Date.now()};
@@ -9656,6 +9688,7 @@ var soundBtn=$("vtrSoundBtn");
    exist yet and the first gesture anywhere arms it (below). The
    state never pretends to be off while it is waiting for that tap. */
 function paintSound(){
+  if(!soundIsOn())silenceVoices();
   if(!soundWanted||muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");}
   else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");}
 }
@@ -10760,10 +10793,10 @@ function setPanel(mode){
 }
 window.VTR_AUDIO={
   onCelebration:function(kind,count,fnb){
-    if(kind==="sale"){for(var gi=0;gi<Math.max(1,count||1);gi++){var ga=new Audio("gong.mp3");ga.volume=.45;ga.play().catch(function(){});}return;} if(kind==="replay"){playSaleSound(1,false);return;} if(kind!=="milestone")return;
+    if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1));return;}
+    if(kind!=="milestone"&&kind!=="total")return;
     var n=Math.max(1,Math.min(4,Math.round(count)||1));
-    /* FNB rings twice, so the music stays down for both registers */
-    if(playSaleSound(n,fnb===true))duckMusic(fnb?4300:2400+(n-1)*300);
+    if(playSaleSound(n,false))duckMusic(3200);
   },
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
@@ -12918,7 +12951,7 @@ function sync(){
   frames();fitBig();
   var theme=document.documentElement.dataset.theme;
   if(!Object.prototype.hasOwnProperty.call(M,theme)){close();return;}
-  var st=window.__vtrCelebration?window.__vtrCelebration.state():{}; if(st.kind&&st.kind!=="sale"){close();return;}
+  var st=window.__vtrCelebration?window.__vtrCelebration.state():{}; if(st.total){close();return;}
   var now={kind:st.kind,deadline:st.deadline,names:st.names||[],fnb:!!st.fnb},on=carriesOn(cur,now);
   cur=now;portraits();
   if(on&&theme===sceneTheme){settle();place();glide();return;}
@@ -13834,5 +13867,16 @@ new MutationObserver(function(){
 <script>
 (function(){var seen=new WeakSet();new MutationObserver(function(){document.querySelectorAll(".gong").forEach(function(n){if(seen.has(n))return;seen.add(n);n.classList.add('hitstop');var f=document.createElement('div');f.className='flash';n.appendChild(f);});}).observe(document.body,{childList:true,subtree:true});})();
 </script>
-<style>.cvs{opacity:0;animation:celebIn .7s 3.15s cubic-bezier(.2,.9,.25,1) both}</style><style>.cvs-in{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;background:#000!important;z-index:999!important;display:flex!important;align-items:center;justify-content:center;animation:gongout .55s 2.6s cubic-bezier(.7,0,.2,1) both}@keyframes gongout{to{transform:translateY(-105%)}}.cvs-in>.bl-swing{width:min(92vw,92dvh)!important;height:min(92vw,92dvh)!important;position:relative!important;left:auto!important;top:auto!important}</style><style>#celebrate.on{background:transparent!important}#celebrate.on>:is(.csingle,.cbatch,.milestone){animation:celebIn .7s 3.15s cubic-bezier(.2,.9,.25,1) both!important}.cvs.playing .cvs-box>video{opacity:1!important}</style><style>.cvs-in.cvs-in.cvs-in.cvs-in{background:#000!important;margin:0!important;left:0!important;animation:gongout .55s 2.6s cubic-bezier(.7,0,.2,1) both!important}.cvs-in.cvs-in.cvs-in>.bl-swing{animation:gongin .45s cubic-bezier(.2,.9,.3,1) both!important}.cvs.cvs.cvs{opacity:1!important;animation:none!important}#celebrate#celebrate.on>:is(.csingle,.cbatch,.milestone){animation:none!important;opacity:1!important}#celebrate#celebrate.on::after{content:"";position:fixed;inset:0;z-index:998;background:#000;pointer-events:none;animation:gongcover .01s .4s both!important}@keyframes gongcover{from{visibility:visible}to{visibility:hidden}}@keyframes gongin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}</style><style>.cvs-in.cvs-in.cvs-in.cvs-in{inset:0!important;width:100vw!important;height:100dvh!important}.cvs-in>.bl-swing{animation:gonghit .9s cubic-bezier(.2,.9,.25,1) both!important}@keyframes gonghit{0%{transform:scale(.92)}36%{transform:scale(1.04)}44%{transform:scale(1.035)}52%{transform:scale(1)}100%{transform:scale(1)}}</style><style>.gong .frame{display:none!important}</style><style>.cvs-box video{pointer-events:none!important}.cvs-box video::-webkit-media-controls{display:none!important}</style><style>#celebrate .milestone{background:radial-gradient(circle at 50% 40%,#fff6d8,#e8c873 55%,#8a6420)!important;color:#161207!important;display:flex;flex-direction:column;align-items:center;justify-content:center}#celebrate .milestone .crest{width:min(38vw,300px)!important;height:auto!important}</style><style>.cvs-in>.bl-swing{animation-delay:.7s!important}</style><style>#celebrate.on .csingle{background:radial-gradient(circle at 50% 40%,#fff6d8,#e8c873 55%,#8a6420)!important}</style><style>#celebrate.on:has(.milestone)::after{display:none!important}</style></body>
+<style>.cvs{opacity:0;animation:celebIn .7s 3.15s cubic-bezier(.2,.9,.25,1) both}</style><style>.cvs-in{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;background:#000!important;z-index:999!important;display:flex!important;align-items:center;justify-content:center;animation:gongout .55s 2.6s cubic-bezier(.7,0,.2,1) both}@keyframes gongout{to{transform:translateY(-105%)}}.cvs-in>.bl-swing{width:min(92vw,92dvh)!important;height:min(92vw,92dvh)!important;position:relative!important;left:auto!important;top:auto!important}</style><style>#celebrate.on{background:transparent!important}#celebrate.on>:is(.csingle,.cbatch,.milestone){animation:celebIn .7s 3.15s cubic-bezier(.2,.9,.25,1) both!important}.cvs.playing .cvs-box>video{opacity:1!important}</style><style>.cvs-in.cvs-in.cvs-in.cvs-in{background:#000!important;margin:0!important;left:0!important;animation:gongout .55s 2.6s cubic-bezier(.7,0,.2,1) both!important}.cvs-in.cvs-in.cvs-in>.bl-swing{animation:gongin .45s cubic-bezier(.2,.9,.3,1) both!important}.cvs.cvs.cvs{opacity:1!important;animation:none!important}#celebrate#celebrate.on>:is(.csingle,.cbatch,.milestone){animation:none!important;opacity:1!important}#celebrate#celebrate.on::after{content:"";position:fixed;inset:0;z-index:998;background:#000;pointer-events:none;animation:gongcover .01s .4s both!important}@keyframes gongcover{from{visibility:visible}to{visibility:hidden}}@keyframes gongin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}</style><style>.cvs-in.cvs-in.cvs-in.cvs-in{inset:0!important;width:100vw!important;height:100dvh!important}.cvs-in>.bl-swing{animation:gonghit .9s cubic-bezier(.2,.9,.25,1) both!important}@keyframes gonghit{0%{transform:scale(.92)}36%{transform:scale(1.04)}44%{transform:scale(1.035)}52%{transform:scale(1)}100%{transform:scale(1)}}</style><style>.gong .frame{display:none!important}</style><style>.cvs-box video{pointer-events:none!important}.cvs-box video::-webkit-media-controls{display:none!important}</style><style>#celebrate .milestone{background:radial-gradient(circle at 50% 40%,#fff6d8,#e8c873 55%,#8a6420)!important;color:#161207!important;display:flex;flex-direction:column;align-items:center;justify-content:center}#celebrate .milestone .crest{width:min(38vw,300px)!important;height:auto!important}</style><style>.cvs-in>.bl-swing{animation-delay:.7s!important}</style><style>#celebrate.on .csingle{background:radial-gradient(circle at 50% 40%,#fff6d8,#e8c873 55%,#8a6420)!important}</style><style>#celebrate.on:has(.milestone)::after{display:none!important}</style><style>.cvs-in.cvs-in.cvs-in.cvs-in>.bl-swing{animation:gonghit .9s .74s cubic-bezier(.2,.9,.25,1) both!important}
+.cvs-in.cvs-in .gong .mallet{animation:mallet .42s .8s cubic-bezier(.7,0,.2,1) both!important}
+.cvs-in.cvs-in .gong.hitstop{animation:hitstop .5s 1.06s steps(1,end) forwards!important}
+.cvs-in.cvs-in .gong .disc{animation:gongvibe 2.6s 1.34s cubic-bezier(.1,.9,.2,1) both!important}
+.cvs-in.cvs-in .gong .flash{animation:flash .55s 1.06s ease-out both!important}
+.cvs-in.cvs-in .gong .spark{animation:spark 1.5s 1.06s ease-out both!important}
+.cvs-in.cvs-in .gong .ring{animation:gonring 1.4s 1.08s ease-out both!important}
+#celebrate.on:has(.csingle:not(.is-total)) .csingle{background:none!important}
+#celebrate.on:has(.is-total)::after{display:none!important}
+#celebrate.on .is-total :is(.ccard,.cinfo,.cphoto){background:none!important}
+html:is([data-cfit=port],[data-cfit=land]) #celebrate .csingle.is-total .cphoto.cteam{justify-self:stretch!important;align-self:stretch!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;margin:0!important}
+</style></body>
 </html>
