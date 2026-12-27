@@ -8263,10 +8263,13 @@ function scheduleCelebration(count,hasFnb){
   window.__vtrCelebrateTimer=setTimeout(finishCelebration,ms*CELEB_TIME_SCALE);
 }
 function startSaleBatch(sales){
-  celebState={kind:"sale",sales:sales.slice(),startedAt:Date.now()};
-  renderCelebration();
-  scheduleCelebration(sales.length,sales.some(function(x){return x.fnb===true;}));
-  celebrationSound("sale",sales.length,sales.some(function(x){return x.fnb===true;}));
+  var go=function(){
+    celebState={kind:"sale",sales:sales.slice(),startedAt:Date.now()};
+    renderCelebration();
+    scheduleCelebration(sales.length,sales.some(function(x){return x.fnb===true;}));
+    celebrationSound("sale",sales.length,sales.some(function(x){return x.fnb===true;}));
+  };
+  if(window.VTR_AUDIO&&VTR_AUDIO.whenGongReady)VTR_AUDIO.whenGongReady(go);else go();
 }
 function finishCelebration(){
   clearTimeout(window.__vtrCelebrateTimer);
@@ -8340,10 +8343,13 @@ function boardSales(d){
 }
 function celebrate(card,soundKind){
   if(celebState&&celebState.kind==="sale")return; /* never cover a real deal */
-  celebState={kind:"manual",card:card,startedAt:Date.now()};
-  renderCelebration();
-  scheduleCelebration(1,card.fnb===true);
-  celebrationSound(card.isTeam===true?"total":"sale",1,card.fnb===true);
+  var go=function(){
+    celebState={kind:"manual",card:card,startedAt:Date.now()};
+    renderCelebration();
+    scheduleCelebration(1,card.fnb===true);
+    celebrationSound(card.isTeam===true?"total":"sale",1,card.fnb===true);
+  };
+  if(card.isTeam!==true&&window.VTR_AUDIO&&VTR_AUDIO.whenGongReady)VTR_AUDIO.whenGongReady(go);else go();
 }
 window.__vtrCelebration={
   timings:CELEB_MS,fnbExtraMs:CELEB_FNB_EXTRA_MS,max:CELEB_MAX,safeNote:safeCelebrationNote,
@@ -9568,7 +9574,7 @@ var lastSaleSound=null;
    below is only the fallback if the file ever fails, so a celebration
    never goes silent. An FNB rings it twice. */
 var chaBytes=null,chaBuffer=null,chaState="loading",chaDecoding=null,chaWaiting=0,gongBuffer=null;
-var voices=[],gongNext=0,soundTurn="",gongPending=null,gongGen=0,GONG_GAIN=.45,GONG_GAP=.35,CHA_GAIN=.85;
+var voices=[],gongNext=0,soundTurn="",gongPending=null,gongGen=0,gongWaiters=[],gongColdMissed=false,GONG_GAIN=.45,GONG_GAP=.35,CHA_GAIN=.85;
 /* An offline context decodes without a tap. The buffers then play in the live context. */
 function decodeFile(bytes){
   var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
@@ -9581,7 +9587,7 @@ function decodeChaChing(){
   chaDecoding=decodeFile(chaBytes).then(function(b){chaBuffer=b;chaState="ready";
     if(chaWaiting&&Date.now()-chaWaiting<1000&&soundTurn==="cha")playSaleSound(1,false);chaWaiting=0;},function(){chaState="failed";});
 }
-function gongReady(b){gongBuffer=b;var p=gongPending;gongPending=null;
+function gongReady(b){gongBuffer=b;gongColdMissed=false;var w=gongWaiters;gongWaiters=[];w.forEach(function(cb){cb(true);});var p=gongPending;gongPending=null;
   if(p&&Date.now()-p.at<2500&&p.gen===gongGen&&soundTurn==="gong"&&soundIsOn())strikeGongs(p.n);}
 (function preloadGong(){
   fetch("gong.mp3").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})
@@ -9610,7 +9616,10 @@ function takeTurn(kind){
 function strikeGongs(n){
   takeTurn("gong");
   if(!soundIsOn())return;
-  if(!gongBuffer){gongPending={n:n,at:Date.now(),gen:gongGen};}
+  if(!gongBuffer&&!gongColdMissed){
+    if(gongPending){gongPending.n+=n;gongPending.gen=gongGen;}
+    else gongPending={n:n,at:Date.now(),gen:gongGen};
+  }
   if(!ctx){
     /* A TV nobody has touched: sounds if autoplay is allowed, otherwise put things back for the first tap. */
     var c=ensureCtx();if(!c)return;
@@ -10815,6 +10824,12 @@ window.VTR_AUDIO={
     if(kind!=="milestone"&&kind!=="total")return;
     var n=Math.max(1,Math.min(4,Math.round(count)||1));
     if(playSaleSound(n,false))duckMusic(3200);
+  },
+  whenGongReady:function(cb){
+    if(gongBuffer){cb(true);return;}
+    var done=false;
+    gongWaiters.push(function(r){if(!done){done=true;cb(r);}});
+    setTimeout(function(){if(!done){done=true;gongColdMissed=true;gongPending=null;cb(false);}},2500);
   },
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
