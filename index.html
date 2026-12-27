@@ -7915,7 +7915,7 @@ function batchCelebrationHTML(cards){
 var CELEB_MS={1:14000,2:15000,3:16000,4:17000};
 var CELEB_FNB_EXTRA_MS=3000;
 var CELEB_MAX=4,CELEB_TIME_SCALE=1;
-var celebState=null,celebQueue=[],seenSaleKeys={};
+var celebState=null,celebQueue=[],seenSaleKeys={},coldGate=null,manualGateToken=0;
 function celebrationSound(kind,count,fnb){
   if(window.VTR_AUDIO)VTR_AUDIO.onCelebration(kind,count||1,fnb===true);
 }
@@ -7983,7 +7983,7 @@ function checkMilestones(){
   maybeShowMilestone();
 }
 function maybeShowMilestone(){
-  if(celebState||celebQueue.length||!MS.queue.length)return;
+  if(celebState||coldGate||celebQueue.length||!MS.queue.length)return;
   startMilestone(MS.queue.shift());
 }
 /* Manual milestone replay (Roman, Dec 17, 2026): tapping any Today AP
@@ -8008,7 +8008,7 @@ function replayMilestone(){
   if(at==null)return;
   var m={at:at,total:total,deals:TOT.actualDeals,agents:TOT.actualAgents,date:msETDate()};
   if(celebState&&celebState.kind==="milestone"){startMilestone(m);return;}
-  if(celebState||celebQueue.length){MS.queue.push(m);return;}
+  if(celebState||coldGate||celebQueue.length){MS.queue.push(m);return;}
   startMilestone(m);
 }
 document.addEventListener("click",function(ev){
@@ -8134,7 +8134,7 @@ function startMonthCelebration(){
 function replayMonthCelebration(){
   if(!isFinite(TOT.month)||TOT.month<=0)return;
   if(celebState&&celebState.kind==="month"){startMonthCelebration();return;}
-  if(celebState||celebQueue.length){MS.queue.push({month:true});return;}
+  if(celebState||coldGate||celebQueue.length){MS.queue.push({month:true});return;}
   startMonthCelebration();
 }
 document.addEventListener("click",function(ev){
@@ -8247,6 +8247,7 @@ function renderCelebration(){
    finishCelebration directly and never publishes, so a celebration
    ending on its own never cuts another screen's short. */
 function dismissCelebration(){
+  manualGateToken++;
   if(celebState&&window.__vtrControlPublish){
     if(celebState.kind==="manual")
       window.__vtrControlPublish({card:null},{kind:"celebrate-close"});
@@ -8263,13 +8264,10 @@ function scheduleCelebration(count,hasFnb){
   window.__vtrCelebrateTimer=setTimeout(finishCelebration,ms*CELEB_TIME_SCALE);
 }
 function startSaleBatch(sales){
-  var go=function(){
-    celebState={kind:"sale",sales:sales.slice(),startedAt:Date.now()};
-    renderCelebration();
-    scheduleCelebration(sales.length,sales.some(function(x){return x.fnb===true;}));
-    celebrationSound("sale",sales.length,sales.some(function(x){return x.fnb===true;}));
-  };
-  if(window.VTR_AUDIO&&VTR_AUDIO.whenGongReady)VTR_AUDIO.whenGongReady(go);else go();
+  celebState={kind:"sale",sales:sales.slice(),startedAt:Date.now()};
+  renderCelebration();
+  scheduleCelebration(sales.length,sales.some(function(x){return x.fnb===true;}));
+  celebrationSound("sale",sales.length,sales.some(function(x){return x.fnb===true;}));
 }
 function finishCelebration(){
   clearTimeout(window.__vtrCelebrateTimer);
@@ -8284,6 +8282,18 @@ function finishCelebration(){
 function ingestSaleCelebrations(sales){
   sales=(sales||[]).filter(function(x){return x&&x.name&&x.alp!=null;});
   if(!sales.length)return;
+  manualGateToken++; /* real deal invalidates any cold manual replay */
+  if(coldGate){coldGate.sales=coldGate.sales.concat(sales);return;}
+  if(!celebState&&window.VTR_AUDIO&&VTR_AUDIO.whenGongReady&&VTR_AUDIO.state&&!VTR_AUDIO.state().gong.ready){
+    coldGate={sales:sales.slice()};
+    VTR_AUDIO.whenGongReady(function(){
+      var g=coldGate;coldGate=null;if(!g||!g.sales.length)return;
+      var first=g.sales.slice(0,CELEB_MAX);
+      celebQueue=g.sales.slice(CELEB_MAX).concat(celebQueue);
+      startSaleBatch(first);
+    });
+    return;
+  }
   if(celebState&&(celebState.kind==="milestone"||celebState.kind==="month")){
     celebQueue=celebQueue.concat(sales);return;  /* gold finishes, deal next */
   }
@@ -8343,7 +8353,9 @@ function boardSales(d){
 }
 function celebrate(card,soundKind){
   if(celebState&&celebState.kind==="sale")return; /* never cover a real deal */
+  var token=++manualGateToken;
   var go=function(){
+    if(token!==manualGateToken)return; /* newer tap/aggregate/deal wins */
     celebState={kind:"manual",card:card,startedAt:Date.now()};
     renderCelebration();
     scheduleCelebration(1,card.fnb===true);
