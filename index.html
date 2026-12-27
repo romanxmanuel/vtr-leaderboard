@@ -10760,7 +10760,7 @@ function setPanel(mode){
 }
 window.VTR_AUDIO={
   onCelebration:function(kind,count,fnb){
-    if(kind!=="milestone")return; /* cha-ching milestones only, sales gong */
+    if(kind==="sale"){for(var gi=0;gi<Math.max(1,count||1);gi++){var ga=new Audio("gong.mp3");ga.volume=.85;ga.play().catch(function(){});}return;} if(kind!=="milestone")return;
     var n=Math.max(1,Math.min(4,Math.round(count)||1));
     /* FNB rings twice, so the music stays down for both registers */
     if(playSaleSound(n,fnb===true))duckMusic(fnb?4300:2400+(n-1)*300);
@@ -13807,7 +13807,7 @@ new MutationObserver(function(){
   var f=document.createElement('div');f.className='frame';n.prepend(f);
   var r=document.createElement('div');r.className='rays';n.prepend(r);
   for(var i=0;i<26;i++){var sp=document.createElement('i');sp.className='spark';var a=Math.random()*6.283,d=120+Math.random()*260;sp.style.setProperty('--dx',Math.cos(a)*d+'px');sp.style.setProperty('--dy',Math.sin(a)*d+'px');sp.style.animationDelay=(.55+Math.random()*.15)+'s';n.appendChild(sp);}
-  setTimeout(function(){try{if(window.VTR_AUDIO&&VTR_AUDIO.state&&VTR_AUDIO.state().muted)return;if(document.querySelector('#celebrate .milestone'))return;var a=new Audio('gong.mp3');a.volume=.85;a.currentTime=.95;a.play();}catch(e){}},360);
+  
  });
 }).observe(document.body,{childList:true,subtree:true});
 })();
